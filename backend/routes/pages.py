@@ -63,6 +63,8 @@ PAGES = {
                         "تاريخ راحة واحد لكل ضابط شهري أو نصف شهري — يصل من المديرية شهريًا"),
     "rest_suspension": ("rest_suspension.html", "وقف الراحات",
                         "أوامر وقف الراحات للضباط — سارية حتى «فتح الراحات»"),
+    "map": ("map.html", "خريطة السويس",
+            "استكشاف محافظة السويس دون اتصال بالإنترنت"),
 }
 
 
@@ -227,3 +229,8 @@ def officer_register(officer_id):
     template, title, subtitle = PAGES["officer_register"]
     return render_template(f"pages/{template}", page="register", page_title=title,
                             page_subtitle=subtitle, officer_id=officer_id)
+
+
+@bp.get("/map")
+def suez_map():
+    return _render("map")

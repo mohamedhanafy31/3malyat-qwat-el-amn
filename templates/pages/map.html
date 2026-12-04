@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='vendor/maplibre/maplibre-gl.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/map.css') }}">
+{% endblock %}
+
+{% block page_actions %}
+<div class="map-head-actions" role="group" aria-label="أدوات الخريطة">
+  <button type="button" class="btn btn-sm" id="mapZoomInBtn" title="تكبير الخريطة" aria-label="تكبير الخريطة">
+    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5Z"/></svg>
+    <span>تكبير</span>
+  </button>
+  <button type="button" class="btn btn-sm" id="mapZoomOutBtn" title="تصغير الخريطة" aria-label="تصغير الخريطة">
+    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v2H5v-2Z"/></svg>
+    <span>تصغير</span>
+  </button>
+  <button type="button" class="btn btn-sm primary" id="mapResetBtn" title="إعادة الضبط على محافظة السويس">
+    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2L7 6.5 12 11V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8Z"/></svg>
+    <span>إعادة ضبط على السويس</span>
+  </button>
+</div>
+{% endblock %}
+
+{% block content %}
+<section class="map-shell" aria-label="مستكشف خريطة محافظة السويس">
+  <div class="map-toolbar">
+    <div class="map-toolbar-meta">
+      <span class="map-status-badge" id="mapStatusBadge" data-state="loading">جاري التحميل…</span>
+      <span class="map-readout" id="mapZoomReadout" dir="ltr">Z 9.0</span>
+      <span class="map-readout map-coords" id="mapCoordsReadout" dir="ltr">29.6086, 32.3431</span>
+    </div>
+    <div class="map-toolbar-hint">
+      <span>اسحب للتنقل، واستخدم عجلة الفأرة أو أزرار التكبير للاستكشاف المحلي دون اتصال.</span>
+    </div>
+  </div>
+
+  <div class="map-stage">
+    <div id="suezMap"
+         class="map-canvas"
+         role="region"
+         aria-label="خريطة محافظة السويس الأوفلاين"
+         data-tiles-url="{{ url_for('map_api.vector_tile', z=0, x=0, y=0).replace('/0/0/0.pbf', '/{z}/{x}/{y}.pbf') }}"
+         data-glyphs-url="{{ url_for('map_api.font_glyphs', fontstack='__FONT__', range_spec='__RANGE__').replace('__FONT__', '{fontstack}').replace('__RANGE__', '{range}') }}"
+         data-rtl-plugin-url="{{ url_for('static', filename='vendor/maplibre/mapbox-gl-rtl-text.js') }}"
+         data-info-url="{{ url_for('map_api.map_info') }}"></div>
+
+    <div class="map-state map-loading" id="mapLoadingState" role="status" aria-live="polite">
+      <div class="map-state-card">
+        <span class="process-loader-mark" aria-hidden="true"></span>
+        <p class="map-state-title">جاري تحميل خريطة السويس المحلية…</p>
+        <p class="map-state-sub">يتم عرض الشرائح المتجهة المحفوظة على الخادم المحلي دون أي اتصال خارجي.</p>
+      </div>
+    </div>
+
+    <div class="map-state map-error hidden" id="mapErrorState" role="alert">
+      <div class="map-state-card">
+        <p class="map-state-title" id="mapErrorTitle">تعذّر عرض الخريطة المحلية</p>
+        <p class="map-state-sub" id="mapErrorDetail">تحقّق من دعم المتصفح للرسوميات (WebGL) وتوفّر حزمة الشرائح المحلية.</p>
+        <button type="button" class="btn btn-sm primary" id="mapRetryBtn">إعادة المحاولة</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="map-footer">
+    <p class="map-attribution">
+      <strong>مصدر البيانات:</strong>
+      © مساهمو <span dir="ltr">OpenStreetMap</span> (ترخيص <span dir="ltr">ODbL</span>) — حزمة <span dir="ltr">Geofabrik Shortbread v1</span> المحفوظة محليًا.
+    </p>
+    <p class="map-boundary-note">
+      <strong>تنويه مهم:</strong>
+      نطاق العرض المستطيل المحيط بمحافظة السويس مخصص للتصفح والاستكشاف فقط في النسخة الأولى؛
+      لا يمثّل حدًا إداريًا رسميًا معتمدًا، ولا يعرض مواقع خدمات النظام، ولا يدّعي دقة ميدانية مقاسة.
+    </p>
+  </footer>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/maplibre/maplibre-gl.js') }}"></script>
+<script src="{{ url_for('static', filename='js/map.js') }}"></script>
+{% endblock %}
