@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from backend.dated import departments_on
+from backend.dated import command_on, departments_on
 from backend.people import effective
 from backend.text import norm_name
 from importer.extract import W, _extract_board, read_docx_raw
@@ -978,12 +978,55 @@ def _extract_docx_evidence(
     }
 
 
+def _day_status_as_of(
+    status_entry: dict[str, Any] | None,
+    day: str,
+    as_of: str,
+) -> dict[str, Any]:
+    """Evaluate day closure semantics matching ``backend/day_status.py:status_of`` as of ``as_of``."""
+    entry = dict(status_entry) if isinstance(status_entry, dict) else {}
+    reopened_on = str(entry.get("reopened_on") or "").strip() or None
+
+    if reopened_on == as_of:
+        closed = False
+        auto_closed = False
+        explicit_closed = False
+        reopened_on_as_of = True
+    elif entry.get("closed"):
+        closed = True
+        auto_closed = False
+        explicit_closed = True
+        reopened_on_as_of = False
+    elif day < as_of:
+        closed = True
+        auto_closed = True
+        explicit_closed = False
+        reopened_on_as_of = False
+    else:
+        closed = False
+        auto_closed = False
+        explicit_closed = False
+        reopened_on_as_of = False
+
+    stage = "closed" if closed else ("not_open" if day > as_of else "open")
+    return {
+        "is_closed_as_of": closed,
+        "stage": stage,
+        "auto_closed": auto_closed,
+        "explicit_closed": explicit_closed,
+        "reopened_on_as_of": reopened_on_as_of,
+        "reopened_on": reopened_on,
+    }
+
+
 def _extract_day_json_evidence(
     day_blob: dict[str, Any],
     source_path: str,
     officers_by_id: dict[str, dict[str, Any]],
+    command_officer_ids: set[str] | None = None,
 ) -> list[dict[str, Any]]:
     evidence: list[dict[str, Any]] = []
+    command_ids = command_officer_ids or set()
 
     states = day_blob.get("officer_states") or {}
     if isinstance(states, dict):
@@ -994,47 +1037,78 @@ def _extract_day_json_evidence(
             officer = officers_by_id.get(oid) or {}
             officer_name = str(officer.get("short_name") or officer.get("name") or "")
             admin_work_flag = bool(st.get("admin_work"))
-            for field in ("note", "extra"):
+            admin_work_text_val = str(st.get("admin_work_text") or "").strip()
+            seen_by_norm_text: dict[str, dict[str, Any]] = {}
+            # Scan authoritative admin_work_text first (see backend/board.py:815-836),
+            # then extra and note. Deduplicate identical text per officer while preserving
+            # all field names in ``also_present_in_fields``.
+            for field in ("admin_work_text", "extra", "note"):
                 val = str(st.get(field) or "").strip()
                 if not val:
                     continue
                 analysis = _analyze_department_text(val)
                 if not analysis:
                     continue
+                clean_snippet = re.sub(r"\s+", " ", val)
+                dedup_key = _norm_ar(clean_snippet)
+                existing = seen_by_norm_text.get(dedup_key)
+                if existing is not None:
+                    if field not in existing["also_present_in_fields"]:
+                        existing["also_present_in_fields"].append(field)
+                    continue
+                # Visibility on board عمل بالإدارة matches backend/board.py:818-836:
+                # admin_work_text is authoritative on its own; note/extra only appear
+                # when admin_work=True, admin_work_text is empty, and officer is not
+                # director/deputy (whose automatic row ignores note/extra).
+                if field == "admin_work_text":
+                    visible_on_board = True
+                else:
+                    visible_on_board = (
+                        not admin_work_text_val
+                        and admin_work_flag
+                        and oid not in command_ids
+                    )
                 confidence = (
                     "medium"
                     if (analysis["departments_mentioned"] or analysis["has_explicit_role"])
                     else "low"
                 )
-                evidence.append(
-                    {
-                        "evidence_class": (
-                            "day_json_explicit_role"
-                            if analysis["has_explicit_role"]
-                            else "day_json_officer_state_department_work"
-                        ),
-                        "role_claim": analysis["role_claim"],
-                        "confirmed": False,
-                        "confirmed_head_deputy_or_dedication": False,
-                        "requires_human_review": True,
-                        "is_heuristic": False,
-                        "confidence": confidence,
-                        "source_path": source_path,
-                        "source_location": f"officer_states.{oid}.{field}",
-                        "admin_work_flag": admin_work_flag,
-                        "raw_snippet": re.sub(r"\s+", " ", val),
-                        "officer_raw": officer_name,
-                        "officer_id": oid,
-                        "officer_match_status": (
-                            "id_from_json" if oid in officers_by_id else "unknown_officer_id"
-                        ),
-                        "officer_candidates": [oid] if oid in officers_by_id else [],
-                        "departments_mentioned": analysis["departments_mentioned"],
-                        "non_catalog_topics": analysis["non_catalog_topics"],
-                        "has_time_split_or_period": analysis["has_time_split_or_period"],
-                        "has_other_service_in_snippet": analysis["has_other_service_in_snippet"],
-                    }
-                )
+                record = {
+                    "evidence_class": (
+                        "day_json_explicit_role"
+                        if analysis["has_explicit_role"]
+                        else "day_json_officer_state_department_work"
+                    ),
+                    "role_claim": analysis["role_claim"],
+                    "confirmed": False,
+                    "confirmed_head_deputy_or_dedication": False,
+                    "requires_human_review": True,
+                    "is_heuristic": False,
+                    "confidence": confidence,
+                    "source_path": source_path,
+                    "source_location": f"officer_states.{oid}.{field}",
+                    "source_field": field,
+                    "also_present_in_fields": [],
+                    "admin_work_flag": admin_work_flag,
+                    "has_admin_work_text": bool(admin_work_text_val),
+                    "admin_work_visible_on_board": visible_on_board,
+                    "overridden_by_admin_work_text": bool(
+                        field != "admin_work_text" and admin_work_text_val
+                    ),
+                    "raw_snippet": clean_snippet,
+                    "officer_raw": officer_name,
+                    "officer_id": oid,
+                    "officer_match_status": (
+                        "id_from_json" if oid in officers_by_id else "unknown_officer_id"
+                    ),
+                    "officer_candidates": [oid] if oid in officers_by_id else [],
+                    "departments_mentioned": analysis["departments_mentioned"],
+                    "non_catalog_topics": analysis["non_catalog_topics"],
+                    "has_time_split_or_period": analysis["has_time_split_or_period"],
+                    "has_other_service_in_snippet": analysis["has_other_service_in_snippet"],
+                }
+                seen_by_norm_text[dedup_key] = record
+                evidence.append(record)
 
     deputies = day_blob.get("department_deputies") or {}
     if isinstance(deputies, dict):
@@ -1084,9 +1158,11 @@ def audit_historical_departments(
     data_dir: Path,
     start: str = DEFAULT_START,
     end: str = DEFAULT_END,
+    as_of: str | None = None,
 ) -> dict[str, Any]:
     """Run read-only historical department audit over ``[start, end]`` inclusive."""
     days = _enumerate_days(start, end)
+    as_of_iso = date.fromisoformat(as_of).isoformat() if as_of is not None else date.today().isoformat()
     command_data, force_data, core_paths = _load_core_readonly(data_dir)
     officers = [o for o in (force_data.get("officers") or []) if isinstance(o, dict) and o.get("id")]
     officers_by_id = {o["id"]: o for o in officers}
@@ -1256,7 +1332,11 @@ def audit_historical_departments(
         dj_rel = _rel_path(dj_path, data_dir.parent) if dj_path else None
         has_import = bool(dj_blob.get("import")) if dj_blob else False
         is_confirmed = bool(dj_blob.get("confirm")) if dj_blob else False
-        is_locked = bool((dj_blob.get("status") or {}).get("locked")) if dj_blob and isinstance(dj_blob.get("status"), dict) else False
+        day_status_info = _day_status_as_of(
+            dj_blob.get("status") if dj_blob else None,
+            day,
+            as_of_iso,
+        )
         has_deputies = bool(dj_blob.get("department_deputies")) if dj_blob else False
         change_events = change_log["by_day"].get(day, 0)
 
@@ -1308,13 +1388,26 @@ def audit_historical_departments(
             summary_counts["days_without_import_marker"] += 1
         if is_confirmed:
             summary_counts["days_confirmed"] += 1
-        if is_locked:
-            summary_counts["days_locked"] += 1
+        if day_status_info["is_closed_as_of"]:
+            summary_counts["days_closed_as_of"] += 1
+            if day_status_info["auto_closed"]:
+                summary_counts["days_auto_closed_as_of"] += 1
+            if day_status_info["explicit_closed"]:
+                summary_counts["days_explicit_closed_as_of"] += 1
+        else:
+            summary_counts["days_open_as_of"] += 1
+            if day_status_info["reopened_on_as_of"]:
+                summary_counts["days_reopened_on_as_of"] += 1
         if has_deputies:
             summary_counts["days_with_department_deputies"] += 1
 
         if dj_blob is not None and dj_rel is not None:
-            json_ev = _extract_day_json_evidence(dj_blob, dj_rel, officers_by_id)
+            cmd_ids = {
+                str(oid) for oid in command_on(command_data, day).values() if oid
+            }
+            json_ev = _extract_day_json_evidence(
+                dj_blob, dj_rel, officers_by_id, command_officer_ids=cmd_ids
+            )
             day_evidence.extend(json_ev)
 
         # 3) Original board DOCX check
@@ -1463,7 +1556,10 @@ def audit_historical_departments(
             e for e in day_evidence if e["evidence_class"] == "explicit_source_docx_department_work"
         ]
         json_work_items = [
-            e for e in day_evidence if e["evidence_class"] == "day_json_officer_state_department_work"
+            e
+            for e in day_evidence
+            if e["evidence_class"]
+            in ("day_json_officer_state_department_work", "day_json_explicit_role")
         ]
         heur_by_dept: dict[str, set[str]] = defaultdict(set)
         for prop in heuristics:
@@ -1502,12 +1598,21 @@ def audit_historical_departments(
                         }
                     )
 
-        # Flag when DOCX has department work for a resolved officer whose day JSON
-        # has no corresponding department-work text or lacks admin_work=True.
+        # Compare resolved officers between board DOCX and day JSON (including
+        # admin_work_text, extra, and note) only when both sources are present.
+        # Unresolved/ambiguous DOCX rows (officer_id is None) are excluded to avoid
+        # false positives. Neither source is auto-selected on mismatch.
         if dj_blob is not None and docx_res["status"] == "present":
-            json_oids_with_dept = {e["officer_id"] for e in json_work_items if e.get("officer_id")}
-            docx_oids_with_dept = {e["officer_id"] for e in docx_work_items if e.get("officer_id")}
-            missing_in_json = sorted(docx_oids_with_dept - json_oids_with_dept)
+            docx_by_oid: dict[str, list[dict[str, Any]]] = defaultdict(list)
+            for item in docx_work_items:
+                if item.get("officer_id"):
+                    docx_by_oid[item["officer_id"]].append(item)
+            json_by_oid: dict[str, list[dict[str, Any]]] = defaultdict(list)
+            for item in json_work_items:
+                if item.get("officer_id"):
+                    json_by_oid[item["officer_id"]].append(item)
+
+            missing_in_json = sorted(set(docx_by_oid) - set(json_by_oid))
             if missing_in_json:
                 day_flags.append("docx_department_work_missing_in_day_json")
                 issues.append(
@@ -1521,6 +1626,88 @@ def audit_historical_departments(
                         "detail": (
                             f"Board DOCX has department-work snippets for {', '.join(missing_in_json)} "
                             f"on {day} with no matching department-work text in day JSON officer_states."
+                        ),
+                    }
+                )
+
+            for oid in sorted(set(docx_by_oid) & set(json_by_oid)):
+                docx_items = docx_by_oid[oid]
+                json_items = json_by_oid[oid]
+                docx_depts = sorted(
+                    {d for item in docx_items for d in item["departments_mentioned"]}
+                )
+                json_depts = sorted(
+                    {d for item in json_items for d in item["departments_mentioned"]}
+                )
+                if docx_depts != json_depts:
+                    day_flags.append("docx_day_json_department_mismatch")
+                    issues.append(
+                        {
+                            "category": "conflicting_evidence",
+                            "code": "docx_day_json_department_mismatch",
+                            "day": day,
+                            "officer_id": oid,
+                            "requires_human_review": True,
+                            "source_path": docx_rel,
+                            "source_location": ", ".join(
+                                sorted({item["source_location"] for item in docx_items})
+                            ),
+                            "day_json_path": dj_rel,
+                            "day_json_locations": sorted(
+                                {item["source_location"] for item in json_items}
+                            ),
+                            "docx_departments": docx_depts,
+                            "day_json_departments": json_depts,
+                            "docx_only_departments": sorted(
+                                set(docx_depts) - set(json_depts)
+                            ),
+                            "day_json_only_departments": sorted(
+                                set(json_depts) - set(docx_depts)
+                            ),
+                            "docx_snippets": sorted(
+                                {item["raw_snippet"] for item in docx_items}
+                            ),
+                            "day_json_snippets": sorted(
+                                {item["raw_snippet"] for item in json_items}
+                            ),
+                            "detail": (
+                                f"Officer {oid} on {day} has different department sets in board DOCX "
+                                f"({', '.join(docx_depts) or 'none'}) vs day JSON "
+                                f"({', '.join(json_depts) or 'none'}); requires human review "
+                                "(do not auto-select either source)."
+                            ),
+                        }
+                    )
+
+        # Separate board-visibility warning: flag day JSON department-work text in
+        # note/extra that is not rendered in عمل بالإدارة (neither admin_work=True
+        # nor authoritative admin_work_text; matches backend/board.py:818-836).
+        if dj_blob is not None and json_work_items:
+            json_vis_by_oid: dict[str, list[dict[str, Any]]] = defaultdict(list)
+            for item in json_work_items:
+                if item.get("officer_id"):
+                    json_vis_by_oid[item["officer_id"]].append(item)
+            hidden_oids: list[str] = []
+            hidden_locations: list[str] = []
+            for oid in sorted(json_vis_by_oid):
+                items = json_vis_by_oid[oid]
+                if not any(item.get("admin_work_visible_on_board") for item in items):
+                    hidden_oids.append(oid)
+                    hidden_locations.extend(item["source_location"] for item in items)
+            if hidden_oids:
+                day_flags.append("day_json_department_work_not_visible_in_admin_work")
+                issues.append(
+                    {
+                        "category": "visibility_warning",
+                        "code": "day_json_department_work_not_visible_in_admin_work",
+                        "day": day,
+                        "source_path": dj_rel,
+                        "officer_ids": sorted(hidden_oids),
+                        "source_locations": sorted(set(hidden_locations)),
+                        "detail": (
+                            f"Day JSON officer_states has department-work text for "
+                            f"{', '.join(sorted(hidden_oids))} on {day} that is not visible in "
+                            "عمل بالإدارة (requires admin_work=True or authoritative admin_work_text)."
                         ),
                     }
                 )
@@ -1594,7 +1781,12 @@ def audit_historical_departments(
                     "board_docx_date_status": docx_res["date_status"],
                     "has_import_marker": has_import,
                     "is_confirmed": is_confirmed,
-                    "is_locked": is_locked,
+                    "is_closed_as_of": day_status_info["is_closed_as_of"],
+                    "day_status_stage": day_status_info["stage"],
+                    "day_status_auto_closed": day_status_info["auto_closed"],
+                    "day_status_explicit_closed": day_status_info["explicit_closed"],
+                    "day_status_reopened_on_as_of": day_status_info["reopened_on_as_of"],
+                    "day_status_reopened_on": day_status_info["reopened_on"],
                     "has_department_deputies": has_deputies,
                     "change_log_event_count": change_events,
                 },
@@ -1637,7 +1829,7 @@ def audit_historical_departments(
     computed_issue_counts = Counter(str(item.get("code") or "") for item in issues)
 
     summary = {
-        "range": {"from": start, "to": end, "total_days": len(days)},
+        "range": {"from": start, "to": end, "total_days": len(days), "as_of": as_of_iso},
         "coverage": {
             "day_json_present": summary_counts["day_json_present"],
             "day_json_missing": summary_counts["day_json_missing"],
@@ -1652,7 +1844,11 @@ def audit_historical_departments(
             "days_with_import_marker": summary_counts["days_with_import_marker"],
             "days_without_import_marker": summary_counts["days_without_import_marker"],
             "days_confirmed": summary_counts["days_confirmed"],
-            "days_locked": summary_counts["days_locked"],
+            "days_closed_as_of": summary_counts["days_closed_as_of"],
+            "days_auto_closed_as_of": summary_counts["days_auto_closed_as_of"],
+            "days_explicit_closed_as_of": summary_counts["days_explicit_closed_as_of"],
+            "days_reopened_on_as_of": summary_counts["days_reopened_on_as_of"],
+            "days_open_as_of": summary_counts["days_open_as_of"],
         },
         "evidence_counts": {
             "days_with_docx_department_evidence": summary_counts["days_with_docx_department_evidence"],
@@ -1683,6 +1879,7 @@ def audit_historical_departments(
         "scope": {
             "from": start,
             "to": end,
+            "as_of": as_of_iso,
             "day_count": len(days),
             "data_dir": _rel_path(data_dir, data_dir.parent),
             "current_department_history_first_effective": first_dept_effective,
@@ -1708,9 +1905,12 @@ def format_concise_summary(report: dict[str, Any]) -> str:
     gaps = s["gaps"]
     scope = report["scope"]
     lines = [
-        f"Historical Department Audit ({s['range']['from']}..{s['range']['to']}, {s['range']['total_days']} days, read-only)",
+        f"Historical Department Audit ({s['range']['from']}..{s['range']['to']}, {s['range']['total_days']} days, as_of={s['range']['as_of']}, read-only)",
         f"  Day JSON: {cov['day_json_present']} present, {cov['day_json_missing']} missing, "
         f"{cov['day_json_partial_folder']} partial_folder, {cov['day_json_read_error']} read_error",
+        f"  Day closure (as_of={s['range']['as_of']}): {cov['days_closed_as_of']} closed "
+        f"(auto={cov['days_auto_closed_as_of']}, explicit={cov['days_explicit_closed_as_of']}), "
+        f"{cov['days_open_as_of']} open (reopened_on_as_of={cov['days_reopened_on_as_of']})",
         f"  Board DOCX: {cov['board_docx_present']} present, {cov['board_docx_missing']} missing "
         f"({cov['board_docx_missing_within_archive_span']} within archive span <= {scope['board_docx_last_date_in_store']}), "
         f"{cov['board_docx_read_error']} read_error",
@@ -1770,6 +1970,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--start", default=DEFAULT_START, help=f"Inclusive start date YYYY-MM-DD (default: {DEFAULT_START})")
     parser.add_argument("--end", default=DEFAULT_END, help=f"Inclusive end date YYYY-MM-DD (default: {DEFAULT_END})")
     parser.add_argument(
+        "--as-of",
+        default=None,
+        help="Evaluation date YYYY-MM-DD for day closure semantics (default: today)",
+    )
+    parser.add_argument(
         "--data-dir",
         type=Path,
         default=ROOT / "data",
@@ -1805,6 +2010,7 @@ def main(argv: list[str] | None = None) -> int:
             data_dir=data_dir,
             start=args.start,
             end=args.end,
+            as_of=args.as_of,
         )
     except ValueError as exc:
         print(f"Error: {exc}", file=sys.stderr)

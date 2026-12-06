@@ -6,6 +6,7 @@ from pathlib import Path
 
 from docx import Document
 
+from backend import day_status
 from backend.departments import proposed_departments
 from tools import audit_historical_departments as audit_mod
 
@@ -267,11 +268,17 @@ def _seed_synthetic_data_dir(base: Path) -> Path:
 def test_audit_coverage_evidence_separation_and_flags(tmp_path: Path):
     data_dir = _seed_synthetic_data_dir(tmp_path)
     report = audit_mod.audit_historical_departments(
-        data_dir=data_dir, start="2026-08-01", end="2026-08-05"
+        data_dir=data_dir, start="2026-08-01", end="2026-08-05", as_of="2026-12-06"
     )
 
     assert report["read_only"] is True
-    assert report["summary"]["range"] == {"from": "2026-08-01", "to": "2026-08-05", "total_days": 5}
+    assert report["scope"]["as_of"] == "2026-12-06"
+    assert report["summary"]["range"] == {
+        "from": "2026-08-01",
+        "to": "2026-08-05",
+        "total_days": 5,
+        "as_of": "2026-12-06",
+    }
 
     cov = report["summary"]["coverage"]
     assert cov["day_json_present"] == 3  # 08-01 (file), 08-04 (complete folder), 08-05 (file)
@@ -282,6 +289,9 @@ def test_audit_coverage_evidence_separation_and_flags(tmp_path: Path):
     assert cov["board_docx_missing"] == 2  # 08-03 (within span), 08-05 (after last 08-04)
     assert cov["board_docx_missing_within_archive_span"] == 1
     assert cov["days_with_saved_departments"] == 0
+    assert cov["days_closed_as_of"] == 5
+    assert cov["days_auto_closed_as_of"] == 5
+    assert cov["days_open_as_of"] == 0
 
     # Invariant: summary issue_counts exactly matches issues list
     assert sum(report["summary"]["issue_counts"].values()) == len(report["issues"])
@@ -303,6 +313,7 @@ def test_audit_coverage_evidence_separation_and_flags(tmp_path: Path):
         "multiple_post_heads_for_department",
         "docx_work_differs_from_post_heuristic",
         "docx_department_work_missing_in_day_json",
+        "day_json_department_work_not_visible_in_admin_work",
     }.issubset(issue_codes)
 
     # Every single evidence record across all days must carry provenance, confidence,
@@ -443,13 +454,26 @@ def test_cli_fails_closed_for_output_inside_data_and_is_byte_deterministic(tmp_p
     out1 = tmp_path / "run1.json"
     out2 = tmp_path / "run2.json"
     assert audit_mod.main(
-        ["--data-dir", str(data_dir), "--start", "2026-08-01", "--end", "2026-08-05", "--output", str(out1)]
+        [
+            "--data-dir", str(data_dir),
+            "--start", "2026-08-01",
+            "--end", "2026-08-05",
+            "--as-of", "2026-12-06",
+            "--output", str(out1),
+        ]
     ) == 0
     summary1 = capsys.readouterr().out
     assert "Historical Department Audit (2026-08-01..2026-08-05" in summary1
+    assert "as_of=2026-12-06" in summary1
 
     assert audit_mod.main(
-        ["--data-dir", str(data_dir), "--start", "2026-08-01", "--end", "2026-08-05", "--output", str(out2)]
+        [
+            "--data-dir", str(data_dir),
+            "--start", "2026-08-01",
+            "--end", "2026-08-05",
+            "--as-of", "2026-12-06",
+            "--output", str(out2),
+        ]
     ) == 0
     summary2 = capsys.readouterr().out
 
@@ -464,9 +488,266 @@ def test_cli_fails_closed_for_output_inside_data_and_is_byte_deterministic(tmp_p
 
     # 5) Stdout mode emits valid JSON on stdout and concise summary on stderr
     assert audit_mod.main(
-        ["--data-dir", str(data_dir), "--start", "2026-08-01", "--end", "2026-08-02", "--output", "-"]
+        [
+            "--data-dir", str(data_dir),
+            "--start", "2026-08-01",
+            "--end", "2026-08-02",
+            "--as-of", "2026-12-06",
+            "--output", "-",
+        ]
     ) == 0
     captured = capsys.readouterr()
     parsed = json.loads(captured.out)
     assert parsed["summary"]["range"]["total_days"] == 2
+    assert parsed["scope"]["as_of"] == "2026-12-06"
     assert "Historical Department Audit" in captured.err
+
+
+def test_admin_work_text_extraction_dedup_and_visibility(tmp_path: Path):
+    data_dir = _seed_synthetic_data_dir(tmp_path)
+    day_path = data_dir / "days" / "2026" / "11" / "2026-11-09.json"
+    day_path.parent.mkdir(parents=True, exist_ok=True)
+    day_blob = {
+        "officer_states": {
+            # 1) Authoritative admin_work_text only (empty note, no admin_work=True) -> extracted & visible
+            "OFF-045": {
+                "note": "",
+                "admin_work_text": "متابعة اعمال التدريب والاستعداد للجنة قوات الامن",
+            },
+            # 2) Identical text in admin_work_text and extra -> deduplicated with provenance preserved
+            "OFF-048": {
+                "note": "",
+                "extra": "متابعة اعمال التدريب",
+                "admin_work": True,
+                "admin_work_text": "متابعة اعمال التدريب",
+            },
+            # 3) Distinct text: non-department admin_work_text overrides extra department work
+            "OFF-015": {
+                "note": "",
+                "extra": "متابعة اعمال السلاح والعهدة",
+                "admin_work": True,
+                "admin_work_text": "ميك مرور البوابات",
+            },
+            # 4) Hidden note-only department work (no admin_work=True, no admin_work_text)
+            "OFF-012": {
+                "note": "متابعة اعمال التعيينات",
+                "admin_work": False,
+            },
+        },
+        "assignments": [],
+    }
+    day_path.write_text(json.dumps(day_blob, ensure_ascii=False), encoding="utf-8")
+
+    report = audit_mod.audit_historical_departments(
+        data_dir=data_dir, start="2026-11-09", end="2026-11-09", as_of="2026-12-06"
+    )
+    day_rec = report["days"][0]
+    json_ev = [
+        e for e in day_rec["evidence"] if e["evidence_class"] == "day_json_officer_state_department_work"
+    ]
+    by_oid = {}
+    for item in json_ev:
+        by_oid.setdefault(item["officer_id"], []).append(item)
+
+    # OFF-045: captured from admin_work_text with provenance and marked visible on board
+    assert len(by_oid["OFF-045"]) == 1
+    assert by_oid["OFF-045"][0]["source_location"] == "officer_states.OFF-045.admin_work_text"
+    assert by_oid["OFF-045"][0]["source_field"] == "admin_work_text"
+    assert by_oid["OFF-045"][0]["departments_mentioned"] == ["قسم التدريب"]
+    assert by_oid["OFF-045"][0]["admin_work_visible_on_board"] is True
+
+    # OFF-048: single deduplicated evidence anchored at admin_work_text with extra recorded
+    assert len(by_oid["OFF-048"]) == 1
+    assert by_oid["OFF-048"][0]["source_location"] == "officer_states.OFF-048.admin_work_text"
+    assert by_oid["OFF-048"][0]["also_present_in_fields"] == ["extra"]
+    assert by_oid["OFF-048"][0]["admin_work_visible_on_board"] is True
+
+    # OFF-015: extra department text preserved, marked overridden by non-department admin_work_text
+    assert len(by_oid["OFF-015"]) == 1
+    assert by_oid["OFF-015"][0]["source_location"] == "officer_states.OFF-015.extra"
+    assert by_oid["OFF-015"][0]["overridden_by_admin_work_text"] is True
+    assert by_oid["OFF-015"][0]["admin_work_visible_on_board"] is False
+
+    # Visibility warning flags ONLY OFF-012 (note-only) and OFF-015 (overridden extra), NOT OFF-045/OFF-048
+    vis_issues = [
+        i for i in report["issues"] if i["code"] == "day_json_department_work_not_visible_in_admin_work"
+    ]
+    assert len(vis_issues) == 1
+    assert vis_issues[0]["officer_ids"] == ["OFF-012", "OFF-015"]
+
+
+def test_day_closure_as_of_matches_backend_day_status_boundaries(tmp_path: Path, monkeypatch):
+    data_dir = _seed_synthetic_data_dir(tmp_path)
+    as_of = "2026-09-10"
+    monkeypatch.setattr(day_status, "today_iso", lambda: as_of)
+
+    cases = {
+        # Past day with no status -> auto-closed
+        "2026-09-07": None,
+        # Past day with stale reopen from earlier day -> still auto-closed as of 2026-09-10
+        "2026-09-08": {"closed": False, "reopened_on": "2026-09-09"},
+        # Past day reopened ON as_of -> open override
+        "2026-09-09": {"closed": False, "reopened_on": as_of},
+        # Same day (today) with no status -> open
+        "2026-09-10": None,
+        # Future day explicitly closed early -> closed (explicit)
+        "2026-09-11": {"closed": True, "closed_by": "admin"},
+        # Future day with no status -> not_open (open)
+        "2026-09-12": None,
+    }
+    day_status_map = {}
+    for d, st in cases.items():
+        p = data_dir / "days" / d[:4] / d[5:7] / f"{d}.json"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        blob = {"officer_states": {}, "assignments": []}
+        if st is not None:
+            blob["status"] = st
+            day_status_map[d] = st
+        p.write_text(json.dumps(blob), encoding="utf-8")
+
+    # Also test same-day explicit closure in a second check
+    report = audit_mod.audit_historical_departments(
+        data_dir=data_dir, start="2026-09-07", end="2026-09-12", as_of=as_of
+    )
+    by_day = {d["day"]: d["coverage"] for d in report["days"]}
+    for d in cases:
+        expected = day_status.status_of({"day_status": day_status_map}, d)
+        assert by_day[d]["is_closed_as_of"] is expected["closed"]
+        assert by_day[d]["day_status_stage"] == expected["stage"]
+        assert by_day[d]["day_status_auto_closed"] is expected["auto"]
+        assert by_day[d]["day_status_reopened_on_as_of"] is expected["reopened"]
+        assert by_day[d]["day_status_explicit_closed"] is (
+            bool(expected["closed"]) and not bool(expected["auto"])
+        )
+
+    cov = report["summary"]["coverage"]
+    assert cov["days_closed_as_of"] == 3  # 09-07 (auto), 09-08 (auto), 09-11 (explicit)
+    assert cov["days_auto_closed_as_of"] == 2
+    assert cov["days_explicit_closed_as_of"] == 1
+    assert cov["days_open_as_of"] == 3  # 09-09 (reopened), 09-10 (open), 09-12 (not_open)
+    assert cov["days_reopened_on_as_of"] == 1
+
+    # Same-day explicit closure (day == as_of, closed=True)
+    p_today = data_dir / "days" / "2026" / "09" / "2026-09-10.json"
+    p_today.write_text(json.dumps({"officer_states": {}, "status": {"closed": True}}), encoding="utf-8")
+    report_closed_today = audit_mod.audit_historical_departments(
+        data_dir=data_dir, start="2026-09-10", end="2026-09-10", as_of=as_of
+    )
+    cov_today = report_closed_today["days"][0]["coverage"]
+    assert cov_today["is_closed_as_of"] is True
+    assert cov_today["day_status_explicit_closed"] is True
+    assert cov_today["day_status_auto_closed"] is False
+    assert cov_today["day_status_stage"] == "closed"
+
+
+def test_docx_vs_day_json_per_officer_department_mismatch_and_no_false_positives(tmp_path: Path):
+    data_dir = _seed_synthetic_data_dir(tmp_path)
+    # Add OFF-016 to force.json to mirror live 2026-08-13 case
+    force_path = data_dir / "core" / "force.json"
+    force = json.loads(force_path.read_text(encoding="utf-8"))
+    force["officers"].append(
+        {
+            "id": "OFF-016",
+            "name": "عبدالرحمن رفعت الحسيني اسماعيل",
+            "short_name": "عبدالرحمن الحسيني",
+            "join_date": "2024-01-01",
+            "leave_date": None,
+            "role": "مقدم",
+            "post": "رئيس قسم تدريب",
+            "history": [],
+        }
+    )
+    force_path.write_text(json.dumps(force, ensure_ascii=False), encoding="utf-8")
+
+    # Day 2026-08-13:
+    # - OFF-016: DOCX has التدريب only; JSON note has الامن والتدريب -> MISMATCH
+    # - OFF-048: DOCX has العمليات وشئون الضباط; JSON admin_work_text matches -> NO MISMATCH
+    # - OFF-015: DOCX has الشئون; JSON admin_work_text has الشئون والتعيينات -> MISMATCH via admin_work_text
+    # - مقدم/ محمد مصطفى: ambiguous in DOCX (OFF-030 vs OFF-043), OFF-043 in JSON -> NO mismatch false positive
+    d13_json = data_dir / "days" / "2026" / "08" / "2026-08-13.json"
+    d13_json.write_text(
+        json.dumps(
+            {
+                "officer_states": {
+                    "OFF-016": {
+                        "note": "ضابط امن الادارة فترة صباحية + متابعه اعمال الامن والتدريب",
+                    },
+                    "OFF-048": {
+                        "note": "",
+                        "admin_work_text": "متابعة اعمال العمليات وشئون الضباط",
+                    },
+                    "OFF-015": {
+                        "note": "",
+                        "admin_work_text": "متابعة اعمال الشئون الادارية والتعيينات",
+                    },
+                    "OFF-043": {
+                        "note": "متابعة اعمال المالية + متابعة اعمال الحملة",
+                    },
+                },
+                "assignments": [],
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    _make_board_docx(
+        data_dir / "source_docs" / "board" / "2026-08-13.docx",
+        header_text="الخدمات عن يوم الخميس الموافق 13/8/2026م",
+        rows=[
+            ["الخدمات أساسية", "", "الأهداف", ""],
+            ["عمل بالادارة", "", "", ""],
+            ["مقدم/ عبدالرحمن الحسيني", "ضابط امن الادارة فترة صباحية + متابعه اعمال التدريب", "", ""],
+            ["رائد / محمد بحر", "متابعة اعمال العمليات وشئون الضباط", "", ""],
+            ["مقدم / طاهر سلطان", "متابعة أعمال الشئون", "", ""],
+            ["مقدم / محمد مصطفى", "متابعة اعمال المالية", "", ""],
+        ],
+    )
+
+    # Day 2026-08-14: day JSON only (no DOCX) -> must NOT emit mismatch false positive
+    d14_json = data_dir / "days" / "2026" / "08" / "2026-08-14.json"
+    d14_json.write_text(
+        json.dumps(
+            {
+                "officer_states": {
+                    "OFF-016": {"admin_work_text": "متابعه اعمال الامن والتدريب"},
+                },
+                "assignments": [],
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+
+    report = audit_mod.audit_historical_departments(
+        data_dir=data_dir, start="2026-08-13", end="2026-08-14", as_of="2026-12-06"
+    )
+    mismatches = [
+        i for i in report["issues"] if i["code"] == "docx_day_json_department_mismatch"
+    ]
+    assert len(mismatches) == 2
+    by_oid = {m["officer_id"]: m for m in mismatches}
+    assert set(by_oid) == {"OFF-016", "OFF-015"}
+
+    m16 = by_oid["OFF-016"]
+    assert m16["day"] == "2026-08-13"
+    assert m16["requires_human_review"] is True
+    assert m16["docx_departments"] == ["قسم التدريب"]
+    assert m16["day_json_departments"] == ["قسم الأمن والتحريات", "قسم التدريب"]
+    assert m16["docx_only_departments"] == []
+    assert m16["day_json_only_departments"] == ["قسم الأمن والتحريات"]
+    assert m16["source_path"].endswith("source_docs/board/2026-08-13.docx")
+    assert m16["day_json_path"].endswith("days/2026/08/2026-08-13.json")
+    assert m16["day_json_locations"] == ["officer_states.OFF-016.note"]
+    assert any("متابعه اعمال التدريب" in s for s in m16["docx_snippets"])
+    assert any("الامن والتدريب" in s for s in m16["day_json_snippets"])
+
+    m15 = by_oid["OFF-015"]
+    assert m15["day_json_locations"] == ["officer_states.OFF-015.admin_work_text"]
+    assert m15["docx_departments"] == ["قسم الشئون الإدارية"]
+    assert m15["day_json_departments"] == ["قسم التعيينات", "قسم الشئون الإدارية"]
+
+    # Ambiguous OFF-043 / OFF-030 and matching OFF-048 and DOCX-missing 2026-08-14 produce no mismatch
+    day_by_id = {d["day"]: d for d in report["days"]}
+    assert "docx_day_json_department_mismatch" in day_by_id["2026-08-13"]["flags"]
+    assert "docx_day_json_department_mismatch" not in day_by_id["2026-08-14"]["flags"]
+    assert sum(report["summary"]["issue_counts"].values()) == len(report["issues"])
