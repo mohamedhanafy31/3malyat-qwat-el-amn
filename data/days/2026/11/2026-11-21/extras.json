@@ -1,0 +1,9 @@
+{
+  "weekly_rest_seeded": true,
+  "roster": {
+    "central": 4,
+    "ports": 1,
+    "ops_signer_id": "IND-102",
+    "excluded_officer_ids": []
+  }
+}

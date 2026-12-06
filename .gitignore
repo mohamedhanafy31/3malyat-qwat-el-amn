@@ -19,8 +19,8 @@ data.json
 import_archive/catalog_seed.json
 import_archive/import_diff.md
 
-# مدخلات/مخرجات الاستيراد المحلية الضخمة — البيانات المهيكلة النهائية فقط
-# هي التي تُحفظ في data/core/ وdata/days/.
+# مدخلات/مخرجات الاستيراد المحلية الضخمة — البيانات المهيكلة النهائية
+# في data/core/ وdata/days/ هي التي تُحفظ في المستودع.
 data/daily_files/
 data/source_docs/board/*.docx
 reports/
@@ -56,9 +56,7 @@ dist/
 tools/offline_installers/
 OFFLINE_ASSETS.sha256
 
-# بيانات التشغيل اليومية محلية لكل جهاز: بتتخزّن في data/ وماتتسحبش ولا تترفع مع الكود، فأي تعديل
-# في اليوميات ما بيعمل تعارض ولا محتاج commit. (core/ = القوة والبيانات المرجعية لسه متتبّعة.)
-data/days/
+# سجل التغييرات والمعاملات محلي لكل جهاز؛ اليوميات المهيكلة في data/days/ متتبّعة في Git.
 data/changes/
 data/.transaction-journal.json
 data/.transaction-journal.json.tmp
