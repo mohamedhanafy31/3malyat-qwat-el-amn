@@ -299,6 +299,10 @@ $("#departmentRows").addEventListener("change", event => {
   const row = event.target.closest("tr[data-idx]");
   if (!row) return;
   const idx = Number(row.dataset.idx);
+  // حقل البحث اللي بيحل محل <select> بياخد نفس الـclass، وبيطلّع change خاص بيه
+  // أول ما تخرج منه وقيمته نص الاسم («مقدم/ فلان») مش المعرّف — فنتجاهله
+  // ونسمع بس لحدث الـ<select> نفسه اللي بيتبعت بعد اختيار الخيار.
+  if (event.target.tagName !== "SELECT") return;
   if (event.target.matches(".dept-head-select")) {
     DRAFT[idx].head_id = event.target.value || "";
     syncDepartmentStates();

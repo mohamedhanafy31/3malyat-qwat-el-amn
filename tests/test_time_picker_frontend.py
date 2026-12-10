@@ -63,3 +63,12 @@ for (const [value, display] of [['00:00', '12 ليل'], ['12:00', '12ظ']]) {
 }
 """
     subprocess.run(["node", "-e", script, str(core)], check=True, capture_output=True, text=True)
+
+
+def test_departments_change_handler_ignores_combobox_input_events():
+    """حقل البحث اللي بيحل محل <select> بياخد نفس الـclass وبيطلّع change بنص الاسم
+    — الصفحة لازم تسمع بس لحدث الـ<select> نفسه، وإلا بيتحفظ نص الاسم كمعرّف ضابط."""
+    source = (Path(__file__).parents[1] / "static/js/departments.js").read_text(encoding="utf-8")
+    handler = source[source.index('$("#departmentRows").addEventListener("change"'):]
+    guard = handler.index('event.target.tagName !== "SELECT"')
+    assert guard < handler.index('event.target.matches(".dept-head-select")')
