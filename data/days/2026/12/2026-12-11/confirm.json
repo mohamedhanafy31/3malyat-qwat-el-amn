@@ -1,6 +1,6 @@
 {
   "confirm": {
-    "at": "2026-12-10T22:03:07",
+    "at": "2026-12-10T22:35:44",
     "by": "Mohamed Hanafy",
     "rows": [
       {
@@ -491,7 +491,7 @@
         "personnel_ids": [],
         "conscripts": [
           {
-            "class": "مج",
+            "class": "وحدة",
             "count": 0
           }
         ],
