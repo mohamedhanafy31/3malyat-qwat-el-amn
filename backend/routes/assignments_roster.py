@@ -77,6 +77,30 @@ def _footer_categories(body, fallback):
     return out
 
 
+def _deductions(body, fallback):
+    """بنود الطرح: نفس قواعد تصنيفات الذيل لكن بقائمة مستقلة (قد تكون فاضية)."""
+    if "deductions" not in body:
+        return fallback
+    value = body.get("deductions")
+    if not isinstance(value, list):
+        raise ValueError("بنود الطرح يجب أن تكون قائمة.")
+    if len(value) > lib.MAX_DEDUCTIONS:
+        raise ValueError(f"أقصى عدد لبنود الطرح {lib.MAX_DEDUCTIONS}.")
+    out = []
+    for item in value:
+        label = item.get("label") if isinstance(item, dict) else None
+        count = item.get("count") if isinstance(item, dict) else None
+        if not isinstance(label, str):
+            raise ValueError("اسم بند الطرح يجب أن يكون نصًا.")
+        label = label.strip()
+        if not label or len(label) > 60 or any(char in label for char in "\r\n\t"):
+            raise ValueError("اسم بند الطرح مطلوب وبحد أقصى 60 حرفًا وفي سطر واحد.")
+        if isinstance(count, bool) or not isinstance(count, int) or not 0 <= count <= 999:
+            raise ValueError("عدد بند الطرح يجب أن يكون عددًا صحيحًا من 0 إلى 999.")
+        out.append({"label": label, "count": count})
+    return out
+
+
 def _excluded_ids(body):
     provided = "excluded_officer_ids" in body or "excluded_ids" in body
     value = body.get("excluded_officer_ids", body.get("excluded_ids"))
@@ -101,9 +125,11 @@ def save_roster(day):
         excluded = _excluded_ids(body)
     except ValueError as exc:
         return jsonify({"error": str(exc)}), 400
-    if "footer_categories" in body or "central" in body or "ports" in body:
+    if ("footer_categories" in body or "central" in body or "ports" in body
+            or "deductions" in body):
         try:
             _footer_categories(body, lib.DEFAULT_FOOTER_CATEGORIES)
+            _deductions(body, [])
         except ValueError as exc:
             return jsonify({"error": str(exc)}), 400
     signer_id = str(body.get("ops_signer_id") or "").strip()
@@ -121,6 +147,7 @@ def save_roster(day):
         before = lib._stored_config(data, day)
         try:
             categories = _footer_categories(body, before["footer_categories"])
+            deductions = _deductions(body, before["deductions"])
         except ValueError as exc:
             raise AbortRequest((jsonify({"error": str(exc)}), 400))
         members = lib._operations_members(data, day)
@@ -144,12 +171,13 @@ def save_roster(day):
         ports = next((item["count"] for item in categories
                       if item["label"] == "ضابط امن مواني"), 0)
         after = {"footer_categories": categories, "central": central, "ports": ports,
+                 "deductions": deductions,
                  "ops_signer_id": signer_id,
                  "excluded_officer_ids": excluded_value}
         lib.store_config(data, day, after)
         changes.record(
             data, "day_roster", day, "update", before=before, after=after, day=day,
-            text=f"يومية التعيينات {day}: أعداد الأمن المركزي/المواني وتوقيع قسم العمليات",
+            text=f"يومية التعيينات {day}: أعداد الأمن المركزي/المواني وبنود الطرح وتوقيع قسم العمليات",
         )
         result = lib.view(data, day)
         result["day_status"] = day_status.status_of(data, day)

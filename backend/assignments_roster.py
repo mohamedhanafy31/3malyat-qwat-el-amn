@@ -15,6 +15,7 @@ from .duty import summarise
 from .labels import RANK_SHORT, personnel_rank_abbr
 from .people import effective, officers_on
 from .repo import PeopleRepo
+from .roster_numbering import number_sections
 from .signatures import signatories
 from .store import load_data, revision
 from .text import norm
@@ -25,8 +26,31 @@ DEFAULT_FOOTER_CATEGORIES = [
     {"label": "ضابط امن مركزي", "count": 4},
     {"label": "ضابط امن مواني", "count": 1},
 ]
+# بنود الطرح أسفل الجدول (تدخل سريع، أمن مركزي...): قائمة مرنة بالاسم والعدد.
+DEFAULT_DEDUCTIONS = [{"label": "تدخل سريع", "count": 2}]
+MAX_DEDUCTIONS = 8
 DEFAULTS = {"central": 4, "ports": 1, "ops_signer_id": "",
-            "excluded_officer_ids": [], "footer_categories": DEFAULT_FOOTER_CATEGORIES}
+            "excluded_officer_ids": [], "footer_categories": DEFAULT_FOOTER_CATEGORIES,
+            "deductions": DEFAULT_DEDUCTIONS}
+
+
+def clean_deductions(value):
+    """ينظف بنود الطرح؛ القيم المعطوبة تُسقط بدل أن تكسر الكشف."""
+    out = []
+    for item in (value if isinstance(value, list) else [])[:MAX_DEDUCTIONS]:
+        if not isinstance(item, dict):
+            continue
+        label = " ".join(str(item.get("label") or "").split())[:60]
+        count = item.get("count", 0)
+        if not label or isinstance(count, bool):
+            continue
+        try:
+            count = int(count)
+        except (TypeError, ValueError):
+            continue
+        if 0 <= count <= 999:
+            out.append({"label": label, "count": count})
+    return out
 
 
 def _short_name(person):
@@ -289,10 +313,17 @@ def _stored_config(data, day):
                     if item["label"] == "ضابط امن مركزي"), 0)
     ports = next((item["count"] for item in clean_categories
                   if item["label"] == "ضابط امن مواني"), 0)
+    # الغياب = لم يُحفظ بعد (الافتراضي: تدخل سريع 2)، أما قائمة فاضية محفوظة
+    # فتعني أن المستخدم حذف كل البنود عمدًا.
+    if "deductions" in value:
+        deductions = clean_deductions(value.get("deductions"))
+    else:
+        deductions = deepcopy(DEFAULT_DEDUCTIONS)
     return {
         "central": central,
         "ports": ports,
         "footer_categories": clean_categories,
+        "deductions": deductions,
         "ops_signer_id": str(value.get("ops_signer_id") or ""),
         "excluded_officer_ids": excluded,
     }
@@ -316,6 +347,8 @@ def store_config(data, day, value):
         ]
     data.setdefault("day_roster", {})[day] = {
         "footer_categories": cleaned_categories,
+        "deductions": clean_deductions(
+            value["deductions"] if "deductions" in value else DEFAULT_DEDUCTIONS),
         # يظل المفتاحان القديمان مقروءين للأدوات/النسخ القديمة؛ القائمة هي
         # مصدر الحقيقة الجديد، وهما مجرد إسقاط لأول تصنيفين معروفين.
         "central": next((item["count"] for item in cleaned_categories
@@ -495,12 +528,9 @@ def build(data, day):
 
     # قالب الأرشيف ليس نصفين متساويين: النصف المرئي الأيمن يحمل أول 23
     # صفًا، والنصف الأيسر يواصل من 24 إلى 31 قبل الذيل والعيادة.
-    right = normal[:23]
-    left = normal[23:31]
-    for index, row in enumerate(right, 1):
-        row["number"] = index
-    for index, row in enumerate(left, len(right) + 1):
-        row["number"] = index
+    right, target_items, left, overflow, doctors = number_sections(
+        normal[:23], target_items, normal[23:31], normal[31:], doctors)
+    normal = right + left + overflow
 
     members = _operations_members(data, day)
     stored_section = (data.get("day_roster") or {}).get(day) or {}
@@ -523,7 +553,7 @@ def build(data, day):
         "all_rows": all_rows,
         "left": left,
         "right": right,
-        "overflow": normal[31:],
+        "overflow": overflow,
         "doctors": doctors,
         "target_items": target_items,
         "targets": targets,
@@ -533,6 +563,11 @@ def build(data, day):
         "ports": stored["ports"],
         "footer_categories": stored["footer_categories"],
         "footer_total": sum(item["count"] for item in stored["footer_categories"]),
+        "deductions": stored["deductions"],
+        "deductions_total": sum(item["count"] for item in stored["deductions"]),
+        "net_total": (len(normal) + len(doctors) + len(target_items)
+                      + sum(item["count"] for item in stored["footer_categories"])
+                      - sum(item["count"] for item in stored["deductions"])),
         "weekday": WEEKDAYS[_day_date(day).weekday()] if _day_date(day) else "",
         "counts": {
             "total": (len(normal) + len(doctors) + len(target_items)

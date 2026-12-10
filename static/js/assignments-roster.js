@@ -6,6 +6,7 @@ let ROSTER_SELECTION_BEFORE = new Set();
 let ROSTER_DIRTY_BEFORE = false;
 let ROSTER_FILTER = "";
 let ROSTER_DIRTY = false;
+let ROSTER_VIEW = null;
 let ROSTER_SAVING = false;
 
 const rosterDate = () => $("#rosterDate").value;
@@ -35,11 +36,12 @@ function rosterDisplayData(data) {
     || (item.medical ? rosterIsWork(item.status) :
       (!rosterIsWork(item.status) || !excluded.has(item.id))));
   const targetItems = rows.filter(item => targetIds.has(item.id));
-  const doctors = rows.filter(item => item.medical && !targetIds.has(item.id)
+  const doctorRows = rows.filter(item => item.medical && !targetIds.has(item.id)
     && rosterIsWork(item.status));
   const normal = rows.filter(item => !item.medical && !targetIds.has(item.id));
   const right = normal.slice(0, 23).map((item, index) => ({...item, number: index + 1}));
   const left = [...targetItems, ...normal.slice(23)].map((item, index) => ({...item, number: right.length + index + 1}));
+  const doctors = doctorRows.map((item, index) => ({...item, number: right.length + left.length + index + 1}));
   const footerCategories = Array.isArray(data.footer_categories) ? data.footer_categories : [
     {label: "ضابط امن مركزي", count: data.central ?? 4},
     {label: "ضابط امن مواني", count: data.ports ?? 1},
@@ -56,12 +58,23 @@ function rosterDisplayData(data) {
     total, counts};
 }
 
+function rosterDeductionBox(data) {
+  const items = (data.deductions || []).filter(item => item.label);
+  if (!items.length) return "";
+  const sum = items.reduce((acc, item) => acc + Number(item.count || 0), 0);
+  const total = Number(data.total ?? 0);
+  return `<div class="roster-deduction-box"><div>الإجمالي: ${esc(total)}</div>${
+    items.map(item => `<div>يُطرح: ${esc(item.label)} (${esc(item.count)})</div>`).join("")
+  }<div class="roster-deduction-net">الإجمالي بعد الطرح: ${esc(total - sum)}</div></div>`;
+}
+
 function rosterCell(value, cls = "") {
   return `<td class="${cls}">${esc(value || "")}</td>`;
 }
 
 function renderRoster(data) {
   data = rosterDisplayData(data);
+  ROSTER_VIEW = data;
   const left = data.left || [];
   const right = data.right || [];
   const doctors = data.doctors || [];
@@ -113,7 +126,7 @@ function renderRoster(data) {
   $("#rosterPreview").innerHTML = `<table class="table roster-table"><caption class="sr-only">${esc(data.title || "كشف التعيينات")}</caption><thead><tr>
     <th>م</th><th>الرتبة</th><th>الاسم</th><th>ملاحظات</th>
     <th>م</th><th>الرتبة</th><th>الاسم</th><th>ملاحظات</th>
-  </tr></thead><tbody>${rows.join("")}</tbody></table>`;
+  </tr></thead><tbody>${rows.join("")}</tbody></table>${rosterDeductionBox(data)}`;
   $("#rosterTitle").textContent = data.title || "كشف التعيينات";
   updateRosterSummary(data);
 }
@@ -216,6 +229,71 @@ function readFooterCategories() {
   }));
 }
 
+function renderDeductions(items) {
+  $("#rosterDeductions").innerHTML = (items || []).map((item, index) => `
+    <div class="roster-footer-edit" data-roster-ded-row>
+      <label><span>اسم البند</span><input class="input" data-roster-ded-label maxlength="60" value="${esc(item.label || "")}" aria-label="اسم بند الطرح ${index + 1}"></label>
+      <label><span>العدد</span><input class="input" data-roster-ded-count type="number" min="0" max="999" step="1" value="${Number(item.count || 0)}" aria-label="عدد بند الطرح ${index + 1}"></label>
+      <button class="btn roster-footer-remove" type="button" data-roster-ded-remove aria-label="حذف بند الطرح ${esc(item.label || "بدون اسم")}" title="حذف البند">${icon("trash")}<span class="sr-only">حذف</span></button>
+      <p class="roster-inline-error" data-roster-ded-error role="alert"></p>
+    </div>`).join("");
+  updateDeductionTotal();
+}
+
+function readDeductions() {
+  return [...document.querySelectorAll("[data-roster-ded-row]")].map(row => ({
+    label: row.querySelector("[data-roster-ded-label]").value.trim(),
+    count: Number(row.querySelector("[data-roster-ded-count]").value),
+  }));
+}
+
+function updateDeductionTotal() {
+  const total = readDeductions().reduce((sum, item) => sum + (Number(item.count) || 0), 0);
+  $("#rosterDeductionTotal").textContent = `إجمالي الطرح: ${total}`;
+}
+
+function validateDeductions(show = true) {
+  let valid = true;
+  document.querySelectorAll("[data-roster-ded-row]").forEach(row => {
+    const label = row.querySelector("[data-roster-ded-label]");
+    const count = row.querySelector("[data-roster-ded-count]");
+    const number = Number(count.value);
+    const message = !label.value.trim() ? "اكتب اسم البند." :
+      count.value === "" || !Number.isInteger(number) || number < 0 || number > 999
+        ? "اكتب عددًا صحيحًا من 0 إلى 999." : "";
+    row.querySelector("[data-roster-ded-error]").textContent = show ? message : "";
+    valid = valid && !message;
+  });
+  if (!valid) $("#rosterSettings").open = true;
+  return valid;
+}
+
+$("#rosterAddDeduction").onclick = () => {
+  const items = readDeductions();
+  if (items.length >= 8) { showToast("أقصى عدد لبنود الطرح 8.", true); return; }
+  items.push({label: "", count: 0});
+  renderDeductions(items);
+  setRosterDirty(true);
+  document.querySelector("[data-roster-ded-row]:last-child [data-roster-ded-label]")?.focus();
+};
+$("#rosterDeductions").onclick = event => {
+  if (!event.target.closest("[data-roster-ded-remove]")) return;
+  const row = event.target.closest("[data-roster-ded-row]");
+  row.remove(); updateDeductionTotal(); setRosterDirty(true); previewDeductions();
+};
+$("#rosterDeductions").addEventListener("input", () => {
+  validateDeductions(false); updateDeductionTotal(); setRosterDirty(true); previewDeductions();
+});
+
+// معاينة فورية للمربع أثناء التعديل قبل الحفظ.
+function previewDeductions() {
+  if (!ROSTER) return;
+  const box = document.querySelector(".roster-deduction-box");
+  const html = rosterDeductionBox({...(ROSTER_VIEW || ROSTER), deductions: readDeductions().filter(item => item.label)});
+  if (box) box.outerHTML = html;
+  else if (html) $("#rosterPreview").insertAdjacentHTML("beforeend", html);
+}
+
 function updateRosterSummary(data) {
   const counts = data.counts || {};
   const dayText = data.weekday
@@ -247,9 +325,14 @@ function rosterSettingsNeedOpen(data) {
     {label: "ضابط امن مركزي", count: 4},
     {label: "ضابط امن مواني", count: 1},
   ];
+  const defaultDeductions = [{label: "تدخل سريع", count: 2}];
+  const deductions = (data.deductions || []).map(item => ({
+    label: String(item.label || "").trim(), count: Number(item.count || 0),
+  }));
   const signer = data.config?.ops_signer_id || "";
   const defaultSigner = data.operations_members?.[0]?.id || "";
   return JSON.stringify(categories) !== JSON.stringify(defaults)
+    || JSON.stringify(deductions) !== JSON.stringify(defaultDeductions)
     || Boolean(signer && signer !== defaultSigner);
 }
 
@@ -283,13 +366,17 @@ function updateRosterControls() {
     $(selector).disabled = ROSTER_SAVING;
   });
   $("#rosterAddFooter").disabled = disabled;
+  $("#rosterAddDeduction").disabled = disabled;
   $("#rosterOpsSigner").disabled = disabled;
   document.querySelectorAll("[data-roster-footer-label],[data-roster-footer-count],[data-roster-footer-remove]")
+    .forEach(control => { control.disabled = disabled; });
+  document.querySelectorAll("[data-roster-ded-label],[data-roster-ded-count],[data-roster-ded-remove]")
     .forEach(control => { control.disabled = disabled; });
 }
 
 function setRosterInputs(data) {
   renderFooterCategories(data.footer_categories || []);
+  renderDeductions(data.deductions || []);
   $("#rosterFooterTotal").textContent = `إجمالي تصنيفات الذيل: ${data.footer_total ?? 5}`;
   fillSignerOptions(data);
   const status = data.day_status || {};
@@ -433,8 +520,9 @@ $("#rosterSelectionSearch").oninput = event => {
 
 $("#rosterSave").onclick = async () => {
   if (!ROSTER || ROSTER_SAVING || ROSTER.day_status?.closed) return;
-  if (!validateFooterCategories()) return;
+  if (!validateFooterCategories() || !validateDeductions()) return;
   const footer_categories = readFooterCategories();
+  const deductions = readDeductions();
   if (footer_categories.length > 8 || footer_categories.some(item =>
     !item.label || item.label.length > 60 || !Number.isInteger(item.count)
     || item.count < 0 || item.count > 999)) {
@@ -445,7 +533,7 @@ $("#rosterSave").onclick = async () => {
   setRosterMessage("جارٍ حفظ إعدادات الكشف…");
   const out = await api(`/api/assignments-roster/${encodeURIComponent(ROSTER_DAY)}`, {
     ...jsonReq("PUT", {
-      footer_categories, ops_signer_id: $("#rosterOpsSigner").value,
+      footer_categories, deductions, ops_signer_id: $("#rosterOpsSigner").value,
       excluded_officer_ids: [...ROSTER_SELECTION], revision: ROSTER.revision,
     }),
     onError: (body, status) => {

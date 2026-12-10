@@ -13,6 +13,7 @@ from backend import duty
 from backend import store
 from backend.assignments_roster_export import TEMPLATE, build_docx
 from backend.export_fit import TextMeter
+from backend.roster_numbering import number_sections
 
 
 DAY = "2026-11-21"
@@ -424,6 +425,31 @@ def test_docx_contains_title_rows_status_and_footer():
     assert total_row.find("w:tc/w:tcPr/w:gridSpan", ns).get(
         "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}val") == "8"
     assert "الإجمالي: 2" in "".join(total_row.xpath(".//w:t/text()", namespaces=ns))
+
+
+def test_docx_has_centered_net_total_box_below_roster_table():
+    raw_docx = build_docx({
+        "title": "كشف تجريبي", "right": [], "left": [], "target_items": [],
+        "doctors": [], "footer_categories": [], "total": 7,
+        "ops_signer": {}, "chief": {},
+    }).getvalue()
+    document = Document(BytesIO(raw_docx))
+    assert len(document.tables) == 1
+    assert document.tables[0].rows[-1].cells[0].text == "الإجمالي: 7"
+    summary = next(p for p in document.paragraphs if "الإجمالي بعد الطرح" in p.text)
+    assert "الإجمالي: 7" in summary.text
+    assert "يُطرح: تدخل سريع (2)" in summary.text
+    assert "الإجمالي بعد الطرح: 5" in summary.text
+    assert summary.alignment == 1  # وسط الصفحة
+
+    root = etree.fromstring(ZipFile(BytesIO(raw_docx)).read("word/document.xml"))
+    ns = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
+    body = root.xpath("/w:document/w:body", namespaces=ns)[0]
+    table = body.xpath("./w:tbl", namespaces=ns)[0]
+    box = table.getnext()
+    assert box.tag.endswith("}p")
+    assert box.xpath("./w:pPr/w:pBdr/w:top[@w:val='single']", namespaces=ns)
+    assert box.xpath("./w:pPr/w:bidi[@w:val='1']", namespaces=ns)
 
 
 def test_signature_boxes_use_two_word_names_while_operations_data_keeps_full_name(data_file):
@@ -924,6 +950,56 @@ def test_roster_numbers_the_overflow_half_after_the_actual_right_half(data_file)
     assert [row["number"] for row in left] == list(range(len(right) + 1, len(right) + len(left) + 1))
 
 
+def test_numbering_follows_visible_order_without_reusing_payload_numbers():
+    source = [[{"name": f"{label} {index}", "number": 99} for index in range(count)]
+              for label, count in (("يمين", 2), ("هدف", 2), ("يسار", 2),
+                                   ("امتداد", 1), ("طبيب", 2))]
+    sections = number_sections(*source)
+    assert [[item["number"] for item in group] for group in sections] == [
+        [1, 2], [3, 4], [5, 6], [7], [8, 9]]
+    assert all(item["number"] == 99 for group in source for item in group)
+
+
+def test_build_numbers_targets_and_every_doctor_after_normal_officers(data_file):
+    data = _roster_data(data_file)
+    data["officers"].append({
+        "id": "OFF-005", "name": "طبيب ثان", "role": "ملازم أول", "code": "5",
+        "join_date": "2020-01-01", "status": "active"})
+    data["command_groups"]["طبي"].append("OFF-005")
+    set_target_officers(data, DAY, "مشرف الأهداف", ["OFF-003"])
+    data["day_roster"] = {DAY: {"excluded_officer_ids": ["OFF-002"]}}
+
+    payload = roster.build(data, DAY)
+    groups = [payload[key] for key in ("right", "target_items", "left", "overflow", "doctors")]
+    assert [[item["number"] for item in group] for group in groups] == [[1], [2], [], [], [3, 4]]
+    assert [item["number"] for item in payload["rows"]] == [1, 3, 4]
+
+
+def test_word_prints_the_same_explicit_number_for_every_visible_officer():
+    names = ["يمين أول", "يمين ثان", "هدف", "يسار", "امتداد", "طبيب أول", "طبيب ثان"]
+    def row(name):
+        return {"number": 99, "role": "رائد", "name": name, "status": "عمل"}
+
+    raw = build_docx({
+        "title": "كشف تجريبي", "right": [row(name) for name in names[:2]],
+        "target_items": [row(names[2])], "left": [row(names[3])],
+        "overflow": [row(names[4])], "doctors": [row(name) for name in names[5:]],
+        "footer_categories": [], "total": len(names), "ops_signer": {}, "chief": {},
+    }).getvalue()
+    table = Document(BytesIO(raw)).tables[0]
+    numbered = {}
+    for record in table.rows:
+        cells = [" ".join(cell.text.split()) for cell in record.cells]
+        for index, name in enumerate(cells):
+            if name in names:
+                numbered[name] = cells[index - 2]
+    assert numbered == dict(zip(names, map(str, range(1, len(names) + 1))))
+
+    root = etree.fromstring(ZipFile(BytesIO(raw)).read("word/document.xml"))
+    ns = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
+    assert not root.xpath(".//w:tbl/w:tr/w:tc[1]//w:numPr", namespaces=ns)
+
+
 def test_note_column_widens_with_content_by_taking_width_from_the_name_column_only():
     ns = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
 
@@ -941,3 +1017,28 @@ def test_note_column_widens_with_content_by_taking_width_from_the_name_column_on
     assert long[2] < short[2]                      # من عمود الاسم
     assert long[1] == short[1] and long[0] == short[0]   # الرتبة والرقم ثابتين
     assert sum(long) == sum(short)                 # إجمالي الشبكة ثابت
+
+
+def test_deductions_are_flexible_and_summed_in_the_box():
+    base = {"title": "كشف", "right": [], "left": [], "target_items": [], "doctors": [],
+            "footer_categories": [], "total": 10, "ops_signer": {}, "chief": {}}
+    raw = build_docx({**base, "deductions": [
+        {"label": "تدخل سريع", "count": 2}, {"label": "أمن مركزي", "count": 4}]}).getvalue()
+    text = next(p for p in Document(BytesIO(raw)).paragraphs
+                if "الإجمالي بعد الطرح" in p.text).text
+    assert "يُطرح: تدخل سريع (2)" in text and "يُطرح: أمن مركزي (4)" in text
+    assert "الإجمالي بعد الطرح: 4" in text
+    # قائمة فاضية = لا مربع أصلًا
+    raw = build_docx({**base, "deductions": []}).getvalue()
+    assert not any("بعد الطرح" in p.text for p in Document(BytesIO(raw)).paragraphs)
+
+
+def test_deductions_default_and_round_trip_through_config(data_file):
+    data = _roster_data(data_file)
+    assert roster.build(data, DAY)["deductions"] == [{"label": "تدخل سريع", "count": 2}]
+    roster.store_config(data, DAY, {"deductions": [{"label": "أمن مركزي", "count": 4}]})
+    view = roster.build(data, DAY)
+    assert view["deductions"] == [{"label": "أمن مركزي", "count": 4}]
+    assert view["net_total"] == view["total"] - 4
+    roster.store_config(data, DAY, {"deductions": []})
+    assert roster.build(data, DAY)["deductions"] == []

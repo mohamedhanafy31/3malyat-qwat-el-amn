@@ -38,6 +38,17 @@
           </div>
           <small class="field-hint">يمكن حذف التصنيفين الافتراضيين أو إضافة تصنيفات أخرى، بحد أقصى 8.</small>
         </div>
+        <div class="field field-wide"><span>بنود الطرح (تظهر في مربع أسفل الجدول)</span>
+          <div class="roster-footer-editor">
+            <div class="roster-footer-editor-head" aria-hidden="true"><span>اسم البند</span><span>العدد</span><span></span></div>
+            <div id="rosterDeductions" class="stacked-fields"></div>
+          </div>
+          <div class="toolbar compact-toolbar">
+            <button class="mini" id="rosterAddDeduction" type="button">إضافة بند طرح</button>
+            <small id="rosterDeductionTotal" class="field-hint">إجمالي الطرح: 0</small>
+          </div>
+          <small class="field-hint">مثل: تدخل سريع، أمن مركزي. الإجمالي بعد الطرح = الإجمالي − مجموع البنود. احذف كل البنود لإخفاء المربع.</small>
+        </div>
         <label class="field"><span>توقيع بلوكامين قسم العمليات</span>
           <select id="rosterOpsSigner" class="select" aria-label="توقيع بلوكامين قسم العمليات"><option value="">بدون توقيع</option></select>
           <small class="field-hint">القائمة من أفراد قسم العمليات، والاختيار الافتراضي أول اسم.</small>

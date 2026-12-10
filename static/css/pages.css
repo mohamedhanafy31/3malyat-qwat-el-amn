@@ -86,6 +86,8 @@
 .roster-table th,.roster-table td{padding:3px 4px;text-align:center;vertical-align:middle;white-space:nowrap}
 .roster-table .roster-target{font-size:1.25em;font-weight:800;vertical-align:middle}
 .roster-table .roster-total{font-weight:800;text-align:center}
+.roster-deduction-box{width:min(100%,24rem);margin:.5rem auto 0;padding:.4rem .75rem;border:1px solid currentColor;text-align:center;font-size:.9em;line-height:1.6}
+.roster-deduction-box .roster-deduction-net{font-weight:800}
 .roster-table .roster-footer,.roster-table .roster-clinic{font-weight:700;text-align:center}
 .roster-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;padding-block:var(--s3)}
 .roster-toolbar .tb-group{min-height:var(--control-h);align-items:center}

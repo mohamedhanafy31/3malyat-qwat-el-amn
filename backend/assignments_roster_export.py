@@ -7,10 +7,13 @@ from zipfile import ZIP_DEFLATED, ZipFile
 import re
 
 from docx import Document
+from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
+from docx.shared import Pt, Twips
 
 from .export_fit import TextMeter
+from .roster_numbering import number_sections
 
 TEMPLATE = Path(__file__).with_name("docx_templates") / "assignments_roster.docx"
 FONT_NAME = "Arial"
@@ -33,6 +36,9 @@ EMU_PER_TWIP = 635
 SIGNATURE_BOX_WIDTH = 4000  # 200pt; fits the longest three-line signature
 TARGET_LABEL_ROWS = 2
 TARGET_LABEL_FONT_PT = 14
+DEFAULT_DEDUCTIONS = [{"label": "تدخل سريع", "count": 2}]
+SUMMARY_LINE_RESERVE = 175   # ارتفاع سطر واحد داخل مربع الطرح
+SUMMARY_BOX_PADDING = 350    # هوامش المربع نفسه
 
 
 def _column_width_twips(node):
@@ -287,20 +293,87 @@ def _fit_table_fonts(rows, height):
                 _set_cell_font_size(cell, max(9, max_points))
 
 
-def _available_table_height(document):
+def _available_table_height(document, extra_reserve=0):
     section = document.sections[0]
     page_body = (section.page_height.twips - section.top_margin.twips
                  - section.bottom_margin.twips)
-    return max(MIN_ROW_HEIGHT, int((page_body - TITLE_SIGNATURE_BUDGET)
+    return max(MIN_ROW_HEIGHT, int((page_body - TITLE_SIGNATURE_BUDGET - extra_reserve)
                                    * TABLE_SAFETY))
 
 
-def row_height_for(document, row_count):
+def row_height_for(document, row_count, extra_reserve=0):
     """أكبر ارتفاع صف يحفظ ميزانية الصفحة مع حد أدنى 9pt تقريبًا."""
     row_count = max(1, int(row_count))
     return max(MIN_ROW_HEIGHT,
                min(ARCHIVE_ROW_HEIGHT,
-                   _available_table_height(document) // row_count))
+                   _available_table_height(document, extra_reserve) // row_count))
+
+
+def _deduction_items(payload):
+    """بنود الطرح من الـpayload؛ غياب المفتاح = الافتراضي، والقائمة الفاضية = لا مربع."""
+    raw = payload.get("deductions")
+    if raw is None:
+        raw = DEFAULT_DEDUCTIONS
+    items = []
+    for item in raw if isinstance(raw, list) else []:
+        if not isinstance(item, dict):
+            continue
+        label = " ".join(str(item.get("label") or "").split())
+        try:
+            count = int(item.get("count", 0))
+        except (TypeError, ValueError):
+            continue
+        if label and count >= 0:
+            items.append({"label": label, "count": count})
+    return items
+
+
+def _summary_reserve(deductions):
+    if not deductions:
+        return 0
+    return SUMMARY_BOX_PADDING + SUMMARY_LINE_RESERVE * (len(deductions) + 2)
+
+
+def _append_net_total_box(document, anchor_table, total, deductions):
+    """مربع مركزي أسفل كشف التعيينات وقبل التوقيعات، دون تغيير إجمالي الجدول."""
+    if not deductions:
+        return
+    paragraph = document.add_paragraph()
+    paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    page_width = _column_width_twips(paragraph._p)
+    inset = max(0, (page_width - 5500) // 2)
+    paragraph.paragraph_format.left_indent = Twips(inset)
+    paragraph.paragraph_format.right_indent = Twips(inset)
+    paragraph.paragraph_format.space_before = Pt(3)
+    paragraph.paragraph_format.space_after = Pt(3)
+    paragraph.paragraph_format.line_spacing = 1
+    paragraph.paragraph_format.keep_together = True
+    ppr = paragraph._p.get_or_add_pPr()
+    bidi = OxmlElement("w:bidi")
+    bidi.set(qn("w:val"), "1")
+    ppr.append(bidi)
+    borders = OxmlElement("w:pBdr")
+    for side in ("top", "left", "bottom", "right"):
+        border = OxmlElement(f"w:{side}")
+        border.set(qn("w:val"), "single")
+        border.set(qn("w:sz"), "8")
+        borders.append(border)
+    ppr.append(borders)
+
+    net = total - sum(item["count"] for item in deductions)
+    lines = [f"الإجمالي: {total}"]
+    lines += [f"يُطرح: {item['label']} ({item['count']})" for item in deductions]
+    lines.append(f"الإجمالي بعد الطرح: {net}")
+    for index, line in enumerate(lines):
+        if index:
+            paragraph.add_run().add_break()
+        run = paragraph.add_run(line)
+        run.font.name = FONT_NAME
+        run.font.size = Pt(11)
+        run.font.rtl = True
+        run.bold = index == len(lines) - 1
+
+    anchor_table._tbl.addnext(paragraph._p)
 
 
 def _cell_text(tc):
@@ -595,10 +668,9 @@ def _fill_half(tr, start, item):
     if len(cells) < start + 4:
         return
     for offset, value in enumerate(values):
-        # أول خانة في النصف الأيمن تعتمد على numbering الموجود في قالب Word.
+        # الرقم نص صريح من تسلسل الكشف؛ ترقيم القالب التلقائي قد يختلف بين
+        # Word والمعاينة أو يعيد البدء عند نسخ صفوف الأرشيف.
         if start == 0 and offset == 0:
-            if item:
-                continue
             _remove_numbering(cells[start + offset])
         _set_cell_text(cells[start + offset], value)
 
@@ -822,10 +894,12 @@ def build_docx(payload):
     if len(source_rows) < 24:
         raise ValueError("قالب يومية التعيينات لا يحتوي صفوف الأرشيف الـ24 المطلوبة")
 
-    right = list(payload.get("right") or [])
-    target_items = list(payload.get("target_items") or [])
-    left = list(payload.get("left") or []) + list(payload.get("overflow") or [])
-    doctors = list(payload.get("doctors") or [])
+    right, target_items, left, overflow, doctors = number_sections(
+        payload.get("right") or [], payload.get("target_items") or [],
+        payload.get("left") or [], payload.get("overflow") or [],
+        payload.get("doctors") or [])
+    left_items = target_items + left + overflow
+    deductions = _deduction_items(payload)
     categories = payload.get("footer_categories")
     if not isinstance(categories, list):
         categories = [
@@ -834,18 +908,10 @@ def build_docx(payload):
         ]
     categories = [item for item in categories if isinstance(item, dict)]
     total = payload.get(
-        "total", len(right) + len(target_items) + len(left) + len(doctors)
+        "total", len(right) + len(left_items) + len(doctors)
         + sum(int(item.get("count", 0)) for item in categories))
 
-    # الأهداف والضباط الذين يواصلون بعد النصف الأيمن يسكنون النصف الأيسر
-    # بترتيب واحد، مع أرقام تبدأ بعد آخر رقم في النصف الأيمن.
-    left_items = []
-    next_number = len(right) + 1   # الترقيم متصل: بعد آخر رقم فعلي في النصف الأيمن (مش 24 ثابتة)
-    for item in target_items + left:
-        item = dict(item)
-        item["number"] = next_number
-        next_number += 1
-        left_items.append(item)
+    # الأهداف وباقي الضباط يسكنون النصف الأيسر بنفس التسلسل الذي تعرضه المعاينة.
 
     # في الشكل الأرشيفي: كتلة المحتوى اليسرى حتى الصف 13، ثم ثلاثة صفوف ذيل
     # وصف فارغ، ثم أربع خانات للعيادة، وصف فارغ، وأخيرًا الإجمالي الكامل.
@@ -927,8 +993,6 @@ def build_docx(payload):
             else:
                 doctor_index = index - clinic_start - label_span
                 doctor = doctors[doctor_index] if doctor_index < len(doctors) else None
-                if doctor and doctor_index == 0:
-                    doctor = {**doctor, "number": next_number}
                 _fill_half(tr, 4, doctor)
         elif index == total_index:
             _set_cell_text(cells[0], f"الإجمالي: {total}")
@@ -940,19 +1004,23 @@ def build_docx(payload):
     # The table is deliberately allowed to grow only by cloning ordinary rows
     # when the left content/footer/clinic needs it; in the usual archive-sized
     # case this remains exactly 24 rows.
-    height = row_height_for(document, len(rows))
+    reserve = _summary_reserve(deductions)
+    height = row_height_for(document, len(rows), reserve)
     _fit_table_fonts(rows, height)
     for tr in rows:
         _set_row_height(tr, height)
         for cell in _tcs(tr):
             _center_cell(cell)
 
-    _fit_note_cells(table, rows, height, budget=_available_table_height(document))
+    _fit_note_cells(table, rows, height,
+                    budget=_available_table_height(document, reserve))
 
     for tr in list(table._tbl.tr_lst):
         table._tbl.remove(tr)
     for tr in rows:
         table._tbl.append(tr)
+
+    _append_net_total_box(document, table, int(total), deductions)
 
     drop_empty_drawings(document.element)
     normalize_ooxml_order(document.element)
