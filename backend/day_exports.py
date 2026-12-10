@@ -44,7 +44,8 @@ def build_duty_bytes(day):
     preview = deepcopy(data)
     if needs_prepare(data, day):
         prepare(preview, day)
-    return _bytes(build_duty_docx(summarise(preview, day)))
+    from .dept_follow_up import attach
+    return _bytes(build_duty_docx(attach(preview, day, summarise(preview, day))))
 
 
 def build_roster_bytes(day):

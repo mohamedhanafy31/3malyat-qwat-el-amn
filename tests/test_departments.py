@@ -663,3 +663,30 @@ def test_department_split_labels_only_the_after_part():
     assert [(o["id"], labels) for o, labels in follow] == [
         ("A", ["متابعة اعمال التدريب"]), ("B", ["متابعة اعمال التدريب من 4م"])]
     assert missing == []
+
+
+def test_officers_daily_prints_the_same_department_follow_up_as_the_detailed_daily(client, monkeypatch):
+    from backend.dept_follow_up import attach
+    from backend.duty import summarise
+    from backend.duty_export import build_docx as duty_docx
+    day = "2026-03-10"
+    head = _add_officer(client, name="رئيس القسم هنا", code="61")
+    typed = _add_officer(client, name="كاتب النص بنفسه", code="62")
+    assert _save(client, _snapshot(client, day), [
+        {"name": "قسم التدريب", "head_id": head, "member_ids": []},
+        {"name": "قسم المخبز", "head_id": typed, "member_ids": []},
+    ], day=day).status_code == 200
+    # الثاني كاتب متابعة بنفسه في يوميته
+    assert client.put(f"/api/duty/{day}/{typed}", json={"extra": "متابعة اعمال الفرن"}).status_code == 200
+
+    data = load_data((day,))
+    payload = attach(data, day, summarise(data, day))
+    rows = {r["id"]: r for r in payload["rows"]}
+    assert rows[head]["dept_follow_up"] == ["متابعة اعمال التدريب"]
+    doc = Document(duty_docx(payload))
+    text = "\n".join(c.text for t in doc.tables for r in t.rows for c in r.cells)
+    assert "متابعة اعمال التدريب" in text
+    assert text.count("متابعة اعمال المخبز") == 0      # نصه المكتوب هو اللي بيتعرض
+    assert "متابعة اعمال الفرن" in text
+    # العدّ ما اتغيّرش بسبب العبارة
+    assert payload["summary"]["balanced"]

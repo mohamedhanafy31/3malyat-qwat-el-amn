@@ -129,7 +129,7 @@ function officerRow(r) {
     <td class="wrap">${esc(r.post) || "<span class='muted'>—</span>"}</td>
     <td class="svc-cell">${svc}${r.taqseera ? ' <span class="chip taq">تقصيرة</span>' : ""}</td>
     <td>${grp}</td>
-    <td class="wrap">${esc(r.text) || "<span class='muted'>—</span>"}${r.admin_work || r.admin_work_text ? ' <span class="chip m" title="يظهر كمان في «عمل بالإدارة» في اليومية التفصيلية">+ عمل بالإدارة</span>' : ""}</td>
+    <td class="wrap">${esc(r.text) || (r.dept_follow_up?.length ? "" : "<span class='muted'>—</span>")}${r.dept_follow_up?.length && !/متابع[ةه] [اأ]عمال/.test(r.text || "") ? `${r.text ? " + " : ""}<span class="chip m" title="يظهر كمان في اليومية التفصيلية">${esc(r.dept_follow_up.join(" + "))}</span>` : ""}${r.admin_work || r.admin_work_text ? ' <span class="chip m" title="يظهر كمان في «عمل بالإدارة» في اليومية التفصيلية">+ عمل بالإدارة</span>' : ""}</td>
     <td><button class="mini" data-action="openAssign" data-id="${esc(r.id)}">الحالة</button></td>
   </tr>`;
 }

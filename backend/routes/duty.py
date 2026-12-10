@@ -25,7 +25,8 @@ from ..clocktime import format_time, parse_time
 from ..constants import ROLE_MEDICAL, ROLE_SEARCH
 from ..dated import (MEDICAL_STATES, groups_on, medical_state_on,
                      record_medical_state_change)
-from ..duty import operational_text, summarise
+from ..dept_follow_up import attach as _attach_follow_up
+from ..duty import operational_text, summarise as _summarise
 from ..duty_export import build_docx
 from ..daily_view import build as build_daily_view
 from ..day_open import needs_prepare, prepare
@@ -40,6 +41,11 @@ from ..status_periods import stop as stop_persistent_status
 from ..utils import MAX_LEN, around, canonical_day, json_payload
 
 bp = Blueprint("duty", __name__)
+
+
+def summarise(data, day):
+    """يومية الضباط + «متابعة اعمال القسم» لمن يتولّى قسمًا (من غير تغيير العدّ)."""
+    return _attach_follow_up(data, day, _summarise(data, day))
 
 
 def _state_text(name, day, before, after):

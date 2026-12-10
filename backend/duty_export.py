@@ -114,6 +114,23 @@ def _leave_text(leave):
 
 
 def _daily_text(row):
+    """«التشغيل اليومي» + متابعة اعمال القسم لمن يتولّاه (كما في اليومية التفصيلية)."""
+    base = _daily_text_base(row)
+    labels = row.get("dept_follow_up")
+    unavailable = (row.get("leave") or row.get("status") or row.get("persistent_status")
+                   or row.get("group") == "خوارج")
+    if not labels or unavailable:
+        return base
+    from .board import has_follow_up
+    # لو الضابط كاتب «متابعة اعمال ...» بنفسه، نصّه هو اللي بيتعرض
+    if has_follow_up([base]):
+        return base
+    # «عمل»/اسم المجموعة اللي بتتكتب لما مفيش تشغيل = مفيش نص فعلي نكمل عليه
+    plain = not row.get("text")
+    return " + ".join(labels) if plain else f"{base} + " + " + ".join(labels)
+
+
+def _daily_text_base(row):
     """«التشغيل اليومي»: الخدمة التلقائية من اللوحة + التشغيل الإضافي اليدوي."""
     # الفرقة المحسوبة من سجل الالتحاق ليس لها حالة يومية مكتوبة؛ من دون
     # هذا الفرع كان ملف Word يطبع «خوارج» فقط رغم أن الشاشة تعرض الاسم

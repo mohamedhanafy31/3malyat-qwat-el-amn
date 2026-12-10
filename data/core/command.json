@@ -759,7 +759,7 @@
         {
           "id": "DEPT-004",
           "name": "قسم الإنشاءات",
-          "head_id": "OFF-010",
+          "head_id": "OFF-011",
           "member_ids": [],
           "retired": false,
           "created_on": "2026-12-06"
@@ -767,7 +767,7 @@
         {
           "id": "DEPT-005",
           "name": "قسم الأمن والتحريات",
-          "head_id": "OFF-025",
+          "head_id": "OFF-018",
           "member_ids": [],
           "retired": false,
           "created_on": "2026-12-06"
