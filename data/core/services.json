@@ -71,7 +71,8 @@
         "block": "صباحية",
         "count": 1,
         "party": "الطرق",
-        "order": 6
+        "order": 6,
+        "weapon": ""
       },
       {
         "id": "CNT-008",
@@ -96,9 +97,10 @@
         "service_id": null,
         "name": "ام القمر",
         "block": "صباحية",
-        "count": 1,
+        "count": 2,
         "party": "الطرق",
-        "order": 9
+        "order": 9,
+        "weapon": ""
       },
       {
         "id": "CNT-011",
@@ -297,7 +299,8 @@
         "block": "ليلية",
         "count": 1,
         "party": "الطرق",
-        "order": 31
+        "order": 31,
+        "weapon": ""
       },
       {
         "id": "CNT-033",
@@ -322,9 +325,10 @@
         "service_id": null,
         "name": "ام القمر",
         "block": "ليلية",
-        "count": 1,
+        "count": 2,
         "party": "الطرق",
-        "order": 34
+        "order": 34,
+        "weapon": ""
       },
       {
         "id": "CNT-036",
@@ -488,7 +492,8 @@
         "party": "",
         "order": 52
       }
-    ]
+    ],
+    "changed_on": "2026-11-26"
   },
   "service_catalog": [
     {
@@ -1259,6 +1264,29 @@
       "label": "مكتب الحكمدار",
       "kinds": [
         "duty"
+      ]
+    },
+    {
+      "id": "pc-f46b6a9e0a",
+      "label": "يومية التعيينات",
+      "kinds": [
+        "roster",
+        "dry_meals"
+      ]
+    },
+    {
+      "id": "pc-78cc1ea3ee",
+      "label": "الحسيني",
+      "kinds": [
+        "board",
+        "regularity"
+      ]
+    },
+    {
+      "id": "pc-3424e70439",
+      "label": "f",
+      "kinds": [
+        "regularity"
       ]
     }
   ]

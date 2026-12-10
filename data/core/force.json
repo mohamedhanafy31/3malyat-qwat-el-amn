@@ -464,7 +464,7 @@
       "code": "2007",
       "phone": "01090376666",
       "join_date": "2023-10-01",
-      "post": "ضابط بالمعسكر الفرعي",
+      "post": "احتياطي طوارئ",
       "section": "القوة",
       "rest_system": "نصف شهرية",
       "rest_day": "",
@@ -662,11 +662,21 @@
           "post": "ضابط بالمعسكر الفرعي",
           "section": "القوة",
           "search_attached": false
+        },
+        {
+          "from": "2026-12-05",
+          "role": "مقدم",
+          "post": "احتياطي طوارئ",
+          "section": "القوة",
+          "search_attached": false,
+          "rest_system": "نصف شهرية",
+          "rest_day": ""
         }
       ],
       "search_attached": false,
       "weapon_custody": "",
-      "short_name": "عبدالرحمن الحسيني"
+      "short_name": "عبدالرحمن الحسيني",
+      "address": ""
     },
     {
       "name": "محمد محمد عطية رزق",
@@ -948,7 +958,7 @@
       "code": "1356/2010",
       "phone": "01000580086",
       "join_date": "2024-11-06",
-      "post": "احتياطي طوارئ",
+      "post": "رئيس قسم الانشاءات",
       "section": "القوة",
       "rest_system": "شهرية",
       "rest_day": "",
@@ -1047,11 +1057,21 @@
           "post": "احتياطي طوارئ",
           "section": "القوة",
           "search_attached": false
+        },
+        {
+          "from": "2026-12-05",
+          "role": "مقدم",
+          "post": "رئيس قسم الانشاءات",
+          "section": "القوة",
+          "search_attached": false,
+          "rest_system": "شهرية",
+          "rest_day": ""
         }
       ],
       "search_attached": false,
       "weapon_custody": "",
-      "short_name": "حسام رضوان"
+      "short_name": "حسام رضوان",
+      "address": ""
     },
     {
       "name": "طاهر سلطان عبد الحليم احمد",
@@ -1059,7 +1079,7 @@
       "code": "1561/2010",
       "phone": "01061463662",
       "join_date": "2025-08-04",
-      "post": "رئيس قسم الشئون الإدارية + مأمور السجن العسكري",
+      "post": "رئيس قسم الشئون الإدارية + رئيس قسم شئون المجندين + مأمور السجن العسكري",
       "section": "القوة",
       "rest_system": "نصف شهرية",
       "rest_day": "",
@@ -1108,11 +1128,21 @@
           "post": "رئيس قسم الشئون الإدارية + مأمور السجن العسكري",
           "section": "القوة",
           "search_attached": false
+        },
+        {
+          "from": "2026-12-05",
+          "role": "مقدم",
+          "post": "رئيس قسم الشئون الإدارية + رئيس قسم شئون المجندين + مأمور السجن العسكري",
+          "section": "القوة",
+          "search_attached": false,
+          "rest_system": "نصف شهرية",
+          "rest_day": ""
         }
       ],
       "search_attached": false,
       "weapon_custody": "",
-      "short_name": "طاهر سلطان"
+      "short_name": "طاهر سلطان",
+      "address": ""
     },
     {
       "name": "محمد ميهوب زكي ميهوب",
@@ -1415,7 +1445,7 @@
       "code": "1635/2012",
       "phone": "01017203535",
       "join_date": "2023-10-01",
-      "post": "رئيس قسم الانشاءات",
+      "post": "رئيس قسم شئون الأفراد",
       "section": "القوة",
       "rest_system": "أسبوعية",
       "rest_day": "الاثنين",
@@ -1595,11 +1625,21 @@
           "post": "رئيس قسم الانشاءات",
           "section": "القوة",
           "search_attached": false
+        },
+        {
+          "from": "2026-12-05",
+          "role": "رائد",
+          "post": "رئيس قسم شئون الأفراد",
+          "section": "القوة",
+          "search_attached": false,
+          "rest_system": "أسبوعية",
+          "rest_day": "الاثنين"
         }
       ],
       "search_attached": false,
       "weapon_custody": "",
-      "short_name": "جمال أمين"
+      "short_name": "جمال أمين",
+      "address": ""
     },
     {
       "name": "محمد عبد الحميد فتحى نعامة",
@@ -1607,7 +1647,7 @@
       "code": "3514/2012",
       "phone": "01093908412",
       "join_date": "2023-10-01",
-      "post": "رئيس قسم الأمن والتحريات + رئيس قسم الحملة",
+      "post": "رئيس قسم المركبات",
       "section": "القوة",
       "rest_system": "أسبوعية",
       "rest_day": "الخميس",
@@ -1715,11 +1755,30 @@
           "search_attached": false,
           "rest_system": "أسبوعية",
           "rest_day": "الخميس"
+        },
+        {
+          "from": "2026-12-05",
+          "role": "رائد",
+          "post": "رئيس قسم الأمن والتحريات + رئيس قسم المركبات",
+          "section": "القوة",
+          "search_attached": false,
+          "rest_system": "أسبوعية",
+          "rest_day": "الخميس"
+        },
+        {
+          "from": "2026-12-10",
+          "role": "رائد",
+          "post": "رئيس قسم المركبات",
+          "section": "القوة",
+          "search_attached": false,
+          "rest_system": "أسبوعية",
+          "rest_day": "الخميس"
         }
       ],
       "search_attached": false,
       "weapon_custody": "",
-      "short_name": "محمد نعامة"
+      "short_name": "محمد نعامة",
+      "address": ""
     },
     {
       "name": "حمدي احمد جاد الكريم احمد",
@@ -2025,7 +2084,7 @@
       "code": "2644/2013",
       "phone": "01019014792",
       "join_date": "2026-08-04",
-      "post": "رئيس قسم السلاح و االعهدة",
+      "post": "رئيس قسم السلاح + رئيس قسم العهدة",
       "section": "القوة",
       "rest_system": "شهرية",
       "rest_day": "",
@@ -2052,11 +2111,21 @@
           "post": "رئيس قسم السلاح و االعهدة",
           "section": "القوة",
           "search_attached": false
+        },
+        {
+          "from": "2026-12-05",
+          "role": "رائد",
+          "post": "رئيس قسم السلاح + رئيس قسم العهدة",
+          "section": "القوة",
+          "search_attached": false,
+          "rest_system": "شهرية",
+          "rest_day": ""
         }
       ],
       "search_attached": false,
       "weapon_custody": "",
-      "short_name": "ابراهيم ابو الفرج"
+      "short_name": "ابراهيم ابو الفرج",
+      "address": ""
     },
     {
       "name": "احمد محمد محمود السمان",
@@ -2279,7 +2348,7 @@
       "section": "القوة",
       "status": "active",
       "short_name": "احمد مجدى الصباغ",
-      "rest_system": "—",
+      "rest_system": "نصف شهرية",
       "rest_day": "",
       "weapon_custody": "",
       "history": [
@@ -2291,9 +2360,19 @@
           "search_attached": false,
           "rest_system": "—",
           "rest_day": ""
+        },
+        {
+          "from": "2026-12-01",
+          "role": "رائد",
+          "post": "احتياطي طوارئ",
+          "section": "القوة",
+          "search_attached": false,
+          "rest_system": "نصف شهرية",
+          "rest_day": ""
         }
       ],
-      "address": ""
+      "address": "",
+      "search_attached": false
     },
     {
       "id": "OFF-099",
@@ -2456,7 +2535,7 @@
       "code": "1040/2022",
       "phone": "01007346430",
       "join_date": "2026-05-15",
-      "post": "ضابط امن",
+      "post": "رئيس قسم الامن والتحريات",
       "section": "القوة",
       "rest_system": "أسبوعية",
       "rest_day": "السبت",
@@ -2506,11 +2585,21 @@
           "post": "ضابط امن",
           "section": "القوة",
           "search_attached": false
+        },
+        {
+          "from": "2026-12-10",
+          "role": "نقيب",
+          "post": "رئيس قسم الامن والتحريات",
+          "section": "القوة",
+          "search_attached": false,
+          "rest_system": "أسبوعية",
+          "rest_day": "السبت"
         }
       ],
       "search_attached": false,
       "weapon_custody": "",
-      "short_name": "علي فاروق"
+      "short_name": "علي فاروق",
+      "address": ""
     },
     {
       "name": "محمد أحمد محمد عاطف",
@@ -2674,7 +2763,7 @@
       "code": "2023/1657",
       "phone": "01129632739",
       "join_date": "2026-08-04",
-      "post": "ضابط قسم التدريب",
+      "post": "قائد السرية الثانية",
       "section": "القوة",
       "rest_system": "شهرية",
       "rest_day": "",
@@ -2708,11 +2797,21 @@
           "post": "ضابط قسم التدريب",
           "section": "القوة",
           "search_attached": false
+        },
+        {
+          "from": "2026-12-05",
+          "role": "ملازم أول",
+          "post": "قائد السرية الثانية",
+          "section": "القوة",
+          "search_attached": false,
+          "rest_system": "شهرية",
+          "rest_day": ""
         }
       ],
       "search_attached": false,
       "weapon_custody": "",
-      "short_name": "احمد فوزي"
+      "short_name": "احمد فوزي",
+      "address": ""
     },
     {
       "name": "محمد طارق السيد محمد اللبان",
@@ -2720,7 +2819,7 @@
       "code": "2023/1689",
       "phone": "01061244782",
       "join_date": "2026-08-04",
-      "post": "قائد السرية الثانية",
+      "post": "ضابط بقسم التدريب",
       "section": "القوة",
       "rest_system": "أسبوعية",
       "rest_day": "الأربعاء",
@@ -2747,11 +2846,21 @@
           "post": "قائد السرية الثانية",
           "section": "القوة",
           "search_attached": false
+        },
+        {
+          "from": "2026-12-05",
+          "role": "ملازم أول",
+          "post": "ضابط بقسم التدريب",
+          "section": "القوة",
+          "search_attached": false,
+          "rest_system": "أسبوعية",
+          "rest_day": "الأربعاء"
         }
       ],
       "search_attached": false,
       "weapon_custody": "",
-      "short_name": "محمد اللبان"
+      "short_name": "محمد اللبان",
+      "address": ""
     },
     {
       "name": "ماركو ماجد اقلاديوس مرقس",
@@ -8424,7 +8533,7 @@
       "name": "طاهر مجدي رمضان قطب",
       "role": "أمين شرطة ممتاز",
       "code": "70596",
-      "phone": "01281166758",
+      "phone": "01140574422",
       "join_date": "2025-07-24",
       "post": "التدريب",
       "address": "منوف - المنوفية",
@@ -8435,7 +8544,13 @@
       "id": "IND-125",
       "leave_date": "",
       "leave_reason": "",
-      "history": []
+      "history": [
+        {
+          "from": "2025-07-24",
+          "role": "أمين شرطة ممتاز",
+          "post": "التدريب"
+        }
+      ]
     },
     {
       "name": "عادل احمد ابراهيم سالم",
@@ -8468,21 +8583,6 @@
       "history": []
     },
     {
-      "name": "عبد الحفيظ محمد عبد الحفيظ",
-      "role": "أمين شرطة ممتاز",
-      "code": "47623",
-      "phone": "01022846573",
-      "join_date": "2025-10-07",
-      "post": "خدمات",
-      "address": "الشهداء - المنوفية",
-      "status": "active",
-      "id": "IND-002",
-      "leave_date": "",
-      "leave_reason": "",
-      "other_phones": [],
-      "history": []
-    },
-    {
       "name": "عبد المولي السيد عبد المولي",
       "role": "جندي أول",
       "code": "325521",
@@ -8496,6 +8596,27 @@
       "leave_reason": "",
       "other_phones": [],
       "history": []
+    },
+    {
+      "name": "عبدالحفيظ محمد عبد الحفيظ",
+      "role": "أمين شرطة ممتاز",
+      "code": "47623",
+      "phone": "01022846573",
+      "join_date": "2025-10-07",
+      "post": "خدمات",
+      "address": "الشهداء - المنوفية",
+      "status": "active",
+      "id": "IND-002",
+      "leave_date": "",
+      "leave_reason": "",
+      "other_phones": [],
+      "history": [
+        {
+          "from": "2025-10-07",
+          "role": "أمين شرطة ممتاز",
+          "post": "خدمات"
+        }
+      ]
     },
     {
       "name": "عبدالحميد جمال عبدالحميد",
@@ -13186,6 +13307,106 @@
       "stopped_on": "",
       "custom": true,
       "details": "راحة من يوم 20/11 والعودة يوم 23/11"
+    },
+    {
+      "id": "OSP-0013",
+      "officer_id": "OFF-024",
+      "status": "مرضي",
+      "start": "2026-11-22",
+      "end": "2026-11-29",
+      "stopped_on": "2026-11-30"
+    },
+    {
+      "id": "OSP-0014",
+      "officer_id": "OFF-041",
+      "status": "مرضي",
+      "start": "2026-11-23",
+      "end": "",
+      "stopped_on": ""
+    },
+    {
+      "id": "OSP-0015",
+      "officer_id": "OFF-012",
+      "status": "راحة",
+      "start": "2026-11-24",
+      "end": "2026-11-25",
+      "stopped_on": "",
+      "custom": true,
+      "details": ""
+    },
+    {
+      "id": "OSP-0016",
+      "officer_id": "OFF-040",
+      "status": "غياب",
+      "start": "2026-11-27",
+      "end": "2026-11-27",
+      "stopped_on": "2026-11-28"
+    },
+    {
+      "id": "OSP-0017",
+      "officer_id": "OFF-012",
+      "status": "راحة",
+      "start": "2026-12-02",
+      "end": "2026-12-05",
+      "stopped_on": "",
+      "custom": true,
+      "details": "استكمال راحة شهرية (من 2/12 والعودة يوم 6/12)"
+    },
+    {
+      "id": "OSP-0018",
+      "officer_id": "OFF-100",
+      "status": "راحة",
+      "start": "2026-12-03",
+      "end": "2026-12-05",
+      "stopped_on": "",
+      "custom": true,
+      "details": "راحة نصف شهرية (من 2/12) مامورية عرض علي كلية الشرطة بالعباسية (5/12) عودة (6/12)"
+    },
+    {
+      "id": "OSP-0019",
+      "officer_id": "OFF-027",
+      "status": "راحة اصطفاف",
+      "start": "2026-12-04",
+      "end": "2026-12-05",
+      "stopped_on": "",
+      "custom": true,
+      "details": "راحة اصطفاف ( من يوم 4/12 والعودة يوم 6/12 )"
+    },
+    {
+      "id": "OSP-0020",
+      "officer_id": "OFF-018",
+      "status": "راحة اصطفاف",
+      "start": "2026-12-04",
+      "end": "2026-12-05",
+      "stopped_on": "",
+      "custom": true,
+      "details": "راحة اصطفاف ( من يوم 4/12 والعودة يوم 6/12 )"
+    },
+    {
+      "id": "OSP-0023",
+      "officer_id": "OFF-024",
+      "status": "مرضي",
+      "start": "2026-12-04",
+      "end": "",
+      "stopped_on": ""
+    },
+    {
+      "id": "OSP-0026",
+      "officer_id": "OFF-046",
+      "status": "مرضي",
+      "start": "2026-12-06",
+      "end": "",
+      "stopped_on": ""
+    },
+    {
+      "id": "OSP-0024",
+      "officer_id": "OFF-100",
+      "status": "مأمورية",
+      "start": "2027-01-02",
+      "end": "2027-01-02",
+      "stopped_on": "",
+      "title": "مامورية عرض علي كلية الشرطة",
+      "details": "بالعباسية"
     }
   ],
   "officer_medical_states": [
@@ -13229,6 +13450,26 @@
       "officer_id": "OFF-099",
       "from": "2026-11-18",
       "state": "عمل"
+    },
+    {
+      "officer_id": "OFF-033",
+      "from": "2026-11-29",
+      "state": "عمل"
+    },
+    {
+      "officer_id": "OFF-099",
+      "from": "2026-11-29",
+      "state": "راحة"
+    },
+    {
+      "officer_id": "OFF-033",
+      "from": "2026-12-06",
+      "state": "راحة"
+    },
+    {
+      "officer_id": "OFF-099",
+      "from": "2026-12-06",
+      "state": "عمل"
     }
   ],
   "custom_officer_statuses": [
@@ -13236,6 +13477,8 @@
     "راحة اسبوعية",
     "راحة",
     "راحة تعويضية",
-    "اصطفاف"
+    "اصطفاف",
+    "راحة اصطفاف",
+    "جلسة طبية"
   ]
 }
