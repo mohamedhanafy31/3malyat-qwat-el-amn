@@ -50,6 +50,20 @@ def _officer_label(data, officer_id):
     return officer_id
 
 
+def _off_force_reason(data, officer_id, day):
+    """سبب عدم وجود الضابط على القوة في اليوم — يتكتب في رسالة الخطأ للتشخيص."""
+    person = next((p for p in data.get("officers") or []
+                   if isinstance(p, dict) and p.get("id") == officer_id), None)
+    if person is None:
+        return f"المعرّف {officer_id} غير موجود في بيانات الضباط"
+    join, leave = person.get("join_date") or "", person.get("leave_date") or ""
+    if join and join > day:
+        return f"تاريخ انضمامه {join} بعد تاريخ السريان"
+    if leave and day > leave:
+        return f"تاريخ خروجه {leave} قبل تاريخ السريان"
+    return f"المعرّف {officer_id}"
+
+
 def derived_roles(data, officer_id, day):
     """المناصب الهيكلية المستنتجة للضابط في يوم محدد (قيادة + أقسام)."""
     roles = []
@@ -334,7 +348,8 @@ def apply(data, day, raw_departments):
         head_id = str(raw.get("head_id") or "").strip() or None
         if head_id and head_id not in by_id:
             return None, (f"رئيس «{name}» ({_officer_label(data, head_id)}) ليس على القوة "
-                          f"في تاريخ السريان {day}؛ اختر تاريخًا يكون فيه على القوة.")
+                          f"في تاريخ السريان {day} — {_off_force_reason(data, head_id, day)}؛ "
+                          "اختر تاريخًا يكون فيه على القوة.")
 
         raw_members = raw.get("member_ids")
         if raw_members is None:
@@ -348,7 +363,8 @@ def apply(data, day, raw_departments):
                 continue
             if mid not in by_id:
                 return None, (f"عضو «{name}» ({_officer_label(data, mid)}) ليس على القوة "
-                              f"في تاريخ السريان {day}؛ اختر تاريخًا يكون فيه على القوة.")
+                              f"في تاريخ السريان {day} — {_off_force_reason(data, mid, day)}؛ "
+                              "اختر تاريخًا يكون فيه على القوة.")
             if mid == head_id:
                 return None, f"لا يمكن أن يكون الضابط رئيسًا وعضوًا في «{name}» معًا."
             member_ids.append(mid)
