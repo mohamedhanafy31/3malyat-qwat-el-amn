@@ -1,12 +1,5 @@
 {
   "officer_states": {
-    "OFF-043": {
-      "taqseera": false,
-      "status": "",
-      "note": "",
-      "extra": "متابعة اعمال الماليات",
-      "admin_work": true
-    },
     "OFF-011": {
       "taqseera": false,
       "status": "",
@@ -18,8 +11,9 @@
       "taqseera": false,
       "status": "",
       "note": "",
-      "extra": "متابعة اعمال الشئون الادارية وشئون المجندين ومأمور السجن العسكري",
-      "admin_work": true
+      "extra": "شئون المجندين ومأمور السجن العسكري",
+      "admin_work": true,
+      "announced": "phone"
     },
     "OFF-010": {
       "taqseera": false,
@@ -62,19 +56,39 @@
       "status": "",
       "note": "",
       "extra": "متابعة اعمال الامن والتحريات",
-      "admin_work": true
+      "admin_work": true,
+      "announced": "phone"
     },
     "OFF-044": {
       "taqseera": false,
       "status": "",
       "note": "",
       "extra": "متابعة اعمال التدريب من 4م",
-      "admin_work": true
+      "admin_work": true,
+      "announced": "phone"
     },
     "OFF-038": {
       "announced": "phone"
     },
     "OFF-013": {
+      "announced": "phone"
+    },
+    "OFF-100": {
+      "announced": "phone"
+    },
+    "OFF-045": {
+      "announced": "phone"
+    },
+    "OFF-037": {
+      "announced": "phone"
+    },
+    "OFF-042": {
+      "announced": "phone"
+    },
+    "OFF-023": {
+      "announced": "phone"
+    },
+    "OFF-028": {
       "announced": "phone"
     }
   }

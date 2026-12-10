@@ -632,7 +632,7 @@
       "kind": "داخلية",
       "shift": "صباحية",
       "officer_ids": [
-        "OFF-025"
+        "OFF-018"
       ],
       "personnel_ids": [],
       "conscripts": [],
@@ -664,7 +664,7 @@
       "officer_command_required": false,
       "personnel_command_required": false,
       "note": "",
-      "pos": 3
+      "pos": 2
     },
     {
       "id": "AS-0030",
@@ -684,59 +684,7 @@
       "officer_command_required": false,
       "personnel_command_required": false,
       "note": "",
-      "pos": 4
-    },
-    {
-      "id": "AS-0031",
-      "section": "الخدمات الطارئة",
-      "name": "مباراة ملعب سماد السويس",
-      "kind": "خارجية",
-      "shift": "صباحية",
-      "officer_ids": [],
-      "personnel_ids": [],
-      "conscripts": [
-        {
-          "class": "وحدة",
-          "count": 1
-        }
-      ],
-      "conscript_count": 7,
-      "weapon": "فض",
-      "time": "1م",
-      "party": "ملعب سماد السويس",
-      "counts_in_summary": true,
-      "mission_transport": false,
-      "officer_command_required": false,
-      "personnel_command_required": true,
-      "note": "",
-      "pos": 2
-    },
-    {
-      "id": "AS-0032",
-      "section": "الخدمات الطارئة",
-      "name": "مباراة ملعب استاد الجيش (كرة نسائية)",
-      "kind": "خارجية",
-      "shift": "صباحية",
-      "officer_ids": [
-        "OFF-018"
-      ],
-      "personnel_ids": [],
-      "conscripts": [
-        {
-          "class": "وحدة رياضي",
-          "count": 1
-        }
-      ],
-      "conscript_count": 10,
-      "weapon": "رياضي",
-      "time": "1م",
-      "party": "ملعب استاد الجيش",
-      "counts_in_summary": true,
-      "mission_transport": false,
-      "officer_command_required": true,
-      "personnel_command_required": false,
-      "note": "",
-      "pos": 1
+      "pos": 3
     },
     {
       "id": "AS-0033",
@@ -760,7 +708,8 @@
       "mission_transport": true,
       "officer_command_required": false,
       "personnel_command_required": true,
-      "note": ""
+      "note": "",
+      "pos": 4
     }
   ],
   "assignment_seq": 33
