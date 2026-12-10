@@ -690,3 +690,20 @@ def test_officers_daily_prints_the_same_department_follow_up_as_the_detailed_dai
     assert "متابعة اعمال الفرن" in text
     # العدّ ما اتغيّرش بسبب العبارة
     assert payload["summary"]["balanced"]
+
+
+def test_targets_supervisor_post_is_never_touched_by_departments(client, monkeypatch):
+    """الأهداف والحراسات المشددة مالهمش علاقة بالأقسام: «رئيس قسم الحراسات المشددة»
+    منصب مشرف الأهداف بتتحكم فيه صفحة الأهداف، وحفظ الأقسام ما بيمسحوش."""
+    monkeypatch.setattr(day_status, "today_iso", lambda: DAY)
+    supervisor = _add_officer(client, name="مشرف الأهداف", code="71", post="رئيس قسم الحراسات المشددة")
+    other = _add_officer(client, name="ضابط آخر", code="72")
+    assert _save(client, _snapshot(client, DAY), [
+        {"name": "قسم التدريب", "head_id": other, "member_ids": []}]).status_code == 200
+    by_id = {p["id"]: p for p in load_data(())["officers"]}
+    assert by_id[supervisor]["post"] == "رئيس قسم الحراسات المشددة"
+    assert by_id[other]["post"] == "رئيس قسم التدريب"
+    # وحتى لو القسم القديم بنفس الاسم اتأرشف، مفيش حاجة بتتغيّر للمشرف
+    from backend.departments import compose_post
+    assert compose_post(load_data(()), supervisor, "رئيس قسم الحراسات المشددة", DAY) \
+        == "رئيس قسم الحراسات المشددة"

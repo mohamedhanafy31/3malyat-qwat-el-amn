@@ -105,6 +105,12 @@ def split_post(post):
     return [part.strip() for part in re.split(r"\s*\+\s*", str(post or "")) if part.strip()]
 
 
+# «رئيس قسم الحراسات المشددة» هو منصب مشرف الأهداف (قائد الهدف الأول) وبتتحكم
+# فيه صفحة إدارة الأهداف. الأهداف والحراسات المشددة مالهمش علاقة بالأقسام،
+# فصفحة الأقسام ما بتلمسش النص ده ولا بتمسحه من أي ضابط.
+_TARGETS_SUPERVISOR_POST = "رئيس قسم الحراسات المشددة"
+
+
 def _structural_keys(data):
     """كل صيغ المناصب الهيكلية المعروفة (أي قسم ظهر يومًا + القيادة)."""
     keys = {_key(role) for role in COMMAND_ROLES}
@@ -115,6 +121,7 @@ def _structural_keys(data):
             name = str((item or {}).get("name") or "").strip() if isinstance(item, dict) else ""
             if name:
                 keys.update(_key(label) for label in dept_role_labels(name))
+    keys.discard(_key(_TARGETS_SUPERVISOR_POST))
     return keys
 
 
