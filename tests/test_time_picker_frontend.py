@@ -72,3 +72,16 @@ def test_departments_change_handler_ignores_combobox_input_events():
     handler = source[source.index('$("#departmentRows").addEventListener("change"'):]
     guard = handler.index('event.target.tagName !== "SELECT"')
     assert guard < handler.index('event.target.matches(".dept-head-select")')
+
+
+def test_departments_page_defines_every_helper_it_calls():
+    """readMulti كانت مستخدمة في صفحة الأقسام من غير ما تتعرّف فيها (معرّفة في صفحات تانية)،
+    فإزالة/إضافة عضو كانت بترمي ReferenceError صامت والزر بيفضل معطّل."""
+    root = Path(__file__).parents[1] / "static/js"
+    source = (root / "departments.js").read_text(encoding="utf-8")
+    shared = (root / "core.js").read_text(encoding="utf-8") + (root / "export.js").read_text(encoding="utf-8")
+    import re
+    called = set(re.findall(r"(?<![\w.$])(readMulti|fillMulti|previewExport)\s*\(", source))
+    for name in called:
+        defined = re.search(rf"(?:function\s+{name}\b|(?:const|let|var)\s+{name}\s*=)", source + shared)
+        assert defined, f"{name} غير معرّفة في صفحة الأقسام"

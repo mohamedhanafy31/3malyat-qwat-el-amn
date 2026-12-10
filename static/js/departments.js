@@ -10,6 +10,9 @@ $("#exportDepartments").onclick = () => {
   previewExport(`/api/departments/export.docx?${params}`, "الأقسام والمناصب");
 };
 
+// معرّفة في force.js وboard.js بس — الصفحة دي بتستخدمها لتعديل أعضاء القسم ومجموعات القيادة
+const readMulti = el => [...el.selectedOptions].map(o => o.value);
+
 const officerOptionLabel = o => `${o.role ? o.role + "/ " : ""}${o.name}${o.post ? " — " + o.post : ""}`;
 
 function cloneDraft(items, proposed = false) {
