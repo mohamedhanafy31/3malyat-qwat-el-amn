@@ -818,7 +818,7 @@
       "code": "99/2010",
       "phone": "01021301382",
       "join_date": "2023-10-01",
-      "post": "رئيس قسم الحراسات المشددة",
+      "post": "",
       "section": "الحراسات المشددة",
       "rest_system": "أسبوعية",
       "rest_day": "الأربعاء",
@@ -964,6 +964,15 @@
           "post": "رئيس قسم الحراسات المشددة",
           "section": "الحراسات المشددة",
           "search_attached": false
+        },
+        {
+          "from": "2026-12-10",
+          "role": "مقدم",
+          "post": "",
+          "section": "الحراسات المشددة",
+          "search_attached": false,
+          "rest_system": "أسبوعية",
+          "rest_day": "الأربعاء"
         }
       ],
       "search_attached": false,

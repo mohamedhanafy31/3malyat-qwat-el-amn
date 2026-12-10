@@ -745,7 +745,7 @@
           "name": "قسم الحراسات المشددة",
           "head_id": "OFF-009",
           "member_ids": [],
-          "retired": false,
+          "retired": true,
           "created_on": "2026-12-06"
         },
         {
