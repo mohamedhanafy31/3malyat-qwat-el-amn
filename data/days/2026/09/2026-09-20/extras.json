@@ -1,0 +1,29 @@
+{
+  "import": {
+    "at": "archive-full",
+    "batch": "archive-full",
+    "derived": false,
+    "sources": [
+      {
+        "path": "2026/9/20/20-9-2026 افراد.docx",
+        "sha1": "c11a7f8486977b4d96d46f8c273adc23bb33db6a",
+        "type": "afraad"
+      },
+      {
+        "path": "2026/9/20/20.docx",
+        "sha1": "9e2656cfee144afedf786602d9758c233066521a",
+        "type": "board"
+      },
+      {
+        "path": "2026/9/20/20..docx",
+        "sha1": "2dae3705d20291d8750c8b157ce0ee9d7b200bc6",
+        "type": "duty_list"
+      },
+      {
+        "path": "2026/9/20/20-9-2026.docx",
+        "sha1": "0c2bcc05c8c49ae5d7e1ba4eee47323cb3609a39",
+        "type": "roster"
+      }
+    ]
+  }
+}

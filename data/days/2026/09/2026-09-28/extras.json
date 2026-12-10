@@ -1,0 +1,34 @@
+{
+  "import": {
+    "at": "archive-full",
+    "batch": "archive-full",
+    "derived": false,
+    "sources": [
+      {
+        "path": "2026/9/28/28-9-2026 افراد.docx",
+        "sha1": "af9a83ab8168d6c38bc5ccf216ff53b5500d954e",
+        "type": "afraad"
+      },
+      {
+        "path": "2026/9/28/28.docx",
+        "sha1": "7a6de0014ace78733b631944748d176aa58dc22a",
+        "type": "board"
+      },
+      {
+        "path": "2026/9/28/اعداد الخدمات يوم 27-9-2026.xlsx",
+        "sha1": "1b9889d03cf72ddd563336daba7e4dd6bdf93156",
+        "type": "counts"
+      },
+      {
+        "path": "2026/9/28/28..docx",
+        "sha1": "0fbad9d4f1718d9b2bab087dd624a243f5054755",
+        "type": "duty_list"
+      },
+      {
+        "path": "2026/9/28/28-9-2026.docx",
+        "sha1": "84ac4a4c7944e5fb8d53b856cc95bdf01882ee60",
+        "type": "roster"
+      }
+    ]
+  }
+}
