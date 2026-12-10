@@ -284,7 +284,9 @@ def test_target_notes_reuse_time_and_text_split_labels(data_file):
     daily_rows = {row["id"]: row for row in duty.summarise(data, DAY)["rows"]}
     targets = {item["id"]: item for item in payload["target_items"]}
 
-    assert targets["OFF-001"]["status"] == "عمل بهدف سوميد حتى 4م"
+    # «حتى 4م» مفهوم ضمنًا فمابيتكتبش؛ «من 4م» للثاني هو المكتوب
+    assert targets["OFF-001"]["status"] == "عمل بهدف سوميد"
+    assert targets["OFF-002"]["status"] == "عمل بهدف سوميد من 4م"
     assert targets["OFF-003"]["status"] == "عمل بهدف كهرباء السخنة لحين انتهاء المباراة"
     assert targets["OFF-004"]["status"] == "عمل بهدف كهرباء السخنة عقب الانتهاء من المباراة"
     for officer_id in ("OFF-001", "OFF-002", "OFF-003", "OFF-004"):

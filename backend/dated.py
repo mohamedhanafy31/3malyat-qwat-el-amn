@@ -274,6 +274,14 @@ def departments_on(data, day):
     return out
 
 
+def dept_role_labels(name):
+    """(نص رئيس القسم، نص عضو القسم) — مصدر واحد لصيغة المنصب في كل مكان."""
+    name = str(name or "").strip()
+    head = name if name.startswith("رئيس ") else f"رئيس {name}"
+    member = f"ضابط ب{name}" if name.startswith("قسم") else f"ضابط بقسم {name}"
+    return head, member
+
+
 def active_departments_on(data, day):
     """الأقسام النشطة (غير المتوقفة) السارية في يوم محدد."""
     return [dept for dept in departments_on(data, day) if not dept.get("retired")]

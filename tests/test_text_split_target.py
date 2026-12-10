@@ -99,8 +99,8 @@ def test_text_split_validation_requires_two_different_officers_and_two_short_lab
     invalid = [
         [{"officer_id": "OFF-001", "label": "لحين فقط"},
          {"officer_id": "OFF-001", "label": "عقب فقط"}],
-        [{"officer_id": "OFF-001", "label": ""},
-         {"officer_id": "OFF-002", "label": "عقب النهاية"}],
+        [{"officer_id": "OFF-001", "label": "لحين النهاية"},
+         {"officer_id": "OFF-002", "label": ""}],     # «عقب …» للثاني ضروري
         [{"officer_id": "OFF-001", "label": "لحين النهاية"},
          {"officer_id": "OFF-002", "label": "س" * 81}],
         [{"officer_id": "OFF-001", "label": "لحين النهاية"},
@@ -125,7 +125,7 @@ def test_text_split_can_be_replaced_by_time_and_then_cleared(client):
     assert _put_target(client, {"periods": TIME_SPLIT}).status_code == 200
     assert _target(client)["periods"] == TIME_SPLIT
     assert [officer["period_label"] for officer in _target(client)["officers"]] == [
-        "حتى 4م", "من 4م"
+        "", "من 4م"
     ]
 
     assert _put_target(client, {"officer_ids": ["OFF-001", "OFF-002"], "periods": []}).status_code == 200
@@ -154,3 +154,22 @@ def test_text_split_modal_keeps_the_old_time_payload_and_adds_text_controls():
     assert 'id="tgFirstLabel"' in modal and 'id="tgSecondLabel"' in modal
     assert 'body.periods = [{officer_id: first, until: at}, {officer_id: second, from: at}];' in board
     assert 'label: firstLabel' in board and 'label: secondLabel' in board
+
+
+def test_text_split_first_label_is_optional_but_second_is_required(client):
+    ok = _put_target(client, {"periods": [
+        {"officer_id": "OFF-001", "label": ""},
+        {"officer_id": "OFF-002", "label": "عقب انتهاء المباراة"}]})
+    assert ok.status_code == 200, ok.get_data(as_text=True)
+    assert [o["period_label"] for o in _target(client)["officers"]] == ["", "عقب انتهاء المباراة"]
+
+
+def test_time_split_needs_only_the_from_time_of_the_second_officer(client):
+    ok = _put_target(client, {"periods": [
+        {"officer_id": "OFF-001"}, {"officer_id": "OFF-002", "from": "16:00"}]})
+    assert ok.status_code == 200, ok.get_data(as_text=True)
+    assert _target(client)["periods"][0]["until"] == "16:00"      # اتحسب لوحده
+    assert [o["period_label"] for o in _target(client)["officers"]] == ["", "من 4م"]
+    bad = _put_target(client, {"periods": [
+        {"officer_id": "OFF-001", "until": "15:00"}, {"officer_id": "OFF-002", "from": "16:00"}]})
+    assert bad.status_code == 400

@@ -69,16 +69,20 @@ def _slim(people, rest=False):
 
 
 def _officers_with_status(data, today):
-    from ..departments import derived_roles
+    from ..departments import compose_post, derived_roles
 
     rows = []
+    # `today` هنا date؛ دوال الأقسام والقيادة بتقارن بنصوص ISO
+    today_iso = today.isoformat() if hasattr(today, "isoformat") else str(today)
     for o in Repos(data).people.active("officers"):
         item = o.as_dict()
-        roles = derived_roles(data, item["id"], today)
+        roles = derived_roles(data, item["id"], today_iso)
         rows.append({
             **item,
             "status_today": officer_status(data, item, today),
             "structural_roles": roles,
+            # العمل المسند كما يظهر النهاردة: أدوار الأقسام التلقائية + النص الحر
+            "post_display": compose_post(data, item["id"], item.get("post", ""), today_iso),
         })
     return rows
 

@@ -105,6 +105,8 @@ def set_command():
             changed[role] = officer_id
         if changed:
             record_command_change(data, effective_day, command=changed)
+            from ..departments import sync_posts
+            sync_posts(data, effective_day)   # «العمل المسند» يتبع المنصب القيادي
         repos.people.sort("officers")   # قيادة الإدارة أعلى اتنين في الترتيب
         return jsonify(command_on(data, effective_day))
 
@@ -280,17 +282,14 @@ def edit_person(person_id):
                 raise AbortRequest((jsonify({"error": "القسم غير معروف. اختر «قسم جديد» لتسجيله."}), 400))
 
         if "post" in payload and category == "officers":
-            from ..departments import derived_roles
+            # الأدوار الهيكلية (قيادة/أقسام) تلقائية من صفحة الأقسام؛ اللي
+            # يكتبه المشغّل هنا هو الجزء الحر بس، ويتركّب معها. ضابط من غير
+            # قسم: النص كله حر.
+            from ..departments import compose_post
 
             check_day = canonical_day(
                 str(payload.get("effective_from", "")).strip() or day_status.today_iso()) or day_status.today_iso()
-            roles = derived_roles(data, person_id, check_day)
-            if roles:
-                current_post = effective(person, check_day).get("post", "")
-                if str(payload["post"]).strip() != current_post:
-                    raise AbortRequest((jsonify({
-                        "error": "هذا الضابط معيّن في قسم أو منصب قيادي؛ عدّل منصبه من صفحة «إدارة الأقسام والمناصب»."
-                    }), 409))
+            payload["post"] = compose_post(data, person_id, str(payload["post"]), check_day)
 
         bad_length = check_lengths(payload, ("name", "short_name", "code", "phone", "post",
                                              "address", "leave_reason", "weapon_custody", "section"))

@@ -44,7 +44,7 @@ def test_subcamp_slot_split_is_stored_and_shown_with_period_labels(client):
     stored = next(r for r in load_data([DAY])["day_assignments"][DAY] if r["section"] == SECTION)
     assert stored["periods"] == SPLIT and stored["officer_ids"] == ["OFF-001", "OFF-002"]
     row = _slot(client)
-    assert [o["period_label"] for o in row["officers"]] == ["حتى 4م", "من 4م"]
+    assert [o["period_label"] for o in row["officers"]] == ["", "من 4م"]   # «حتى 4م» مفهوم ضمنًا
     assert row["periods"] == SPLIT
 
 
@@ -53,20 +53,20 @@ def test_split_service_line_in_duty_roster_carries_the_period(client):
     rows = {r["id"]: r for r in client.get(f"/api/duty/{DAY}").get_json()["rows"]}
     first = rows["OFF-001"]["services"][0]
     second = rows["OFF-002"]["services"][0]
-    assert first["period_label"] == "حتى 4م" and second["period_label"] == "من 4م"
+    assert first["period_label"] == "" and second["period_label"] == "من 4م"
 
 
 def test_split_appears_in_the_detailed_daily_word_export(client):
     _put(client, {"periods": SPLIT})
     response = client.get(f"/api/board/{DAY}/export.docx")
     text = _docx_text(client)
-    assert "حتى 4م" in text and "من 4م" in text
+    assert "من 4م" in text and "حتى 4م" not in text
     document = Document(io.BytesIO(response.data))
     rows = document.tables[0].rows
     header = next(index for index, row in enumerate(rows)
                   if "ضابط عظيم وأمن المعسكر الفرعي" in " ".join(cell.text for cell in row.cells))
     first, second = rows[header + 1:header + 3]
-    assert "حتى 4م" in " ".join(cell.text for cell in first.cells)
+    assert "حتى 4م" not in " ".join(cell.text for cell in first.cells)
     assert "من 4م" in " ".join(cell.text for cell in second.cells)
     # الفترة خلية واحدة ممتدة على صفّي الضابطين، مثل تقسيم الأهداف.
     assert first._tr.tc_lst[0].xpath("./w:tcPr/w:vMerge[@w:val='restart']")

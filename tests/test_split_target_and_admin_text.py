@@ -53,7 +53,7 @@ def test_split_round_trip_stores_periods_and_both_officer_ids(client):
 
     row = _board_target(client)
     assert [o["id"] for o in row["officers"]] == ["OFF-001", "OFF-002"]
-    assert [o["period_label"] for o in row["officers"]] == ["حتى 4م", "من 4م"]
+    assert [o["period_label"] for o in row["officers"]] == ["", "من 4م"]
     assert row["periods"] == SPLIT
 
 
@@ -138,7 +138,7 @@ def test_board_word_export_prints_until_and_from_with_taqseera_mark(client):
     client.put(f"/api/duty/{DAY}/OFF-001", json={"taqseera": True})
     _put_target(client, {"periods": SPLIT})
     text = _docx_text(client)
-    assert "عقيد/ أحمد محمد حتى 4م + ت" in text
+    assert "عقيد/ أحمد محمد + ت" in text
     assert "نقيب/ محمود علي من 4م" in text
     assert "من 4م + ت" not in text
 
@@ -263,5 +263,5 @@ def test_officer_daily_states_split_hours_and_taqseera_mark():
 def test_duty_row_carries_period_label(client):
     assert _put_target(client, {"officer_ids": ["OFF-001", "OFF-002"], "periods": SPLIT}).status_code == 200
     first, second = _duty_row(client, "OFF-001"), _duty_row(client, "OFF-002")
-    assert first["text"] == f"عمل بهدف {TARGET} حتى 4م"
+    assert first["text"] == f"عمل بهدف {TARGET}"
     assert second["text"] == f"عمل بهدف {TARGET} من 4م"

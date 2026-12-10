@@ -180,7 +180,7 @@ function renderTable() {
       name:      { label: "الاسم",       fn: p => p.name,                           type: "text" },
       role:      { label: "الرتبة",      fn: p => rankIndex(p.role),                type: "num"  },
       code:      { label: "الأقدمية",    fn: p => p.code,                           type: "text" },
-      post:      { label: "العمل المسند",fn: p => (p.structural_roles?.length ? p.structural_roles.join(" + ") : p.post) || "", type: "text" },
+      post:      { label: "العمل المسند",fn: p => (p.post_display ?? (p.structural_roles?.length ? p.structural_roles.join(" + ") : p.post)) || "", type: "text" },
       weapon:    { label: "عهدة السلاح", fn: p => p.weapon_custody || "",           type: "text" },
       address:   { label: "العنوان",     fn: p => p.address || "",                  type: "text" },
       rest:      { label: "نظام الراحة", fn: p => p.rest_system || "—",             type: "text" },
@@ -202,7 +202,7 @@ function renderTable() {
           : `<br><small class="muted" title="بيظهر في اليوميات أول كلمتين من الاسم لحد ما تسجّل الاسم المختصر">بدون اسم مختصر</small>`}${badges(p)}</td>
         <td><span class="badge">${esc(p.role)}</span></td>
         <td>${esc(p.code)}</td>
-        <td class="wrap">${esc((p.structural_roles?.length ? p.structural_roles.join(" + ") : p.post) || "") || "-"}</td>
+        <td class="wrap">${esc((p.post_display ?? (p.structural_roles?.length ? p.structural_roles.join(" + ") : p.post)) || "") || "-"}</td>
         ${hasWeapon ? `<td>${esc(p.weapon_custody) || "<span class='muted'>—</span>"}</td>` : ""}
         <td class="wrap">${esc(p.address) || "-"}</td>
         <td>${restLabel(p)}</td>
@@ -232,7 +232,7 @@ function renderTable() {
         <td class="name">${esc(p.name)}</td>
         <td><span class="badge">${esc(p.role)}</span></td>
         <td>${esc(p.code)}</td>
-        <td class="wrap">${esc((p.structural_roles?.length ? p.structural_roles.join(" + ") : p.post) || "") || "-"}</td>
+        <td class="wrap">${esc((p.post_display ?? (p.structural_roles?.length ? p.structural_roles.join(" + ") : p.post)) || "") || "-"}</td>
         <td class="wrap">${esc(p.address) || "-"}</td>
         <td>${fmt(p.join_date)}</td>
         <td>${fmt(p.leave_date)}</td>
@@ -259,7 +259,7 @@ function renderTable() {
         <td class="name">${esc(p.name)}</td>
         <td><span class="badge person">${esc(p.role)}</span></td>
         <td>${esc(p.code)}</td>
-        <td class="wrap">${esc((p.structural_roles?.length ? p.structural_roles.join(" + ") : p.post) || "") || "-"}</td>
+        <td class="wrap">${esc((p.post_display ?? (p.structural_roles?.length ? p.structural_roles.join(" + ") : p.post)) || "") || "-"}</td>
         <td>${fmt(p.join_date)}</td>
         ${phoneCell(p, dash)}
         <td class="wrap">${esc(p.address) || "-"}</td>
@@ -287,7 +287,7 @@ function renderTable() {
         <td class="name">${esc(p.name)}</td>
         <td><span class="badge person">${esc(p.role)}</span></td>
         <td>${esc(p.code)}</td>
-        <td class="wrap">${esc((p.structural_roles?.length ? p.structural_roles.join(" + ") : p.post) || "") || "-"}</td>
+        <td class="wrap">${esc((p.post_display ?? (p.structural_roles?.length ? p.structural_roles.join(" + ") : p.post)) || "") || "-"}</td>
         <td>${fmt(p.join_date)}</td>
         <td>${fmt(p.leave_date)}</td>
         ${phoneCell(p, dash)}
@@ -375,9 +375,17 @@ function openPerson(id) {
   $("#fPhone").value = p?.phone || "";
   $("#fJoin").value = p?.join_date || curDate();
   const structuralRoles = IS_OFF ? (p?.structural_roles || []) : [];
-  $("#fPost").value = structuralRoles.length ? structuralRoles.join(" + ") : (p?.post || "");
-  $("#fPost").disabled = structuralRoles.length > 0;
-  $("#postStructuralHint")?.classList.toggle("hidden", !structuralRoles.length);
+  // الأدوار الهيكلية تلقائية من صفحة الأقسام؛ الحقل هنا للجزء الحر بس
+  // (والسيرفر بيركّبه معاها). ضابط من غير قسم: النص كله حر.
+  const freePost = (p?.post_display ?? p?.post ?? "").split("+").map(x => x.trim())
+    .filter(x => x && !structuralRoles.includes(x)).join(" + ");
+  $("#fPost").value = IS_OFF ? freePost : (p?.post || "");
+  $("#fPost").disabled = false;
+  const hint = $("#postStructuralHint");
+  if (hint) {
+    hint.textContent = `تلقائي من الأقسام: ${structuralRoles.join(" + ")} — اكتب هنا أي عمل إضافي بنص حر.`;
+    hint.classList.toggle("hidden", !structuralRoles.length);
+  }
   fillOfficerSections(p?.section || "القوة");
   $("#fEffectiveFrom").value = curDate();
   $("#effectiveWrap").classList.toggle("hidden", !p);
@@ -400,7 +408,7 @@ $("#personForm").onsubmit = async e => {
   const id = $("#personId").value, isOff = $("#type").value === "officer";
   const body = {name: $("#fName").value, role: $("#role").value, code: $("#fCode").value,
     phone: $("#fPhone").value, join_date: $("#fJoin").value};
-  if (!$("#fPost").disabled) body.post = $("#fPost").value;
+  body.post = $("#fPost").value;
   if (id) body.effective_from = $("#fEffectiveFrom").value;
   if (isOff) {
     body.short_name = $("#fShortName").value.trim();

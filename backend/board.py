@@ -35,7 +35,7 @@ from .constants import (
     TARGET_NAMES, TARGETS_FIRST, ROLE_MEDICAL, ROLE_SEARCH, canonical_section_name,
 )
 from .duty import service_line, summarise
-from .dated import active_departments_on, groups_on, targets_on
+from .dated import active_departments_on, dept_role_labels, groups_on, targets_on
 from .people import effective
 from .rest_status import taqseera_alerts
 from .text import norm
@@ -753,25 +753,17 @@ def build_board(data, day):
         by_section[SECTION_TARGETS], target_commanders, day, data)
 
     full = summarise(data, day)
-    member_roles_by_id = {}
-    for dept in active_departments_on(data, day):
-        dname = dept["name"]
-        role_label = f"ضابط ب{dname}" if dname.startswith("قسم") else f"ضابط بقسم {dname}"
-        for mid in dept.get("member_ids") or []:
-            member_roles_by_id.setdefault(mid, []).append(role_label)
     dept_rows = department_rows_for_day(data, day, full_rows=full["rows"], people=people)
     coverage_roles = {}
     dedicated_ids = set()
+    follow_ups, _missing = department_follow_ups(dept_rows)
+    for officer, labels in follow_ups:
+        if officer.get("id"):
+            coverage_roles[officer["id"]] = labels
     for dept in dept_rows:
         for item in dept.get("coverings") or []:
-            officer = item.get("officer") or {}
-            oid = officer.get("id")
-            if not oid or not item.get("available"):
-                continue
-            label = (f"متابعة أعمال {dept['name']}" +
-                     (f" {item['period_label']}" if item.get("period_label") else ""))
-            coverage_roles.setdefault(oid, []).append(label)
-            if item.get("dedicated"):
+            oid = (item.get("officer") or {}).get("id")
+            if oid and item.get("available") and item.get("dedicated"):
                 dedicated_ids.add(oid)
     rests, outsiders, admin_work, net = [], [], [], []
     for r in full["rows"]:
@@ -816,7 +808,9 @@ def build_board(data, day):
         # نص المنصب التلقائي والنص التشغيلي المركّب، فمفيش تكرار بين
         # الخدمة/الملاحظة/الإضافي وبينه، وبيكفي لوحده من غير العلامة.
         free_text = r.get("admin_work_text") or ""
-        member_roles = member_roles_by_id.get(r["id"], []) if _is_officer_available(r) else []
+        # أعضاء القسم العاديين مابيظهروش في اليومية (بيظهروا في جدول القسم
+        # بس)؛ اللي بيظهر رئيس القسم أو اللي بيغطيه بعبارة «متابعة اعمال».
+        member_roles = []
         base_parts = []
         automatic = False
         added = False
@@ -837,9 +831,13 @@ def build_board(data, day):
 
         department_roles = coverage_roles.get(r["id"], [])
         if department_roles and (r["services"] or r["id"] in dedicated_ids):
+            # اللي عنده خدمة أو متفرّغ للقسم بيظهر في عمل بالإدارة بخدمته +
+            # «متابعة اعمال القسم»؛ غيره بيفضل في الصافي لحد ما يتفرّغ.
             if r["services"]:
                 base_parts.extend(service_line(service) for service in r["services"])
-            base_parts.extend(department_roles)
+            # لو الضابط كاتب «متابعة اعمال ...» بنفسه، نصّه هو اللي بيتعرض
+            if not has_follow_up([*base_parts, manual or "", r.get("text") or ""]):
+                base_parts.extend(department_roles)
         if base_parts or member_roles:
             merged_parts = []
             seen_parts = set()
@@ -947,6 +945,63 @@ def _officer_absent_reason(row):
 
 def _is_officer_available(row):
     return bool(row) and not _officer_absent_reason(row)
+
+
+def follow_up_label(dept_names, period=""):
+    """«متابعة اعمال الماليات والحملة حتى 4م» — نفس صيغة اليوميات الورقية:
+    بلا كلمة «قسم»، وأقسام الضابط الواحد في عبارة واحدة موصولة بـ«و»."""
+    names = [n[4:].strip() if str(n).startswith("قسم ") else str(n).strip()
+             for n in dept_names if str(n).strip()]
+    label = "متابعة اعمال " + " و".join(names)
+    return f"{label} {period}".strip() if period else label
+
+
+def has_follow_up(parts):
+    """هل نص الضابط فيه أصلًا عبارة «متابعة اعمال ...» مكتوبة بالإيد؟"""
+    return any(norm(str(piece)).startswith("متابعه اعمال")
+               for part in parts for piece in str(part or "").split("+"))
+
+
+def _missing_label(dept):
+    reason = dept.get("head_absent_reason") or ""
+    return f"بدون تغطية ({reason})" if reason else "بدون تغطية"
+
+
+def department_follow_ups(depts):
+    """متابعة أعمال الأقسام لكل ضابط: ([(ضابط, [عبارات])], [(قسم، سبب بدون تغطية)]).
+
+    ضابط واحد بيمسك أكتر من قسم في نفس الفترة بياخد عبارة واحدة مدموجة،
+    زي ما كانت بتتكتب في اليوميات قبل صفحة الأقسام."""
+    groups, order, missing = {}, [], []
+
+    def add(officer, period, name):
+        oid = officer.get("id") or id(officer)
+        if oid not in groups:
+            groups[oid] = {"officer": officer, "periods": {}}
+            order.append(oid)
+        groups[oid]["periods"].setdefault(period, []).append(name)
+
+    for dept in depts:
+        name = dept.get("name") or "—"
+        if dept.get("coverage_source") == "split":
+            for item in dept.get("coverings") or []:
+                officer = item.get("officer") if item.get("available") else None
+                period = item.get("period_label") or ""
+                if officer:
+                    add(officer, period, name)
+                else:
+                    missing.append((name, ("بدون تغطية " + period).strip()))
+            continue
+        covering = dept.get("covering")
+        if covering:
+            add(covering, "", name)
+        else:
+            missing.append((name, _missing_label(dept)))
+    result = [(groups[oid]["officer"],
+               [follow_up_label(names, period)
+                for period, names in groups[oid]["periods"].items()])
+              for oid in order]
+    return result, missing
 
 
 def department_rows_for_day(data, day, full_rows=None, people=None):

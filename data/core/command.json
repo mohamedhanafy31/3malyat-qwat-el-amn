@@ -728,6 +728,137 @@
           "retired": false
         }
       ]
+    },
+    {
+      "from": "2026-12-10",
+      "departments": [
+        {
+          "id": "DEPT-001",
+          "name": "قسم الشئون المالية",
+          "head_id": "OFF-043",
+          "member_ids": [],
+          "retired": false,
+          "created_on": "2026-12-06"
+        },
+        {
+          "id": "DEPT-002",
+          "name": "قسم الحراسات المشددة",
+          "head_id": "OFF-009",
+          "member_ids": [],
+          "retired": false,
+          "created_on": "2026-12-06"
+        },
+        {
+          "id": "DEPT-003",
+          "name": "قسم الشئون الإدارية",
+          "head_id": "OFF-015",
+          "member_ids": [],
+          "retired": false,
+          "created_on": "2026-12-06"
+        },
+        {
+          "id": "DEPT-004",
+          "name": "قسم الإنشاءات",
+          "head_id": "OFF-010",
+          "member_ids": [],
+          "retired": false,
+          "created_on": "2026-12-06"
+        },
+        {
+          "id": "DEPT-005",
+          "name": "قسم الأمن والتحريات",
+          "head_id": "OFF-025",
+          "member_ids": [],
+          "retired": false,
+          "created_on": "2026-12-06"
+        },
+        {
+          "id": "DEPT-006",
+          "name": "قسم المركبات",
+          "head_id": "OFF-025",
+          "member_ids": [],
+          "retired": false,
+          "created_on": "2026-12-06"
+        },
+        {
+          "id": "DEPT-007",
+          "name": "قسم العلاقات العامة",
+          "head_id": "OFF-012",
+          "member_ids": [],
+          "retired": false,
+          "created_on": "2026-12-06"
+        },
+        {
+          "id": "DEPT-008",
+          "name": "قسم التعيينات",
+          "head_id": "OFF-012",
+          "member_ids": [
+            "OFF-045"
+          ],
+          "retired": false,
+          "created_on": "2026-12-06"
+        },
+        {
+          "id": "DEPT-009",
+          "name": "قسم السلاح",
+          "head_id": "OFF-036",
+          "member_ids": [],
+          "retired": false,
+          "created_on": "2026-12-06"
+        },
+        {
+          "id": "DEPT-010",
+          "name": "قسم شئون الضباط",
+          "head_id": "OFF-048",
+          "member_ids": [],
+          "retired": false,
+          "created_on": "2026-12-06"
+        },
+        {
+          "id": "DEPT-011",
+          "name": "قسم التدريب",
+          "head_id": "OFF-048",
+          "member_ids": [
+            "OFF-037"
+          ],
+          "retired": false,
+          "created_on": "2026-12-06"
+        },
+        {
+          "id": "DEPT-012",
+          "name": "قسم العمليات",
+          "head_id": "OFF-048",
+          "member_ids": [
+            "OFF-042"
+          ],
+          "retired": false,
+          "created_on": "2026-12-06"
+        },
+        {
+          "id": "DEPT-013",
+          "name": "قسم العهدة",
+          "head_id": "OFF-036",
+          "member_ids": [],
+          "retired": false,
+          "created_on": "2026-12-10"
+        },
+        {
+          "id": "DEPT-014",
+          "name": "قسم شئون المجندين",
+          "head_id": "OFF-015",
+          "member_ids": [],
+          "retired": false,
+          "created_on": "2026-12-10"
+        },
+        {
+          "id": "DEPT-015",
+          "name": "قسم المخبز",
+          "head_id": "OFF-012",
+          "member_ids": [],
+          "retired": false,
+          "created_on": "2026-12-10"
+        }
+      ]
     }
   ]
 }

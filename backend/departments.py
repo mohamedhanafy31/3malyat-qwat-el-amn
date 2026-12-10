@@ -10,10 +10,11 @@ from datetime import date, timedelta
 from . import changes
 from .constants import COMMAND_ROLES, SECTION_FORCE
 from .dated import (
-    active_departments_on, command_on, departments_on, groups_on,
+    active_departments_on, command_on, departments_on, dept_role_labels, groups_on,
     record_departments_change,
 )
-from .people import effective
+from .people import effective, record_change
+from .text import norm
 from .repo import PeopleRepo
 from .store import revision
 
@@ -42,6 +43,13 @@ def _dept_key(name):
     return re.sub(r"\s+", " ", str(name or "").strip()).replace("أ", "ا").replace("إ", "ا").replace("آ", "ا").replace("ة", "ه")
 
 
+def _officer_label(data, officer_id):
+    for person in data.get("officers") or []:
+        if isinstance(person, dict) and person.get("id") == officer_id:
+            return person.get("name") or officer_id
+    return officer_id
+
+
 def derived_roles(data, officer_id, day):
     """المناصب الهيكلية المستنتجة للضابط في يوم محدد (قيادة + أقسام)."""
     roles = []
@@ -50,12 +58,92 @@ def derived_roles(data, officer_id, day):
         if cmd.get(role) == officer_id:
             roles.append(role)
     for dept in active_departments_on(data, day):
-        name = dept["name"]
+        head_label, member_label = dept_role_labels(dept["name"])
         if dept.get("head_id") == officer_id:
-            roles.append(name if name.startswith("رئيس ") else f"رئيس {name}")
+            roles.append(head_label)
         elif officer_id in (dept.get("member_ids") or []):
-            roles.append(f"ضابط ب{name}" if name.startswith("قسم") else f"ضابط بقسم {name}")
+            roles.append(member_label)
     return roles
+
+
+# ---------------------------------------------------------------------------
+# «العمل المسند» = أدوار هيكلية تلقائية (قيادة/أقسام) + نص حر يكتبه المشغّل.
+# الأدوار التلقائية تتحدّث وحدها لما الأقسام أو القيادة تتغيّر، والنص الحر
+# (وأي «قائد هدف ...») بيفضل زي ما هو. كل الكود اللي بيقرا `post` (التصدير،
+# التوقيعات، اليومية التفصيلية) بيشوف النص المركّب نفسه.
+# ---------------------------------------------------------------------------
+
+_ROLE_PART = re.compile(r"^(رئيس|ضابط)\s+(?:ب)?(قسم\s+.+)$")
+
+
+def _key(text):
+    """مفتاح مقارنة للمنصب: يوحّد الهمزات والتاء وأخطاء الإملاء المعروفة في
+    أسماء الأقسام («العمليات وشئون ضباط» = «العمليات وشئون الضباط»)."""
+    text = re.sub(r"\s+", " ", str(text or "").strip())
+    match = _ROLE_PART.match(text)
+    if match:
+        prefix = "رئيس " if match.group(1) == "رئيس" else "ضابط ب"
+        text = prefix + _norm_dept_name(match.group(2))
+    return norm(text).replace(" ", "")
+
+
+def split_post(post):
+    return [part.strip() for part in re.split(r"\s*\+\s*", str(post or "")) if part.strip()]
+
+
+def _structural_keys(data):
+    """كل صيغ المناصب الهيكلية المعروفة (أي قسم ظهر يومًا + القيادة)."""
+    keys = {_key(role) for role in COMMAND_ROLES}
+    for entry in data.get("department_history") or []:
+        if not isinstance(entry, dict):
+            continue
+        for item in entry.get("departments") or []:
+            name = str((item or {}).get("name") or "").strip() if isinstance(item, dict) else ""
+            if name:
+                keys.update(_key(label) for label in dept_role_labels(name))
+    return keys
+
+
+def free_post_parts(data, post):
+    """أجزاء المنصب غير الهيكلية: النص الحر + قيادة الأهداف."""
+    structural = _structural_keys(data)
+    return [part for part in split_post(post) if _key(part) not in structural]
+
+
+def compose_post(data, officer_id, post, day):
+    """الأدوار الهيكلية للضابط في اليوم ثم النص الحر (من غير تكرار)."""
+    out, seen = [], set()
+    for part in [*derived_roles(data, officer_id, day), *free_post_parts(data, post)]:
+        key = _key(part)
+        if key not in seen:
+            seen.add(key)
+            out.append(part)
+    return " + ".join(out)
+
+
+def sync_posts(data, from_day):
+    """يكتب «العمل المسند» المركّب في بيانات الضباط من `from_day` فصاعدًا.
+
+    بيتنادى بعد حفظ الأقسام أو تغيير القيادة. بيمشي على تاريخ السريان نفسه
+    وعلى أي تسجيل أقسام/قيادة لاحق له، فالأيام المجدولة مقدّمًا تفضل متسقة.
+    بيرجّع قايمة التغييرات للسجل.
+    """
+    days = {from_day}
+    days.update(e.get("from") for e in data.get("department_history") or []
+                if isinstance(e, dict) and (e.get("from") or "") > from_day)
+    days.update(e.get("from") for e in data.get("command_history") or []
+                if isinstance(e, dict) and (e.get("from") or "") > from_day)
+    repo = PeopleRepo(data)
+    changed = []
+    for day in sorted(d for d in days if d):
+        for person in repo.raw_on_force(day, "officers"):
+            current = effective(person, day).get("post", "")
+            wanted = compose_post(data, person["id"], current, day)
+            if wanted != current:
+                record_change(person, day, {"post": wanted})
+                changed.append({"id": person["id"], "name": person.get("name", ""),
+                                "day": day, "before": current, "after": wanted})
+    return changed
 
 
 def _officer_brief(person, day):
@@ -245,7 +333,8 @@ def apply(data, day, raw_departments):
 
         head_id = str(raw.get("head_id") or "").strip() or None
         if head_id and head_id not in by_id:
-            return None, "رئيس القسم المختار ليس على القوة في تاريخ السريان."
+            return None, (f"رئيس «{name}» ({_officer_label(data, head_id)}) ليس على القوة "
+                          f"في تاريخ السريان {day}؛ اختر تاريخًا يكون فيه على القوة.")
 
         raw_members = raw.get("member_ids")
         if raw_members is None:
@@ -258,7 +347,8 @@ def apply(data, day, raw_departments):
             if not mid or mid in member_ids:
                 continue
             if mid not in by_id:
-                return None, "أحد الأعضاء المختارين ليس على القوة في تاريخ السريان."
+                return None, (f"عضو «{name}» ({_officer_label(data, mid)}) ليس على القوة "
+                              f"في تاريخ السريان {day}؛ اختر تاريخًا يكون فيه على القوة.")
             if mid == head_id:
                 return None, f"لا يمكن أن يكون الضابط رئيسًا وعضوًا في «{name}» معًا."
             member_ids.append(mid)
@@ -276,12 +366,14 @@ def apply(data, day, raw_departments):
         return None, "لا يمكن حذف سجل القسم من الأرشيف؛ احذفه من الأقسام الحالية ليبقى تاريخه محفوظًا."
 
     record_departments_change(data, day, normalized)
+    synced = sync_posts(data, day)
     after = departments_on(data, day)
-    changed = before != after
+    changed = before != after or bool(synced)
     if changed:
         changes.record(
             data, "departments", day, "update", before=before, after=after, day=day,
-            text=f"تحديث الأقسام والمناصب الساري من {day} ({len([d for d in after if not d.get('retired')])} قسم نشط).",
+            text=f"تحديث الأقسام والمناصب الساري من {day} ({len([d for d in after if not d.get('retired')])} قسم نشط)"
+                 f" — تحديث العمل المسند لـ {len({c['id'] for c in synced})} ضابط.",
         )
     payload = view(data, day)
     payload["changed"] = changed

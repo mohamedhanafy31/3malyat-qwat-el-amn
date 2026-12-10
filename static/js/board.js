@@ -993,14 +993,13 @@ function syncSplitFields() {
 $("#tgSplit").addEventListener("change", syncSplitFields);
 $("#tgSplitMode").querySelectorAll("input").forEach(input => input.addEventListener("change", syncSplitFields));
 
-// لو كُتب الحدث في أول خانة، اقترح الصيغة الرسمية للخانتين مرة واحدة؛
-// بعد ذلك يظل كل نص قابلًا للتعديل باستقلال عن الآخر.
+// «لحين …» للضابط الأول اختياري؛ لو كُتب الحدث فيه اقترح «عقب …» للثاني مرة
+// واحدة (الأول يفضل زي ما اتكتب). الضروري هو «عقب …» بس.
 $("#tgFirstLabel").addEventListener("change", () => {
   const first = $("#tgFirstLabel").value.trim();
   const second = $("#tgSecondLabel").value.trim();
   const event = first.replace(/^لحين\s+/, "").trim();
   if (!event || second) return;
-  $("#tgFirstLabel").value = `لحين ${event}`;
   $("#tgSecondLabel").value = `عقب ${event}`;
 });
 
@@ -1070,7 +1069,7 @@ $("#targetForm").onsubmit = async e => {
       if ($("#tgSplitByText").checked) {
         const firstLabel = $("#tgFirstLabel").value.trim();
         const secondLabel = $("#tgSecondLabel").value.trim();
-        if (!firstLabel || !secondLabel) { showToast("اكتب وصف التغطية للضابطين", true); return; }
+        if (!secondLabel) { showToast("اكتب وصف «عقب …» للضابط الثاني", true); return; }
         body.periods = [{officer_id: first, label: firstLabel},
                         {officer_id: second, label: secondLabel}];
       } else {

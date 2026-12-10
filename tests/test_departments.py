@@ -1,4 +1,5 @@
 """اختبارات إدارة الأقسام والمناصب والتغطية اليومية في اللوحة وتصدير Word."""
+from datetime import date
 from io import BytesIO
 from docx import Document
 
@@ -188,8 +189,10 @@ def test_board_coverage_absent_head_explicit_deputy_and_word_export(client, monk
     assert "طارق محمود" in all_text
     assert all_text.count("طارق محمود") == 1
     assert "مدير الإدارة" in all_text
-    assert "رئيس قسم التدريب" in all_text
-    assert "القائم بأعمال قسم التعيينات" in all_text
+    # صيغة اليوميات القديمة: «متابعة اعمال X» من غير كلمة «قسم»
+    assert "متابعة اعمال التدريب" in all_text
+    assert "متابعة اعمال التعيينات" in all_text
+    assert "رئيس قسم التدريب" not in all_text
 
     # 5) مسح البديل يعيد حالة بدون تغطية، ويُرفض على يوم مغلق
     assert client.put(f"/api/board/{test_day}/department/{assign_dept_id}",
@@ -207,9 +210,13 @@ def test_structural_post_protection_and_free_text_preserved_for_nonmembers(clien
         {"name": "قسم التعيينات", "head_id": "OFF-001", "member_ids": ["OFF-002"]},
     ], day=DAY).status_code == 200
 
-    # الضابط المعيّن هيكليًا يُمنع تغيير post بتاعه عشوائيًا، بينما قسمه (section) محفوظ
-    assert client.patch("/api/person/OFF-001", json={"post": "تعديل عشوائي"}).status_code == 409
-    assert client.patch("/api/person/OFF-002", json={"post": "تعديل عشوائي"}).status_code == 409
+    # الضابط المعيّن هيكليًا: الدور التلقائي يفضل، والنص الحر بيتضاف عليه
+    r = client.patch("/api/person/OFF-001", json={"post": "تعديل عشوائي"})
+    assert r.status_code == 200
+    assert r.get_json()["post"] == "رئيس قسم التعيينات + تعديل عشوائي"
+    # محاولة كتابة الدور الهيكلي بالإيد ما بتكرّرهوش ولا بتغيّره
+    r = client.patch("/api/person/OFF-002", json={"post": "رئيس قسم التعيينات"})
+    assert r.get_json()["post"] == "ضابط بقسم التعيينات"
     assert client.patch("/api/person/OFF-001", json={"phone": "010999"}).status_code == 200
 
     # غير المنتمي يحتفظ بحرية تعديل post
@@ -300,14 +307,14 @@ def test_member_daily_admin_work_merging_and_absent_exclusion(client):
     absent_rows = [r for r in admin["rows"] if r["id"] == mem_absent]
     assert len(avail_rows) == 1
     assert "وكيل الإدارة" in avail_rows[0]["text"]
-    assert "ضابط بقسم التعيينات" in avail_rows[0]["text"]
-    assert "ضابط بقسم العلاقات" in avail_rows[0]["text"]
+    # العضو العادي ما بيتحطش في اليومية بصفته عضو؛ اللي بيظهر رئيس القسم
+    assert "ضابط بقسم" not in avail_rows[0]["text"]
     assert absent_rows == []
 
     doc = Document(build_docx(build_board(load_data((test_day,)), test_day)))
     all_text = "\n".join(cell.text for tbl in doc.tables for row in tbl.rows for cell in row.cells)
-    assert "ضابط بقسم التعيينات" in all_text
-    assert "ضابط بقسم العلاقات" in all_text
+    assert "ضابط بقسم" not in all_text
+    assert "متابعة اعمال التعيينات والعلاقات" in all_text
     assert "عضو غائب" not in [r["name"] for r in admin["rows"]]
 
 
@@ -503,7 +510,7 @@ def test_department_daily_override_dedication_and_service_projection(client):
     assert dedicated.status_code == 200
     admin, net = sections(dedicated)
     assert deputy not in {r["id"] for r in net["rows"]}
-    assert "متابعة أعمال قسم التعيينات" in next(r["text"] for r in admin["rows"] if r["id"] == deputy)
+    assert "متابعة اعمال التعيينات" in next(r["text"] for r in admin["rows"] if r["id"] == deputy)
     assert admin["departments"][0]["coverings"][0]["dedicated"] is True
     assert client.patch(f"/api/board/{day}/department/{dept_id}/dedicated", json={
         "officer_id": head, "dedicated": True}).status_code == 400
@@ -516,7 +523,7 @@ def test_department_daily_override_dedication_and_service_projection(client):
     assert deputy not in {r["id"] for r in net["rows"]}
     row = next(r for r in admin["rows"] if r["id"] == deputy)
     assert "خدمة بوابة" in row["text"]
-    assert "متابعة أعمال قسم التعيينات" in row["text"]
+    assert "متابعة اعمال التعيينات" in row["text"]
     assert admin["departments"][0]["coverings"][0]["has_service"] is True
     assert admin["departments"][0]["coverings"][0]["dedicated"] is False
     assert client.patch(f"/api/board/{day}/department/{dept_id}/dedicated", json={
@@ -540,7 +547,7 @@ def test_department_split_with_present_head_and_report(client, monkeypatch):
     dept = admin["departments"][0]
     assert dept["coverage_source"] == "split"
     assert [item["officer"]["id"] for item in dept["coverings"]] == [head, deputy]
-    assert [item["period_label"] for item in dept["coverings"]] == ["حتى 4م", "من 4م"]
+    assert [item["period_label"] for item in dept["coverings"]] == ["", "من 4م"]
     assert dept["missing_coverage"] is False
     monkeypatch.setattr(day_status, "today_iso", lambda: day)
     report = client.get(f"/api/departments/{dept_id}/leadership-report?from={day}&to={day}")
@@ -548,7 +555,7 @@ def test_department_split_with_present_head_and_report(client, monkeypatch):
     assert report.get_json()["rows"][0]["coverage_source"] == "split"
     doc = Document(build_docx(build_board(load_data((day,)), day)))
     all_text = "\n".join(cell.text for tbl in doc.tables for tr in tbl.rows for cell in tr.cells)
-    assert "حتى 4م" in all_text and "من 4م" in all_text
+    assert "من 4م" in all_text and "حتى 4م" not in all_text
     text_split = client.put(f"/api/board/{day}/department/{dept_id}/coverage", json={
         "mode": "split", "periods": [{"officer_id": head, "label": "لحين وصول البديل"},
                                        {"officer_id": deputy, "label": "عقب وصول البديل"}]})
@@ -575,3 +582,84 @@ def test_department_coverage_change_after_confirmation_is_pending(client):
     assert client.get(f"/api/board/{day}/confirm").get_json()["pending"] is True
     assert client.post(f"/api/board/{day}/confirm", json={}).status_code == 201
     assert client.get(f"/api/board/{day}/confirm").get_json()["pending"] is False
+
+
+def test_department_assignments_write_the_officers_assigned_work(client, monkeypatch):
+    monkeypatch.setattr(day_status, "today_iso", lambda: DAY)
+    free = _add_officer(client, name="ضابط حر", code="21", post="عمل خاص")
+    keeper = _add_officer(client, name="ضابط يحتفظ بنصه", code="22", post="مهمة خاصة")
+    snap = _snapshot(client, DAY)
+    r = _save(client, snap, [
+        {"name": "قسم التعيينات", "head_id": "OFF-001", "member_ids": [keeper]},
+    ])
+    assert r.status_code == 200
+
+    data = load_data(())
+    by_id = {p["id"]: p for p in data["officers"]}
+    # المخزّن نفسه اتحدّث (مش بس العرض) فيقراه التصدير والتوقيعات
+    assert by_id["OFF-001"]["post"] == "رئيس قسم التعيينات"
+    assert by_id[keeper]["post"] == "ضابط بقسم التعيينات + مهمة خاصة"
+    assert by_id[free]["post"] == "عمل خاص"          # من غير قسم: نص حر زي ما هو
+
+    # شيل العضو من القسم: يرجع نصه الحر بس
+    snap = _snapshot(client, DAY)
+    dept = snap["departments"][0]
+    assert _save(client, snap, [
+        {"id": dept["id"], "name": dept["name"], "head_id": "OFF-001", "member_ids": []},
+    ]).status_code == 200
+    by_id = {p["id"]: p for p in load_data(())["officers"]}
+    assert by_id[keeper]["post"] == "مهمة خاصة"
+
+    # أرشفة القسم: الرئيس يخلص دوره
+    snap = _snapshot(client, DAY)
+    dept = snap["departments"][0]
+    assert _save(client, snap, [
+        {"id": dept["id"], "name": dept["name"], "head_id": "OFF-001",
+         "member_ids": [], "retired": True},
+    ]).status_code == 200
+    by_id = {p["id"]: p for p in load_data(())["officers"]}
+    assert by_id["OFF-001"]["post"] == ""
+
+
+def test_post_display_on_force_list_combines_roles_and_free_text(client, monkeypatch):
+    monkeypatch.setattr(day_status, "today_iso", lambda: DAY)
+    keeper = _add_officer(client, name="ضابط مركّب", code="23", post="مهمة خاصة")
+    snap = _snapshot(client, DAY)
+    assert _save(client, snap, [
+        {"name": "قسم التدريب", "head_id": keeper, "member_ids": []},
+    ]).status_code == 200
+    from backend.routes.meta import _officers_with_status
+    rows = {r["id"]: r for r in _officers_with_status(load_data(()), date.fromisoformat(DAY))}
+    assert rows[keeper]["post_display"] == "رئيس قسم التدريب + مهمة خاصة"
+
+
+def test_officers_bootstrap_works_with_saved_departments(client, monkeypatch):
+    monkeypatch.setattr(day_status, "today_iso", lambda: DAY)
+    keeper = _add_officer(client, name="ضابط للصفحة", code="24", post="مهمة")
+    assert _save(client, _snapshot(client, DAY), [
+        {"name": "قسم التدريب", "head_id": keeper, "member_ids": []},
+    ]).status_code == 200
+    r = client.get("/api/bootstrap/officers")
+    assert r.status_code == 200, r.get_data(as_text=True)[:300]
+    row = next(o for o in r.get_json()["officers"]["active"] if o["id"] == keeper)
+    assert row["structural_roles"] == ["رئيس قسم التدريب"]
+    assert row["post_display"] == "رئيس قسم التدريب + مهمة"
+
+
+def test_follow_up_label_matches_old_daily_wording():
+    from backend.board import follow_up_label, has_follow_up
+    assert follow_up_label(["قسم الأمن والتحريات", "قسم المركبات"]) == "متابعة اعمال الأمن والتحريات والمركبات"
+    assert follow_up_label(["قسم التدريب"], "حتى 4م") == "متابعة اعمال التدريب حتى 4م"
+    assert has_follow_up(["مدرجات فترة صباحية + متابعة أعمال الماليات"])
+    assert not has_follow_up(["رئيس قسم التدريب"])
+
+
+def test_department_split_labels_only_the_after_part():
+    from backend.board import department_follow_ups
+    dept = {"name": "قسم التدريب", "coverage_source": "split", "coverings": [
+        {"officer": {"id": "A"}, "available": True, "period_label": ""},
+        {"officer": {"id": "B"}, "available": True, "period_label": "من 4م"}]}
+    follow, missing = department_follow_ups([dept])
+    assert [(o["id"], labels) for o, labels in follow] == [
+        ("A", ["متابعة اعمال التدريب"]), ("B", ["متابعة اعمال التدريب من 4م"])]
+    assert missing == []

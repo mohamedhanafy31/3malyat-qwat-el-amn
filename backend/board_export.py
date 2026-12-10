@@ -31,7 +31,7 @@ from .constants import (
     SECTION_TARGETS, SECTION_TAQSEERA,
 )
 from .afraad import _time_key
-from .board import canonical_section_name
+from .board import canonical_section_name, department_follow_ups, has_follow_up
 from .clocktime import compact_time
 from .labels import officer_label, personnel_label
 from .utils import rank_key
@@ -513,18 +513,6 @@ def _presentation_sections(sections):
     return out
 
 
-def _dept_coverage_label(dept):
-    name = dept.get("name") or ""
-    if dept.get("coverage_source") == "deputy":
-        return f"القائم بأعمال {name}"
-    return name if name.startswith("رئيس ") else f"رئيس {name}"
-
-
-def _dept_missing_label(dept):
-    reason = dept.get("head_absent_reason") or ""
-    return f"بدون تغطية ({reason})" if reason else "بدون تغطية"
-
-
 def _section_blocks(sec):
     """قسم واحد -> [(is_header, نص_يمين, نص_شمال), ...] — صف عنوان واحد
     ممتد على العمودين، وبعده صف لكل عنصر (أو «لا يوجد» لو فاضي)."""
@@ -543,33 +531,18 @@ def _section_blocks(sec):
             desc = _officer_desc(name, r)
             if desc and desc != "—" and desc not in by_key[key][1]:
                 by_key[key][1].append(desc)
-        missing_rows = []
-        for dept in depts:
-            if dept.get("coverage_source") == "split":
-                for item in dept.get("coverings") or []:
-                    officer = item.get("officer") if item.get("available") else None
-                    if not officer:
-                        missing_rows.append((dept.get("name") or "—", "بدون تغطية " + (item.get("period_label") or "")))
-                        continue
-                    key = officer.get("id") or id(officer)
-                    if key not in by_key:
-                        by_key[key] = [_who(officer) or "—", []]
-                        order.append(key)
-                    label = f"متابعة أعمال {dept['name']} {item.get('period_label') or ''}".strip()
-                    if label not in by_key[key][1]:
-                        by_key[key][1].append(label)
+        follow_ups, missing_rows = department_follow_ups(depts)
+        for officer, labels in follow_ups:
+            key = officer.get("id") or id(officer)
+            if key not in by_key:
+                by_key[key] = [_who(officer) or "—", []]
+                order.append(key)
+            # لو الضابط كاتب «متابعة اعمال ...» بنفسه، نصّه هو اللي بيتعرض
+            if has_follow_up(by_key[key][1]):
                 continue
-            covering = dept.get("covering")
-            if covering:
-                key = covering.get("id") or id(covering)
-                if key not in by_key:
-                    by_key[key] = [_who(covering) or "—", []]
-                    order.append(key)
-                label = _dept_coverage_label(dept)
-                if label and label not in by_key[key][1]:
+            for label in labels:
+                if label not in by_key[key][1]:
                     by_key[key][1].append(label)
-            else:
-                missing_rows.append((dept.get("name") or "—", _dept_missing_label(dept)))
         total_count = len(order) + len(missing_rows)
         out = [(True, f"{name}  ({total_count})", None)]
         for key in order:
@@ -1086,20 +1059,13 @@ def _latest_content(board, command_priority=None):
                 add_entry(person, "")
         else:
             add_entry(row, row.get("text") or "")
-    missing_dept_rows = []
-    for dept in admin_depts:
-        if dept.get("coverage_source") == "split":
-            for item in dept.get("coverings") or []:
-                officer = item.get("officer") if item.get("available") else None
-                if officer:
-                    add_entry(officer, f"متابعة أعمال {dept['name']} {item.get('period_label') or ''}".strip())
-                else:
-                    missing_dept_rows.append((dept.get("name") or "—", "بدون تغطية " + (item.get("period_label") or "")))
-            continue
-        if dept.get("covering"):
-            add_entry(dept["covering"], _dept_coverage_label(dept))
-        else:
-            missing_dept_rows.append((dept.get("name") or "—", _dept_missing_label(dept)))
+    follow_ups, missing_dept_rows = department_follow_ups(admin_depts)
+    for officer, labels in follow_ups:
+        key = officer.get("id") or id(officer)
+        if key in entries and has_follow_up(entries[key][1]):
+            continue            # كاتب «متابعة اعمال ...» بنفسه
+        for label in labels:
+            add_entry(officer, label)
     for title, values in ((SECTION_GREAT, great), (SECTION_SECURITY, security)):
         for index, value in enumerate(values):
             shift = str(value.get("shift") or ("صباحية" if index == 0 else "ليلية"))

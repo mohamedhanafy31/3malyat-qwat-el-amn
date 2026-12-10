@@ -278,9 +278,10 @@ def valid_periods(row):
         return []
     text_mode = all(isinstance(p, dict) and "label" in p for p in periods)
     if text_mode:
+        # وصف «عقب …» للضابط الثاني هو الضروري؛ «لحين …» للأول اختياري
         if any(any(key in p for key in ("until", "from"))
-               or not isinstance(p.get("label"), str)
-               or not p["label"].strip() for p in periods):
+               or not isinstance(p.get("label"), str) for p in periods) \
+                or not periods[1]["label"].strip():
             return []
     elif (any("label" in p for p in periods)
           or parse_time((periods[0] or {}).get("until")) is None
@@ -290,12 +291,15 @@ def valid_periods(row):
 
 
 def period_label(period):
-    """وصف الفترة كما يظهر بعد اسم الضابط في كل العروض."""
-    if period.get("label"):
-        return str(period["label"]).strip()
+    """وصف الفترة كما يظهر بعد اسم الضابط في كل العروض.
+
+    المكتوب هو اللي بعد التقسيم بس («من 4م» / «عقب …»)؛ الضابط الأول
+    «حتى 4م» مفهوم ضمنًا فمابيتكتبلوش وصف (إلا لو المشغّل كتب نصًا بنفسه)."""
+    if "label" in period:
+        return str(period.get("label") or "").strip()
     if period.get("until"):
-        return f"حتى {format_time(period['until'])}"
-    return f"من {format_time(period['from'])}"
+        return ""
+    return f"من {format_time(period['from'])}" if period.get("from") else ""
 
 
 def clean_periods(data, day, raw):
@@ -316,15 +320,15 @@ def clean_periods(data, day, raw):
     has_clock = any(key in period for period in raw for key in ("until", "from"))
     if has_text:
         if has_clock or any("label" not in period for period in raw):
-            return None, None, "تقسيم النص يحتاج وصفًا نصيًا لكل ضابط من غير أوقات.", 400
+            return None, None, "تقسيم النص يحتاج وصفًا نصيًا للضابط الثاني على الأقل، من غير أوقات.", 400
         labels = []
         for period in raw:
             label = period.get("label")
             if not isinstance(label, str):
                 return None, None, "وصف فترة التغطية يجب أن يكون نصًا.", 400
             label = label.strip()
-            if not label:
-                return None, None, "اكتب وصف فترة التغطية للضابطين.", 400
+            if not label and period is second:
+                return None, None, "اكتب وصف «عقب …» للضابط الثاني.", 400
             if len(label) > 80:
                 return None, None, "وصف فترة التغطية أطول من الحد المسموح (80 حرفًا).", 400
             if any(char in label for char in "\r\n"):
@@ -338,10 +342,14 @@ def clean_periods(data, day, raw):
             return None, None, err, status
         return [{"officer_id": ids[0], "label": labels[0]},
                 {"officer_id": ids[1], "label": labels[1]}], clean, None, None
-    if first.get("from") or second.get("until") or not first.get("until") or not second.get("from"):
-        return None, None, "الفترة الأولى «حتى» وقت والثانية «من» نفس الوقت.", 400
-    until, start = parse_time(first["until"]), parse_time(second["from"])
-    if until is None or start is None:
+    if first.get("from") or second.get("until") or not second.get("from"):
+        return None, None, "حدد وقت «من» للضابط الثاني؛ الأول يغطي حتى نفس الوقت.", 400
+    start = parse_time(second["from"])
+    if start is None:
+        return None, None, "وقت التقسيم غير صحيح.", 400
+    # «حتى» الأول اختياري: لو اتبعت لازم يطابق، ولو لأ بنحسبه من وقت الثاني
+    until = parse_time(first["until"]) if first.get("until") else start
+    if until is None:
         return None, None, "وقت التقسيم غير صحيح.", 400
     if until != start:
         return None, None, "وقت نهاية الفترة الأولى يجب أن يساوي بداية الثانية.", 400
