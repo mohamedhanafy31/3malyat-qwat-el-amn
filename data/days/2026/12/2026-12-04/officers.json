@@ -1,0 +1,127 @@
+{
+  "officer_states": {
+    "OFF-031": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "extra": "متابعة عنابر الاعاشة",
+      "admin_work": true
+    },
+    "OFF-036": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "extra": "متابعة اعمال السلاح والعهدة",
+      "admin_work": true,
+      "announced": "phone"
+    },
+    "OFF-048": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "extra": "متابعة اعمال العمليات وشئون الضباط  + متابعة اعمال التدريب",
+      "admin_work": true
+    },
+    "OFF-015": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "extra": "متابعة اعمال الشئون الادارية + التعيينات والفرن",
+      "admin_work": true,
+      "announced": "phone"
+    },
+    "OFF-025": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "extra": "متابعة اعمال الامن والحملة",
+      "admin_work": true
+    },
+    "OFF-043": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "extra": "متابعة اعمال الماليات",
+      "admin_work": true
+    },
+    "OFF-013": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "extra": "عمل بالمعسكر الفرعي من 8ص",
+      "admin_work": true,
+      "announced": "phone"
+    },
+    "OFF-027": {
+      "taqseera": false,
+      "status": "",
+      "note": "راحة اصطفاف ( من يوم 4/12 والعودة يوم 6/12 )"
+    },
+    "OFF-018": {
+      "taqseera": false,
+      "status": "",
+      "note": "راحة اصطفاف ( من يوم 4/12 والعودة يوم 6/12 )"
+    },
+    "OFF-038": {
+      "announced": "phone"
+    },
+    "OFF-016": {
+      "announced": "phone"
+    },
+    "OFF-028": {
+      "announced": "phone"
+    },
+    "OFF-010": {
+      "announced": "phone"
+    },
+    "OFF-040": {
+      "announced": "phone",
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "admin_work": true
+    },
+    "OFF-045": {
+      "announced": "phone"
+    },
+    "OFF-044": {
+      "announced": "phone"
+    },
+    "OFF-009": {
+      "announced": "phone"
+    },
+    "OFF-024": {
+      "announced": "phone",
+      "taqseera": false,
+      "status": "",
+      "note": ""
+    },
+    "OFF-047": {
+      "announced": "phone"
+    },
+    "OFF-023": {
+      "announced": "phone"
+    },
+    "OFF-049": {
+      "announced": "phone"
+    },
+    "OFF-037": {
+      "announced": "phone"
+    },
+    "OFF-039": {
+      "announced": "phone"
+    },
+    "OFF-008": {
+      "announced": "phone"
+    },
+    "OFF-011": {
+      "announced": "phone"
+    },
+    "OFF-019": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "research_service": "النقطة التفتيشية بكمين جنيفة فترة صباحية"
+    }
+  }
+}

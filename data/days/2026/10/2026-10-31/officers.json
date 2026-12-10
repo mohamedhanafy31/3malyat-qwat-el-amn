@@ -1,0 +1,37 @@
+{
+  "officer_states": {
+    "OFF-002": {
+      "taqseera": false,
+      "status": "مؤتمر",
+      "note": "المؤتمر السنوي الثالث والاربعين لمديري ادارة قوات الامن من 31/10 حتي 5/11"
+    },
+    "OFF-031": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "extra": "متابعة عنابر الاعاشة",
+      "admin_work": true
+    },
+    "OFF-048": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "extra": "متابعة اعمال العمليات وشئون الضباط  + متابعة اعمال التدريب",
+      "admin_work": true
+    },
+    "OFF-044": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "extra": "متابعة اعمال التدريب استعدادا للجنة قوات الامن",
+      "admin_work": true
+    },
+    "OFF-041": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "extra": "متابعة اعمال التدريب استعدادا للجنة قوات الامن",
+      "admin_work": true
+    }
+  }
+}

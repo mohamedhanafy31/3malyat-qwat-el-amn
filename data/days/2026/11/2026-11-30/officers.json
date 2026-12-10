@@ -1,0 +1,51 @@
+{
+  "officer_states": {
+    "OFF-028": {
+      "taqseera": false,
+      "status": "راحة اسبوعية",
+      "note": "راحة اسبوعية"
+    },
+    "OFF-031": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "admin_work": true,
+      "admin_work_text": "متابعة عنابر الاعاشة"
+    },
+    "OFF-048": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "admin_work": true,
+      "admin_work_text": "تبة ضرب النار + متابعة اعمال العمليات وشئون الضباط + متابعة اعمال التدريب"
+    },
+    "OFF-025": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "admin_work": true,
+      "admin_work_text": "ضابط الأمن بالإدارة فترة صباحية + متابعة اعمال الامن والحملة"
+    },
+    "OFF-012": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "admin_work": true,
+      "extra": "متابعة اعمال التعيينات والفرن والعلاقات"
+    },
+    "OFF-036": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "admin_work": true,
+      "extra": "متابعة اعمال السلاح والعهدة"
+    },
+    "OFF-015": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "extra": "متابعة اعمال الشئون الادارية",
+      "admin_work": true
+    }
+  }
+}

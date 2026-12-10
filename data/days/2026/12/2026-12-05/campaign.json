@@ -1,0 +1,201 @@
+{
+  "campaign": {
+    "groups": [
+      {
+        "id": "CG-040",
+        "title": "توصيل مجندين مباريات 1م",
+        "members": [
+          "AS-0018",
+          "AS-0019",
+          "AS-0020",
+          "AS-0022",
+          "AS-0023"
+        ]
+      }
+    ],
+    "lorries": {
+      "LOR-3": {
+        "attached": [
+          {
+            "assignment_id": "AS-0009"
+          }
+        ],
+        "vehicle_id": "VEH-017"
+      },
+      "LOR-2": {
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-069"
+        },
+        "vehicle_id": "VEH-016"
+      },
+      "LOR-A2": {
+        "vehicle_id": ""
+      },
+      "LOR-4": {
+        "vehicle_id": "VEH-017"
+      },
+      "LOR-005": {
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-066"
+        },
+        "attached": [
+          {
+            "assignment_id": "AS-0010"
+          }
+        ]
+      }
+    },
+    "daily": {
+      "CD-002": {
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-084"
+        }
+      },
+      "CD-001": {
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-069"
+        }
+      }
+    },
+    "services": {
+      "AS-0030": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-012",
+            "type_text": "",
+            "personnel_ids": [
+              "IND-127"
+            ],
+            "driver": {
+              "kind": "personnel",
+              "id": "IND-173"
+            }
+          }
+        ],
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-173"
+        }
+      },
+      "AS-0024": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-010",
+            "type_text": "",
+            "personnel_ids": [
+              "IND-120"
+            ],
+            "driver": {
+              "kind": "personnel",
+              "id": "IND-076"
+            }
+          }
+        ],
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-076"
+        }
+      },
+      "AS-0031": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-070",
+            "type_text": "",
+            "personnel_ids": [
+              "IND-051"
+            ],
+            "driver": {
+              "kind": "conscript",
+              "id": "CON-035"
+            }
+          }
+        ],
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-035"
+        }
+      },
+      "AS-0033": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-029",
+            "type_text": "",
+            "personnel_ids": [
+              "IND-129"
+            ],
+            "driver": {
+              "kind": "text",
+              "id": "",
+              "name": "محمود علي"
+            }
+          }
+        ],
+        "driver": {
+          "kind": "text",
+          "id": "",
+          "name": "محمود علي"
+        }
+      },
+      "AS-0034": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-028",
+            "type_text": "",
+            "personnel_ids": [
+              "IND-163"
+            ],
+            "driver": {
+              "kind": "conscript",
+              "id": "CON-085"
+            }
+          }
+        ],
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-085"
+        }
+      },
+      "AS-0035": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-036",
+            "type_text": "",
+            "personnel_ids": [
+              "IND-140"
+            ],
+            "driver": {
+              "kind": "conscript",
+              "id": "CON-067"
+            }
+          }
+        ],
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-067"
+        }
+      },
+      "AS-0016": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-041",
+            "personnel_ids": [
+              "IND-128"
+            ],
+            "officer_ids": [
+              "OFF-043"
+            ]
+          }
+        ],
+        "driver": {}
+      }
+    },
+    "removed_services": [
+      "AS-0036",
+      "AS-0021"
+    ]
+  }
+}

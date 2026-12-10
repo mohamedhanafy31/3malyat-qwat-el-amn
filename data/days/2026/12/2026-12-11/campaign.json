@@ -1,0 +1,14 @@
+{
+  "campaign": {
+    "lorries": {
+      "LOR-3": {
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-067"
+        }
+      }
+    },
+    "services": {},
+    "daily": {}
+  }
+}

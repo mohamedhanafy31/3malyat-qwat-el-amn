@@ -1,0 +1,22 @@
+{
+  "officer_states": {
+    "OFF-044": {
+      "taqseera": true,
+      "status": "",
+      "note": ""
+    },
+    "OFF-009": {
+      "taqseera": true,
+      "status": "",
+      "note": "",
+      "extra": "مشرف اهداف حتي انتهاء مقدم/ طاهر سلطان من المأمورية"
+    },
+    "OFF-048": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "extra": "متابعة اعمال التدريب والاستعداد للجنة قوات الأمن",
+      "admin_work": true
+    }
+  }
+}

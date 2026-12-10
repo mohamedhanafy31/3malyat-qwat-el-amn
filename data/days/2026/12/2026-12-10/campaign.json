@@ -1,0 +1,303 @@
+{
+  "campaign": {
+    "groups": [
+      {
+        "id": "CG-046",
+        "title": "توصيل مجندين مباراة السويس بتروجيت وبيراميدز 2م",
+        "members": [
+          "AS-0022",
+          "AS-0023",
+          "AS-0031"
+        ],
+        "vehicle_id": "VEH-046"
+      },
+      {
+        "id": "CG-047",
+        "title": "توصيل مجندين مباراة السويس بتروجيت وبيراميدز 2م",
+        "members": [
+          "AS-0025",
+          "AS-0024"
+        ],
+        "type_text": "لوري"
+      }
+    ],
+    "services": {
+      "AS-0026": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-010",
+            "type_text": "لوري",
+            "driver": {
+              "kind": "personnel",
+              "id": "IND-173"
+            }
+          }
+        ],
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-173"
+        }
+      },
+      "AS-0030": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-046",
+            "type_text": "",
+            "officer_ids": [
+              "OFF-043",
+              "OFF-018"
+            ],
+            "driver": {
+              "kind": "personnel",
+              "id": "IND-023"
+            }
+          }
+        ],
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-023"
+        }
+      },
+      "AS-0027": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-036",
+            "type_text": "",
+            "officer_ids": [
+              "OFF-044"
+            ],
+            "driver": {
+              "kind": "conscript",
+              "id": "CON-089"
+            }
+          }
+        ],
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-089"
+        }
+      },
+      "AS-0028": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-013",
+            "type_text": "",
+            "officer_ids": [
+              "OFF-040"
+            ],
+            "driver": {
+              "kind": "personnel",
+              "id": "IND-069"
+            }
+          }
+        ],
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-069"
+        }
+      },
+      "AS-0029": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-009",
+            "type_text": "",
+            "officer_ids": [
+              "OFF-036"
+            ],
+            "driver": {
+              "kind": "text",
+              "id": "",
+              "name": "ا.ش/ محمد عطية"
+            }
+          }
+        ],
+        "driver": {
+          "kind": "text",
+          "id": "",
+          "name": "ا.ش/ محمد عطية"
+        }
+      },
+      "AS-0015": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-011",
+            "type_text": "",
+            "driver": {
+              "kind": "personnel",
+              "id": "IND-067"
+            }
+          }
+        ],
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-067"
+        }
+      },
+      "AS-0016": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-017",
+            "type_text": "",
+            "driver": {
+              "kind": "personnel",
+              "id": "IND-023"
+            }
+          }
+        ],
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-023"
+        }
+      },
+      "AS-0034": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-029",
+            "type_text": "",
+            "driver": {
+              "kind": "conscript",
+              "id": "CON-084"
+            }
+          }
+        ],
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-084"
+        }
+      },
+      "AS-0035": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-028",
+            "type_text": "",
+            "driver": {
+              "kind": "conscript",
+              "id": "CON-085"
+            }
+          }
+        ],
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-085"
+        }
+      },
+      "AS-0009": {
+        "vehicles": [
+          {
+            "vehicle_id": "",
+            "type_text": ""
+          }
+        ],
+        "driver": {}
+      },
+      "AS-0014": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-041",
+            "type_text": "",
+            "driver": {
+              "kind": "conscript",
+              "id": "CON-069"
+            }
+          }
+        ],
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-069"
+        }
+      },
+      "AS-0021": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-006",
+            "type_text": "",
+            "officer_ids": [
+              "OFF-018"
+            ],
+            "driver": {
+              "kind": "conscript",
+              "id": "CON-065"
+            }
+          }
+        ],
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-065"
+        }
+      }
+    },
+    "lorries": {
+      "LOR-005": {
+        "vehicle_id": "VEH-012",
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-089"
+        }
+      },
+      "LOR-4": {
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-090"
+        },
+        "vehicle_id": "VEH-022"
+      },
+      "LOR-3": {
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-067"
+        },
+        "vehicle_id": "VEH-022"
+      },
+      "LOR-2": {
+        "vehicle_id": "VEH-016"
+      }
+    },
+    "daily": {
+      "CD-005": {
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-009"
+        }
+      },
+      "CD-006": {
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-049"
+        }
+      },
+      "CD-003": {
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-053"
+        }
+      },
+      "CD-004": {
+        "driver": {
+          "kind": "text",
+          "id": "",
+          "name": "مصطفي ابراهيم"
+        }
+      },
+      "CD-002": {
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-005"
+        }
+      },
+      "CD-001": {
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-006"
+        }
+      }
+    },
+    "posts": {
+      "CP-013": {
+        "vehicle_id": "VEH-004"
+      },
+      "CP-001": {
+        "vehicle_id": "VEH-002"
+      }
+    }
+  }
+}

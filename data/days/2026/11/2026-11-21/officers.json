@@ -1,0 +1,49 @@
+{
+  "officer_states": {
+    "OFF-018": {
+      "taqseera": false,
+      "status": "",
+      "note": "ضابط تحريات بمأمورية الاصطفاف"
+    },
+    "OFF-012": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "extra": "متابعة اعمال التعيينات والفرن والعلاقات",
+      "admin_work": true
+    },
+    "OFF-031": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "extra": "متابعة عنابر الاعاشة",
+      "admin_work": true
+    },
+    "OFF-037": {
+      "taqseera": false,
+      "status": "",
+      "note": "راحة من يوم 20/11 والعودة يوم 23/11"
+    },
+    "OFF-044": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "extra": "متابعة اعمال التدريب",
+      "admin_work": true
+    },
+    "OFF-025": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "extra": "متابعة اعمال الامن والحملة",
+      "admin_work": true
+    },
+    "OFF-045": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "extra": "متابعة اعمال التدريب",
+      "admin_work": true
+    }
+  }
+}

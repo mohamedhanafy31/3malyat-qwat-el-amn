@@ -1,0 +1,202 @@
+{
+  "campaign": {
+    "lorries": {
+      "LOR-1": {
+        "driver": {},
+        "vehicle_id": "VEH-017",
+        "type_text": "لوري"
+      },
+      "LOR-2": {
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-078"
+        },
+        "vehicle_id": "VEH-072",
+        "type_text": "لوري"
+      },
+      "LOR-3": {
+        "vehicle_id": "VEH-022",
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-088"
+        },
+        "type_text": "لوري"
+      },
+      "LOR-4": {
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-088"
+        },
+        "vehicle_id": "VEH-022",
+        "type_text": "لوري"
+      },
+      "LOR-A1": {
+        "type_text": ""
+      }
+    },
+    "services": {
+      "AS-0019": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-072",
+            "type_text": "لوري",
+            "officer_ids": [
+              "OFF-010"
+            ]
+          }
+        ],
+        "driver": {}
+      },
+      "AS-0020": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-021",
+            "type_text": "لوري",
+            "officer_ids": [
+              "OFF-040"
+            ],
+            "driver": {
+              "kind": "personnel",
+              "id": "IND-180"
+            }
+          }
+        ],
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-180"
+        }
+      },
+      "AS-0021": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-029",
+            "type_text": "بيك اب دوبل كبينة",
+            "officer_ids": [
+              "OFF-028"
+            ],
+            "driver": {
+              "kind": "conscript",
+              "id": "CON-067"
+            }
+          }
+        ],
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-067"
+        }
+      },
+      "AS-0022": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-040",
+            "type_text": "بيك اب",
+            "driver": {
+              "kind": "conscript",
+              "id": "CON-063"
+            }
+          }
+        ],
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-063"
+        }
+      },
+      "AS-0013": {
+        "vehicles": [
+          {
+            "vehicle_id": "",
+            "type_text": "بيك اب"
+          }
+        ],
+        "driver": {}
+      },
+      "AS-0023": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-027",
+            "type_text": "بيك اب",
+            "driver": {
+              "kind": "conscript",
+              "id": "CON-053"
+            }
+          }
+        ],
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-053"
+        }
+      },
+      "AS-0014": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-016",
+            "personnel_ids": [
+              "IND-137"
+            ]
+          }
+        ],
+        "driver": {}
+      }
+    },
+    "daily": {
+      "CD-001": {
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-005"
+        }
+      },
+      "CD-002": {
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-006"
+        }
+      },
+      "CD-003": {
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-074"
+        }
+      },
+      "CD-004": {
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-089"
+        }
+      },
+      "CD-005": {
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-065"
+        },
+        "vehicle_id": "VEH-028",
+        "type_text": "بيك اب"
+      },
+      "CD-006": {
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-049"
+        }
+      }
+    },
+    "groups": [
+      {
+        "id": "CG-030",
+        "title": "توصيل مجندين المباريات 1م",
+        "members": [
+          "AS-0016",
+          "AS-0015"
+        ],
+        "type_text": "لوري",
+        "vehicle_id": "VEH-017",
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-078"
+        }
+      }
+    ],
+    "removed_services": [
+      "AS-0018",
+      "AS-0017"
+    ]
+  }
+}

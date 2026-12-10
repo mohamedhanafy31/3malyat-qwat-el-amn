@@ -1,0 +1,50 @@
+{
+  "weekly_rest_seeded": true,
+  "target_defaults": {
+    "source_day": "2026-12-08",
+    "confirmed_at": "2026-12-08T06:11:47",
+    "targets": {
+      "مشرف الأهداف": [
+        "OFF-013"
+      ],
+      "سوميد": [
+        "OFF-016"
+      ],
+      "أنابيب البترول": [
+        "OFF-037"
+      ],
+      "عيون موسي": [
+        "OFF-047"
+      ],
+      "مصر للبترول": [
+        "OFF-023"
+      ],
+      "كهرباء عتاقة": [
+        "OFF-045"
+      ],
+      "كهرباء السخنة": [
+        "OFF-049"
+      ],
+      "هلة المحجر": [
+        "OFF-008"
+      ]
+    },
+    "modified": true
+  },
+  "roster": {
+    "footer_categories": [
+      {
+        "label": "ضابط امن مركزي",
+        "count": 4
+      },
+      {
+        "label": "ضابط امن مواني",
+        "count": 1
+      }
+    ],
+    "central": 4,
+    "ports": 1,
+    "ops_signer_id": "IND-104",
+    "excluded_officer_ids": []
+  }
+}

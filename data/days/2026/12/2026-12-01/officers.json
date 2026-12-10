@@ -1,0 +1,78 @@
+{
+  "officer_states": {
+    "OFF-048": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "admin_work": true,
+      "admin_work_text": "متابعة اعمال العمليات وشئون الضباط + متابعة اعمال التدريب"
+    },
+    "OFF-031": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "admin_work": true,
+      "admin_work_text": "متابعة عنابر الاعاشة"
+    },
+    "OFF-013": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "admin_work": true,
+      "admin_work_text": "مايك مرور البوابات + ضابط عظيم وامن المعسكر الفرعي فترة ليلية"
+    },
+    "OFF-042": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "admin_work": true,
+      "admin_work_text": "حملة الامن الوطني من 12ظ + عمل بهدف أنابيب البترول عقب الانتهاء من مامورية الامن الوطني"
+    },
+    "OFF-025": {
+      "taqseera": false,
+      "status": "راحة اسبوعية",
+      "note": ""
+    },
+    "OFF-016": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "admin_work": true,
+      "admin_work_text": "عمل بالادارة من 8ص + مدرجات الدرجة الاولي يمين"
+    },
+    "OFF-028": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "admin_work": true,
+      "admin_work_text": "عمل بالادارة من 8ص + مدرجات الدرجة الاولي يسار"
+    },
+    "OFF-043": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "admin_work": true,
+      "admin_work_text": "ضابط عظيم وامن الإدارة فترة ليلية + متابعة اعمال المالية"
+    },
+    "OFF-015": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "admin_work": true,
+      "admin_work_text": "ضابط عظيم وامن الإدارة فترة صباحية + متابعة اعمال الشئون الادارية"
+    },
+    "OFF-036": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "extra": "متابعة اعمال السلاح والعهدة",
+      "admin_work": true
+    },
+    "OFF-019": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "research_service": "النقطة التفتيشية بكمين جنيفة فترة صباحية"
+    }
+  }
+}

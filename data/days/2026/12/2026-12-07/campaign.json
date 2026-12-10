@@ -1,0 +1,141 @@
+{
+  "campaign": {
+    "services": {
+      "AS-0032": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-029",
+            "type_text": "",
+            "driver": {
+              "kind": "conscript",
+              "id": "CON-035"
+            }
+          }
+        ],
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-035"
+        }
+      },
+      "AS-0033": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-036",
+            "type_text": "",
+            "driver": {
+              "kind": "text",
+              "id": "",
+              "name": "محمود علي"
+            }
+          }
+        ],
+        "driver": {
+          "kind": "text",
+          "id": "",
+          "name": "محمود علي"
+        }
+      },
+      "AS-0034": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-041",
+            "type_text": "",
+            "driver": {
+              "kind": "conscript",
+              "id": "CON-093"
+            }
+          }
+        ],
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-093"
+        }
+      },
+      "AS-0035": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-028",
+            "type_text": "",
+            "driver": {
+              "kind": "conscript",
+              "id": "CON-044"
+            }
+          }
+        ],
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-044"
+        }
+      },
+      "AS-0016": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-009",
+            "type_text": "",
+            "driver": {
+              "kind": "personnel",
+              "id": "IND-069"
+            }
+          }
+        ],
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-069"
+        }
+      }
+    },
+    "lorries": {
+      "LOR-3": {
+        "attached": [
+          {
+            "assignment_id": "AS-0009"
+          }
+        ],
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-023"
+        },
+        "vehicle_id": "VEH-011"
+      },
+      "LOR-005": {
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-066"
+        }
+      },
+      "LOR-4": {
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-023"
+        }
+      }
+    },
+    "daily": {
+      "CD-005": {
+        "vehicle_id": "VEH-005"
+      },
+      "CD-002": {
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-084"
+        }
+      },
+      "CD-003": {
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-085"
+        }
+      }
+    },
+    "removed_services": [
+      "AS-0018",
+      "AS-0019",
+      "AS-0020",
+      "AS-0021",
+      "AS-0022",
+      "AS-0023",
+      "AS-0024",
+      "AS-0025"
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "officer_states": {
+    "OFF-048": {
+      "taqseera": true,
+      "status": "",
+      "note": ""
+    },
+    "OFF-012": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "extra": "متابعة أعمال التعيينات",
+      "admin_work": true
+    },
+    "OFF-002": {
+      "taqseera": true,
+      "status": "",
+      "note": ""
+    },
+    "OFF-044": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "admin_work": true,
+      "admin_work_text": "متابعة اعمال التدريب + ضابط الأمن بالإدارة فترة صباحية"
+    }
+  }
+}

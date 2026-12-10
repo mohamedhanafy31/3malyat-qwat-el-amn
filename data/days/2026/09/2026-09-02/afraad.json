@@ -1,0 +1,235 @@
+{
+  "afraad_basic": {
+    "AFB-01": {
+      "count": "(1مجند) صبح + 1 سائق (1مجند) ليل +1 سائق",
+      "weapon": "خرطوش+كلبش",
+      "schedule": "8 ص / 8 م",
+      "morning_name": "معاون شرطة ثالث/ محمد عطية منصور نصار",
+      "morning_phone": "01210908819",
+      "morning_person_id": "IND-042",
+      "night_name": "معاون شرطة ثالث/ محمد عطية منصور نصار",
+      "night_phone": "01210908819",
+      "night_person_id": "IND-042"
+    },
+    "AFB-02": {
+      "count": "2 مج قتالية ( 1مجند )+ 1سائق صبح 2 مج قتالية ( 1 مجند ) + 1 سائق ليل",
+      "weapon": "الي + كلبش",
+      "schedule": "8 ص / 8 م",
+      "morning_name": "أمين شرطة ثالث/ محمد السيد عبدالرحيم عفيفي",
+      "morning_phone": "01002699784",
+      "morning_person_id": "IND-011",
+      "night_name": "أمين شرطة ثالث/ محمد السيد عبدالرحيم عفيفي",
+      "night_phone": "01002699784",
+      "night_person_id": "IND-011"
+    },
+    "AFB-03": {
+      "count": "1 مج فض (2 مجند ) صبح + 1 سائق 1 مج فض (2 مجند ) ليل + 1 سائق",
+      "weapon": "الي + كلبش",
+      "schedule": "8 ص / 8 م",
+      "morning_name": "معاون شرطة ثالث/ محمد الهادي احمد رحب",
+      "morning_phone": "01094086113",
+      "morning_person_id": "IND-043",
+      "night_name": "أمين شرطة ممتاز ثان/ محمد عبد الهادي علي حسين",
+      "night_phone": "01009806341",
+      "night_person_id": "IND-003"
+    },
+    "AFB-04": {
+      "count": "1 مج ( 2 مجند ) صبح + 1سائق 1 مج ( 1 مجند ) ليل + 1 سائق",
+      "weapon": "الي+ فيدرال",
+      "schedule": "8 ص / 8 م",
+      "morning_name": "أمين شرطة ممتاز/ عبد الحفيظ محمد عبد الحفيظ",
+      "morning_phone": "01022846573",
+      "morning_person_id": "IND-002",
+      "night_name": "معاون شرطة ثالث/ طارق حسين علي عبدالعال",
+      "night_phone": "01204094231",
+      "night_person_id": "IND-022"
+    },
+    "AFB-05": {
+      "count": "1 مج قتالي (3 مجند) صبح + 1 سائق 1 مج قتالي (3مجند ) ليل + 1 سائق",
+      "weapon": "آلي + كلبش",
+      "schedule": "8 ص / 8 م",
+      "morning_name": "معاون شرطة ثالث/ محمد السيد احمد محمود سمكة",
+      "morning_phone": "01200678309",
+      "morning_person_id": "IND-032",
+      "night_name": "رقيب شرطة أول/ عادل احمد ابراهيم سالم",
+      "night_phone": "01550782863",
+      "night_person_id": "IND-019"
+    },
+    "AFB-06": {
+      "count": "1 مج قتالي (1 مجند ) صبح + 1 سائق 1 مج قتالي (1 مجند ) ليل + 1 سائق",
+      "weapon": "آلي + كلبش",
+      "schedule": "8 ص / 8 م",
+      "morning_name": "رقيب شرطة أول/ عادل احمد ابراهيم سالم",
+      "morning_phone": "01550782863",
+      "morning_person_id": "IND-019",
+      "night_name": "معاون شرطة ثالث/ محمد السيد احمد محمود سمكة",
+      "night_phone": "01200678309",
+      "night_person_id": "IND-032"
+    },
+    "AFB-07": {
+      "count": "(4 مجند) صبح قسم عتاقة (4 مجند) ليل قسم عتاقة",
+      "weapon": "ألي",
+      "schedule": "8 ص / 8 م",
+      "morning_name": "معاون شرطة ثالث/ اسلام عبده معتمد محمد",
+      "morning_phone": "01008124662",
+      "morning_person_id": "IND-024",
+      "night_name": "أمين شرطة أول/ مصطفي محمد محمد ابراهيم",
+      "night_phone": "01115114645",
+      "night_person_id": "IND-182"
+    },
+    "AFB-08": {
+      "count": "1 مج قتالي ( 5 مجند ) صبح+1 سائق 1 مج قتالي ( 5 مجند ) ليل + 1 سائق",
+      "weapon": "آلي + كلبش",
+      "schedule": "8 ص / 8 م",
+      "morning_name": "معاون شرطة ثالث/ السيد احمد محمد حسن",
+      "morning_phone": "01017390576",
+      "morning_person_id": "IND-049",
+      "night_name": "معاون شرطة ثالث/ السيد احمد محمد حسن",
+      "night_phone": "01017390576",
+      "night_person_id": "IND-049"
+    },
+    "AFB-09": {
+      "count": "1 مج قتالي ( 5 مجند ) صبح+1 سائق 1 مج قتالي ( 5 مجند ) ليل + 1 سائق",
+      "weapon": "آلي + كلبش",
+      "schedule": "8 ص / 8 م",
+      "morning_name": "أمين شرطة ثان/ احمد صبري سيد احمد",
+      "morning_phone": "01122158140",
+      "morning_person_id": "IND-004",
+      "night_name": "أمين شرطة ثان/ احمد صبري سيد احمد",
+      "night_phone": "01122158140",
+      "night_person_id": "IND-004"
+    },
+    "AFB-10": {
+      "count": "1مج قتالي (1 مجند) صبح+سائق 1 مج قتالي (1 مجند) ليل+سائق",
+      "weapon": "آلي + كلبش",
+      "schedule": "8 ص / 8 م",
+      "morning_name": "معاون شرطة ثالث/ علي احمد علي عبدالعال",
+      "morning_phone": "01019209437",
+      "morning_person_id": "IND-040",
+      "night_name": "ا.ش/ محمد السيد فايد",
+      "night_phone": "",
+      "night_person_id": ""
+    },
+    "AFB-11": {
+      "count": "1مج قتالي (5 مجند) صبح +1 سائق 1 مج قتالي (5 مجند) ليل + 1سائق",
+      "weapon": "آلي + كلبش",
+      "schedule": "8 ص / 8 م",
+      "morning_name": "معاون شرطة ثالث/ علي جمال صابر علي",
+      "morning_phone": "01018035331",
+      "morning_person_id": "IND-046",
+      "night_name": "أمين شرطة ثالث/ جمال صالح قرني",
+      "night_phone": "01154482370",
+      "night_person_id": "IND-008"
+    },
+    "AFB-12": {
+      "count": "1 مج قتالي (3 مجند ) صبح 1 مج قتالي (3 مجند ) ليل",
+      "weapon": "الى",
+      "schedule": "8 ص / 8 م",
+      "morning_name": "معاون شرطة ثالث/ محمد احمد محمد عبدالفتاح",
+      "morning_phone": "01099707239",
+      "morning_person_id": "IND-030",
+      "night_name": "معاون شرطة ثالث/ محمود ايمن محمد امام",
+      "night_phone": "01125386932",
+      "night_person_id": "IND-029"
+    },
+    "AFB-13": {
+      "count": "1 مج قتالي(3 مجند) صبح +1سائق 1 مج قتالي (3 مجند) ليل + 1 سائق",
+      "weapon": "آلي + كلبش",
+      "schedule": "8 ص / 8 م",
+      "morning_name": "معاون شرطة ثالث/ محمد السيد محمد محمد عبدالرحمن",
+      "morning_phone": "01066871634",
+      "morning_person_id": "IND-031",
+      "night_name": "معاون شرطة ثالث/ صابر حسين اسماعيل",
+      "night_phone": "01024502026",
+      "night_person_id": "IND-028"
+    },
+    "AFB-14": {
+      "count": "(2 مجند ) صبح ادارة الطرق (2 مجند ) ليل ادارة الطرق",
+      "weapon": "الى",
+      "schedule": "8 ص / 8 م",
+      "morning_name": "معاون شرطة ثالث/ ابراهيم محمد احمد ابراهيم",
+      "morning_phone": "01064188375",
+      "morning_person_id": "IND-064",
+      "night_name": "معاون شرطة ثالث/ ابراهيم محمد احمد ابراهيم",
+      "night_phone": "01064188375",
+      "night_person_id": "IND-064"
+    },
+    "AFB-15": {
+      "count": "1 مج قتالي ( 1 مجند ) صبح",
+      "weapon": "الى",
+      "schedule": "8 ص فترة صباحة",
+      "morning_name": "معاون شرطة ثالث/ محمد الشحات ابراهيم",
+      "morning_phone": "01154504127",
+      "morning_person_id": "IND-038",
+      "night_name": "",
+      "night_phone": "",
+      "night_person_id": ""
+    },
+    "AFB-16": {
+      "count": "1 مج قتالي ( 1 مجند ) صبح",
+      "weapon": "الى",
+      "schedule": "8 ص فترة صباحة",
+      "morning_name": "أمين شرطة أول/ مصطفي محمد محمد ابراهيم",
+      "morning_phone": "01115114645",
+      "morning_person_id": "IND-182",
+      "night_name": "",
+      "night_phone": "",
+      "night_person_id": ""
+    },
+    "AFB-17": {
+      "count": "1 مج قتالي (2 مجند ) صبح",
+      "weapon": "الى",
+      "schedule": "8 ص / 8 م",
+      "morning_name": "معاون شرطة ثالث/ احمد محمد محمد احمد",
+      "morning_phone": "01284133995",
+      "morning_person_id": "IND-148",
+      "night_name": "",
+      "night_phone": "",
+      "night_person_id": ""
+    },
+    "AFB-18": {
+      "count": "1 مج قتالي (2 مجند ) صبح 1 مج قتالي (2 مجند ) ليل",
+      "weapon": "الى",
+      "schedule": "8 ص / 8 م",
+      "morning_name": "معاون شرطة ثالث/ عماد عبدالهادي عبدالهادي",
+      "morning_phone": "01090622103",
+      "morning_person_id": "IND-035",
+      "night_name": "م.ش/ محمد الشبرخيتي",
+      "night_phone": "",
+      "night_person_id": ""
+    },
+    "AFB-19": {
+      "count": "ميك فض (3 مجند)",
+      "weapon": "مايك فض",
+      "schedule": "11 ص حتى الانتهاء",
+      "morning_name": "معاون شرطة ثالث/ احمد فتحي عبدالمعبود",
+      "morning_phone": "01014695751",
+      "morning_person_id": "IND-036",
+      "night_name": "",
+      "night_phone": "",
+      "night_person_id": ""
+    },
+    "AFB-20": {
+      "count": "//",
+      "weapon": "//",
+      "schedule": "//",
+      "morning_name": "معاون شرطة ثالث/ عبدالفتاح علي عبدالفتاح محمد",
+      "morning_phone": "01016819448",
+      "morning_person_id": "IND-060",
+      "night_name": "معاون شرطة ثالث/ عبدالفتاح علي عبدالفتاح محمد",
+      "night_phone": "01016819448",
+      "night_person_id": "IND-060"
+    },
+    "AFB-21": {
+      "count": "1 مج قتالي (2مجند) صبح + 1سائق 1 مج قتالي (2 مجند) ليل + 1 سائق",
+      "weapon": "الي + كلبش",
+      "schedule": "8 ص / 8 م",
+      "morning_name": "أمين شرطة ثان/ الشحات ابراهيم ابراهيم",
+      "morning_phone": "01012402009",
+      "morning_person_id": "IND-007",
+      "night_name": "أمين شرطة ممتاز ثان/ ياسر احمد عبدالعزيز",
+      "night_phone": "01031446295",
+      "night_person_id": "IND-124"
+    }
+  }
+}

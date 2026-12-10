@@ -1,0 +1,163 @@
+{
+  "afraad_basic": {
+    "AFB-01": {
+      "morning_name": "معاون ثالث/ ابراهيم محمد احمد ابراهيم",
+      "morning_phone": "01064188375",
+      "night_name": "معاون ثالث/ محمد عطية منصور نصار",
+      "night_phone": "01210908819",
+      "morning_person_id": "IND-064",
+      "night_person_id": "IND-042",
+      "count": "(1مجند) صبح + 1 سائق (1مجند) ليل +1 سائق",
+      "weapon": "خرطوش+كلبش",
+      "schedule": "8 ص / 8 م"
+    },
+    "AFB-03": {
+      "morning_name": "معاون ثالث/ اسلام احمد محمد عبدالقادر",
+      "morning_phone": "01069134710",
+      "night_name": "عريف/ احمد عبدالرحمن محمد عبدالرحمن",
+      "night_phone": "01095987842",
+      "morning_person_id": "IND-034",
+      "night_person_id": "IND-069",
+      "count": "",
+      "weapon": "",
+      "schedule": ""
+    },
+    "AFB-02": {
+      "morning_name": "أمين شرطة ممتاز/ شريف صلاح جودة احمد",
+      "morning_phone": "01208590765",
+      "night_name": "أمين شرطة ثالث/ محمد السيد عبدالرحيم عفيفي",
+      "night_phone": "01002699784",
+      "morning_person_id": "IND-191",
+      "night_person_id": "IND-011"
+    },
+    "AFB-04": {
+      "morning_name": "أمين شرطة ثان/ سامي عبدالمنعم محمد ابو احمد",
+      "morning_phone": "01019264343",
+      "night_name": "أمين شرطة ثان/ سامي عبدالمنعم محمد ابو احمد",
+      "night_phone": "01019264343",
+      "morning_person_id": "IND-055",
+      "night_person_id": "IND-055"
+    },
+    "AFB-05": {
+      "morning_name": "معاون ثالث/ محمد السيد احمد محمود سمكة",
+      "morning_phone": "01200678309",
+      "night_name": "معاون ثالث/ محمد جمال السيد احمد",
+      "night_phone": "01028593337",
+      "morning_person_id": "IND-032",
+      "night_person_id": "IND-039"
+    },
+    "AFB-06": {
+      "morning_name": "مساعد ثالث/ عبدالرؤوف محمد السيد ماضي",
+      "morning_phone": "01098090512",
+      "night_name": "معاون ثالث/ محمد السيد احمد محمود سمكة",
+      "night_phone": "01200678309",
+      "morning_person_id": "IND-016",
+      "night_person_id": "IND-032"
+    },
+    "AFB-07": {
+      "morning_name": "معاون ثالث/ محمد حمادة حسن احمد",
+      "morning_phone": "01036143573",
+      "night_name": "أمين شرطة ثان/ السيد احمد علي سيد احمد",
+      "night_phone": "01112159913",
+      "morning_person_id": "IND-052",
+      "night_person_id": "IND-183"
+    },
+    "AFB-08": {
+      "morning_name": "معاون ثالث/ محمد الشحات ابراهيم السيد",
+      "morning_phone": "01154504127",
+      "morning_person_id": "IND-038"
+    },
+    "AFB-09": {
+      "morning_name": "أمين شرطة ثالث/ وليد محمود عيد",
+      "morning_phone": "01027625340",
+      "night_name": "أمين شرطة ثان/ احمد صبري سيد احمد",
+      "night_phone": "01122158140",
+      "morning_person_id": "IND-172",
+      "night_person_id": "IND-004"
+    },
+    "AFB-10": {
+      "morning_name": "أمين شرطة ممتاز/ رضا عبدالله عبدالفتاح خليل",
+      "morning_phone": "01009567460",
+      "night_name": "معاون ثالث/ اسلام احمد محمد عبدالقادر",
+      "night_phone": "01069134710",
+      "morning_person_id": "IND-001",
+      "night_person_id": "IND-034"
+    },
+    "AFB-11": {
+      "morning_name": "أمين شرطة أول/ وحيد عبدربه ابوالفتوح البسيونى",
+      "morning_phone": "01020562130",
+      "night_name": "معاون ثالث/ طارق حسين علي عبدالعال",
+      "night_phone": "01204094231",
+      "morning_person_id": "IND-059",
+      "night_person_id": "IND-022"
+    },
+    "AFB-12": {
+      "morning_name": "معاون ثالث/ احمد اليماني امين عبد الله",
+      "morning_phone": "01211585213",
+      "night_name": "معاون ثالث/ محمد السيد محمد محمد عبدالرحمن",
+      "night_phone": "01066871634",
+      "morning_person_id": "IND-026",
+      "night_person_id": "IND-031"
+    },
+    "AFB-13": {
+      "morning_name": "معاون ثالث/ احمد ايمن محمد امام",
+      "morning_phone": "01096323117",
+      "night_name": "معاون ثالث/ محمد احمد محمد عبدالفتاح",
+      "night_phone": "01099707239",
+      "morning_person_id": "IND-027",
+      "night_person_id": "IND-030"
+    },
+    "AFB-14": {
+      "morning_name": "معاون ثالث/ السيد عبدالمجيد عبدالعظيم",
+      "morning_phone": "01116107863",
+      "night_name": "معاون ثالث/ السيد عبدالمجيد عبدالعظيم",
+      "night_phone": "01116107863",
+      "morning_person_id": "IND-065",
+      "night_person_id": "IND-065"
+    },
+    "AFB-15": {
+      "morning_name": "أمين شرطة ثان/ السيد احمد علي سيد احمد",
+      "morning_phone": "01112159913",
+      "morning_person_id": "IND-183"
+    },
+    "AFB-16": {
+      "morning_name": "مساعد أول/ صبري ابراهيم بدوي متولي",
+      "morning_phone": "01227732345",
+      "morning_person_id": "IND-189"
+    },
+    "AFB-17": {
+      "morning_name": "معاون ثالث/ احمد محمد محمد احمد",
+      "morning_phone": "01284133995",
+      "morning_person_id": "IND-148"
+    },
+    "AFB-18": {
+      "morning_name": "معاون ثالث/ محمد رمضان عبدالحي الشبراخيتي",
+      "morning_phone": "01120307962",
+      "night_name": "معاون ثالث/ محمد رمضان عبدالحي الشبراخيتي",
+      "night_phone": "01120307962",
+      "morning_person_id": "IND-047",
+      "night_person_id": "IND-047"
+    },
+    "AFB-19": {
+      "morning_name": "أمين شرطة ثان/ محمد سعيد محمد شحاتة",
+      "morning_phone": "",
+      "morning_person_id": "IND-184"
+    },
+    "AFB-20": {
+      "morning_name": "معاون ثالث/ علي ابراهيم صالح حسن",
+      "morning_phone": "01090335435",
+      "night_name": "معاون ثالث/ علي ابراهيم صالح حسن",
+      "night_phone": "01090335435",
+      "morning_person_id": "IND-061",
+      "night_person_id": "IND-061"
+    },
+    "AFB-21": {
+      "morning_name": "أمين شرطة ممتاز ثان/ محمد السيد عبده مصلحي",
+      "morning_phone": "01062464214",
+      "night_name": "معاون ثالث/ اسلام عبده معتمد محمد",
+      "night_phone": "01008124662",
+      "morning_person_id": "IND-188",
+      "night_person_id": "IND-024"
+    }
+  }
+}

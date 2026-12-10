@@ -1,0 +1,63 @@
+{
+  "officer_states": {
+    "OFF-009": {
+      "taqseera": false,
+      "status": "راحة اسبوعية",
+      "note": ""
+    },
+    "OFF-015": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "admin_work": true,
+      "admin_work_text": "متابعة اعمال الشئون الادارية + متابعة اعمال التعينات والفرن والعلاقات"
+    },
+    "OFF-031": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "admin_work": true,
+      "admin_work_text": "متابعة عنابر الاعاشة"
+    },
+    "OFF-043": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "admin_work": true,
+      "admin_work_text": "متابعة اعمال المالية + ضابط عظيم وامن الادارة فترة ليلية"
+    },
+    "OFF-016": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "admin_work": true,
+      "admin_work_text": "عمل بالادارة من 8ص + عمل بهدف انابيب البترول من 4م"
+    },
+    "OFF-025": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "admin_work": true,
+      "admin_work_text": "ضابط أمن الإدارة فترة صباحية + متاعبة اعمال الامن والحملة"
+    },
+    "OFF-036": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "admin_work": true,
+      "admin_work_text": "ضابط عظيم الإدارة فترة صباحية + متابعة اعمال السلاح والعهده"
+    },
+    "OFF-100": {
+      "taqseera": false,
+      "status": "",
+      "note": "راحة نصف شهرية (من 2/12) مامورية عرض علي كلية الشرطة بالعباسية (5/12) عودة (6/12)"
+    },
+    "OFF-019": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "research_service": "النقطة التفتيشية بكمين جنيفة فترة صباحية",
+      "research_time": "8ص"
+    }
+  }
+}

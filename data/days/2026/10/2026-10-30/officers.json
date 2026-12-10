@@ -1,0 +1,25 @@
+{
+  "officer_states": {
+    "OFF-031": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "extra": "متابعة عنابر الاعاشة",
+      "admin_work": true,
+      "admin_work_text": "متابعة عنابر الاعاشة"
+    },
+    "OFF-002": {
+      "taqseera": false,
+      "status": "راحة اسبوعية",
+      "note": ""
+    },
+    "OFF-044": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "extra": "متابعة اعمال التدريب",
+      "admin_work": true,
+      "admin_work_text": "متابعة اعمال التدريب"
+    }
+  }
+}

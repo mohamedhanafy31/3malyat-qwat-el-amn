@@ -1,0 +1,254 @@
+{
+  "campaign": {
+    "lorries": {
+      "LOR-1": {
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-082"
+        },
+        "vehicle_id": "VEH-072",
+        "type_text": "لوري",
+        "attached": [
+          {
+            "assignment_id": "AS-0009"
+          }
+        ]
+      },
+      "LOR-2": {
+        "vehicle_id": "VEH-016",
+        "type_text": "لوري",
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-180"
+        }
+      },
+      "LOR-3": {
+        "vehicle_id": "VEH-022",
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-087"
+        },
+        "type_text": "لوري",
+        "attached": [
+          {
+            "assignment_id": "AS-0010"
+          }
+        ]
+      },
+      "LOR-4": {
+        "vehicle_id": "VEH-022",
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-087"
+        },
+        "type_text": "لوري"
+      }
+    },
+    "services": {
+      "AS-0032": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-048",
+            "type_text": "اسعاف",
+            "personnel_ids": [
+              "IND-126"
+            ],
+            "driver": {
+              "kind": "conscript",
+              "id": "CON-053"
+            }
+          }
+        ],
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-053"
+        }
+      },
+      "AS-0033": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-064",
+            "type_text": "بيك اب",
+            "driver": {
+              "kind": "conscript",
+              "id": "CON-089"
+            }
+          }
+        ],
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-089"
+        }
+      },
+      "AS-0034": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-040",
+            "type_text": "بيك اب",
+            "driver": {
+              "kind": "conscript",
+              "id": "CON-067"
+            }
+          }
+        ],
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-067"
+        }
+      },
+      "AS-0036": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-036",
+            "type_text": "بيك اب",
+            "driver": {
+              "kind": "conscript",
+              "id": "CON-069"
+            }
+          }
+        ],
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-069"
+        }
+      },
+      "AS-0029": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-016",
+            "type_text": "لوري",
+            "driver": {
+              "kind": "personnel",
+              "id": "IND-180"
+            }
+          }
+        ],
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-180"
+        }
+      },
+      "AS-0035": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-029",
+            "type_text": "بيك اب",
+            "driver": {
+              "kind": "conscript",
+              "id": "CON-074"
+            }
+          }
+        ],
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-074"
+        }
+      },
+      "AS-0024": {
+        "vehicles": [
+          {
+            "vehicle_id": "",
+            "type_text": "بيك اب",
+            "officer_ids": [
+              "OFF-028"
+            ]
+          },
+          {
+            "vehicle_id": "",
+            "type_text": "بيك اب"
+          }
+        ]
+      },
+      "AS-0027": {
+        "vehicles": [
+          {
+            "vehicle_id": "",
+            "type_text": "لوري"
+          }
+        ],
+        "driver": {}
+      },
+      "AS-0031": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-021",
+            "type_text": "لوري",
+            "personnel_ids": [
+              "IND-123"
+            ],
+            "officer_ids": [
+              "OFF-048"
+            ],
+            "driver": {
+              "kind": "personnel",
+              "id": "IND-088"
+            }
+          },
+          {
+            "vehicle_id": "VEH-017",
+            "type_text": "لوري",
+            "driver": {
+              "kind": "personnel",
+              "id": "IND-078"
+            }
+          }
+        ]
+      }
+    },
+    "daily": {
+      "CD-001": {
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-060"
+        }
+      },
+      "CD-002": {
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-006"
+        }
+      },
+      "CD-003": {
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-005"
+        }
+      },
+      "CD-004": {
+        "driver": {
+          "kind": "text",
+          "id": "",
+          "name": "مصطفي  ابراهيم"
+        }
+      },
+      "CD-005": {
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-065"
+        },
+        "vehicle_id": "VEH-028"
+      },
+      "CD-006": {
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-049"
+        }
+      }
+    },
+    "groups": [
+      {
+        "id": "CG-034",
+        "title": "توصيل مجندين المباريات 1 م",
+        "members": [
+          "AS-0026",
+          "AS-0028",
+          "AS-0030"
+        ]
+      }
+    ],
+    "removed_services": [
+      "AS-0023",
+      "AS-0022"
+    ]
+  }
+}

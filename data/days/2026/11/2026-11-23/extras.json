@@ -1,0 +1,93 @@
+{
+  "weekly_rest_seeded": true,
+  "target_defaults": {
+    "source_day": "2026-11-22",
+    "confirmed_at": "2026-11-22T14:11:00",
+    "targets": {
+      "مشرف الأهداف": [
+        "OFF-009"
+      ],
+      "سوميد": [
+        "OFF-028"
+      ],
+      "أنابيب البترول": [
+        "OFF-046"
+      ],
+      "عيون موسي": [
+        "OFF-047"
+      ],
+      "مصر للبترول": [
+        "OFF-023"
+      ],
+      "كهرباء عتاقة": [
+        "OFF-039"
+      ],
+      "كهرباء السخنة": [
+        "OFF-049"
+      ],
+      "هلة المحجر": [
+        "OFF-044"
+      ]
+    }
+  },
+  "roster": {
+    "footer_categories": [
+      {
+        "label": "ضابط امن مركزي",
+        "count": 4
+      },
+      {
+        "label": "ضابط امن مواني",
+        "count": 1
+      }
+    ],
+    "central": 4,
+    "ports": 1,
+    "ops_signer_id": "IND-104",
+    "excluded_officer_ids": [
+      "OFF-011"
+    ]
+  },
+  "dry_meals": {
+    "fixed_rows": [
+      {
+        "name": "تمشيط حنيفة",
+        "officers": 0,
+        "personnel": 0,
+        "conscripts": 1,
+        "notes": ""
+      },
+      {
+        "name": "تمشيط أم القمر",
+        "officers": 0,
+        "personnel": 0,
+        "conscripts": 2,
+        "notes": ""
+      },
+      {
+        "name": "محور 30 يوليو",
+        "officers": 0,
+        "personnel": 2,
+        "conscripts": 2,
+        "notes": ""
+      },
+      {
+        "name": "قول 36 لاسلكي",
+        "officers": 0,
+        "personnel": 0,
+        "conscripts": 3,
+        "notes": ""
+      },
+      {
+        "name": "مكتب امن وطن بالسخنة",
+        "officers": 0,
+        "personnel": 1,
+        "conscripts": 0,
+        "notes": ""
+      }
+    ],
+    "emergency_enabled": false,
+    "emergency_rows": [],
+    "ops_signer_id": "IND-104"
+  }
+}

@@ -1,0 +1,172 @@
+{
+  "afraad_basic": {
+    "AFB-19": {
+      "morning_name": "معاون ثالث/ احمد محمد ابراهيم علي متولي",
+      "morning_phone": "01025865539",
+      "night_name": "",
+      "night_phone": "",
+      "morning_person_id": "IND-050",
+      "night_person_id": "",
+      "count": "ميك فض (3 مجند)",
+      "weapon": "مايك فض",
+      "schedule": "11 ص حتى الانتهاء"
+    },
+    "AFB-01": {
+      "morning_name": "معاون ثالث/ محمد عطية منصور نصار",
+      "morning_phone": "01210908819",
+      "night_name": "معاون ثالث/ محمد عطية منصور نصار",
+      "night_phone": "01210908819",
+      "morning_person_id": "IND-042",
+      "night_person_id": "IND-042"
+    },
+    "AFB-02": {
+      "morning_name": "أمين شرطة ثان/ محمد السيد عبدالمنعم رمضان",
+      "morning_phone": "01016480670",
+      "night_name": "أمين شرطة ممتاز/ شريف صلاح جودة احمد",
+      "night_phone": "01208590765",
+      "morning_person_id": "IND-179",
+      "night_person_id": "IND-191"
+    },
+    "AFB-03": {
+      "morning_name": "أمين شرطة ممتاز ثان/ محمد عبدالهادي علي حسين",
+      "morning_phone": "01009806341",
+      "night_name": "أمين شرطة ممتاز ثان/ محمد عبدالهادي علي حسين",
+      "night_phone": "01009806341",
+      "morning_person_id": "IND-003",
+      "night_person_id": "IND-003"
+    },
+    "AFB-04": {
+      "morning_name": "أمين شرطة ممتاز/ عبد الحفيظ محمد عبد الحفيظ",
+      "morning_phone": "01022846573",
+      "night_name": "معاون ثالث/ محمد ابو يحي محمد سليم",
+      "night_phone": "01274935453",
+      "morning_person_id": "IND-002",
+      "night_person_id": "IND-106"
+    },
+    "AFB-05": {
+      "morning_name": "معاون ثالث/ السيد علي السيد علي محمد",
+      "morning_phone": "01003696246",
+      "night_name": "أمين شرطة أول/ وحيد عبدربه ابوالفتوح البسيونى",
+      "night_phone": "01020562130",
+      "morning_person_id": "IND-033",
+      "night_person_id": "IND-059"
+    },
+    "AFB-06": {
+      "morning_name": "أمين شرطة ثان/ محمد سعيد محمد شحاتة",
+      "morning_phone": "01093600445",
+      "night_name": "معاون ثالث/ السيد علي السيد علي محمد",
+      "night_phone": "01003696246",
+      "morning_person_id": "IND-184",
+      "night_person_id": "IND-033"
+    },
+    "AFB-07": {
+      "morning_name": "أمين شرطة ثالث/ عبده حنيدق محمد عبدالعال",
+      "morning_phone": "01157798848",
+      "night_name": "أمين شرطة ثان/ السيد احمد علي سيد احمد",
+      "night_phone": "01112159913",
+      "morning_person_id": "IND-010",
+      "night_person_id": "IND-183"
+    },
+    "AFB-08": {
+      "morning_name": "أمين شرطة ممتاز ثان/ محمد السيد احمد محمد فايد",
+      "morning_phone": "",
+      "night_name": "معاون ثالث/ محمد صبحي متولي متولي",
+      "night_phone": "01070650614",
+      "morning_person_id": "IND-192",
+      "night_person_id": "IND-044"
+    },
+    "AFB-10": {
+      "morning_name": "أمين شرطة ثان/ سامي عبدالمنعم محمد ابو احمد",
+      "morning_phone": "01019264343",
+      "night_name": "معاون ثالث/ اسلام احمد محمد عبدالقادر",
+      "night_phone": "01069134710",
+      "morning_person_id": "IND-055",
+      "night_person_id": "IND-034"
+    },
+    "AFB-11": {
+      "morning_name": "معاون ثالث/ محمد الشحات ابراهيم السيد",
+      "morning_phone": "01154504127",
+      "night_name": "معاون ثالث/ احمد محمد كمال سليم",
+      "night_phone": "01012058743",
+      "morning_person_id": "IND-038",
+      "night_person_id": "IND-144"
+    },
+    "AFB-12": {
+      "morning_name": "معاون ثالث/ احمد اليماني امين عبد الله",
+      "morning_phone": "01211585213",
+      "night_name": "معاون ثالث/ محمود ايمن محمد امام",
+      "night_phone": "01125386932",
+      "morning_person_id": "IND-026",
+      "night_person_id": "IND-029"
+    },
+    "AFB-13": {
+      "morning_name": "معاون ثالث/ احمد ايمن محمد امام",
+      "morning_phone": "01096323117",
+      "night_name": "معاون ثالث/ صابر حسين اسماعيل حسين",
+      "night_phone": "01024502026",
+      "morning_person_id": "IND-027",
+      "night_person_id": "IND-028",
+      "count": "1 مج قتالي(3 مجند) صبح +1سائق 1 مج قتالي (3 مجند) ليل + 1 سائق",
+      "weapon": "آلي + كلبش",
+      "schedule": "8 ص / 8 م"
+    },
+    "AFB-14": {
+      "morning_name": "معاون ثالث/ السيد عبدالمجيد عبدالعظيم",
+      "morning_phone": "01116107863",
+      "night_name": "معاون ثالث/ السيد عبدالمجيد عبدالعظيم",
+      "night_phone": "01116107863",
+      "morning_person_id": "IND-065",
+      "night_person_id": "IND-065"
+    },
+    "AFB-15": {
+      "morning_name": "معاون ثالث/ السيد صابر السيد محمد",
+      "morning_phone": "01030477193",
+      "morning_person_id": "IND-037"
+    },
+    "AFB-16": {
+      "morning_name": "أمين شرطة ثان/ السيد احمد علي سيد احمد",
+      "morning_phone": "01112159913",
+      "morning_person_id": "IND-183"
+    },
+    "AFB-17": {
+      "morning_name": "معاون ثالث/ علي جمال صابر علي",
+      "morning_phone": "01018035331",
+      "morning_person_id": "IND-046"
+    },
+    "AFB-18": {
+      "morning_name": "معاون ثالث/ محمد رمضان عبدالحي الشبراخيتي",
+      "morning_phone": "01120307962",
+      "night_name": "معاون ثالث/ محمد رمضان عبدالحي الشبراخيتي",
+      "night_phone": "01120307962",
+      "morning_person_id": "IND-047",
+      "night_person_id": "IND-047"
+    },
+    "AFB-20": {
+      "morning_name": "معاون ثالث/ علي ابراهيم صالح حسن",
+      "morning_phone": "01090335435",
+      "night_name": "معاون ثالث/ علي ابراهيم صالح حسن",
+      "night_phone": "01090335435",
+      "morning_person_id": "IND-061",
+      "night_person_id": "IND-061"
+    },
+    "AFB-21": {
+      "morning_name": "أمين شرطة ثان/ الشحات ابراهيم ابراهيم سليمان",
+      "morning_phone": "01012402009",
+      "night_name": "أمين شرطة ثان/ الشحات ابراهيم ابراهيم سليمان",
+      "night_phone": "01012402009",
+      "morning_person_id": "IND-007",
+      "night_person_id": "IND-007"
+    },
+    "AFB-51": {
+      "morning_name": "",
+      "morning_phone": "",
+      "night_name": "أمين شرطة ثان/ ابراهيم السيد ابراهيم جعفر",
+      "night_phone": "01094845135",
+      "morning_person_id": "",
+      "night_person_id": "IND-128",
+      "count": "",
+      "weapon": "",
+      "schedule": ""
+    }
+  }
+}

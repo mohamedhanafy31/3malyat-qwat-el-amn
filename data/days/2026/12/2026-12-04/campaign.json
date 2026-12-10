@@ -1,0 +1,221 @@
+{
+  "campaign": {
+    "lorries": {
+      "LOR-005": {
+        "type_text": "لوري",
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-023"
+        },
+        "vehicle_id": "VEH-011",
+        "attached": []
+      },
+      "LOR-2": {
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-066"
+        },
+        "vehicle_id": "VEH-017"
+      },
+      "LOR-3": {
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-067"
+        },
+        "vehicle_id": "VEH-018"
+      },
+      "LOR-4": {
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-067"
+        },
+        "vehicle_id": "VEH-018"
+      },
+      "LOR-A3": {
+        "driver": {},
+        "vehicle_id": "VEH-022"
+      },
+      "LOR-A1": {
+        "driver": {},
+        "vehicle_id": "VEH-016"
+      },
+      "LOR-A2": {
+        "driver": {},
+        "vehicle_id": "VEH-017"
+      }
+    },
+    "services": {
+      "AS-0015": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-009",
+            "type_text": "",
+            "officer_ids": [
+              "OFF-010"
+            ],
+            "driver": {
+              "kind": "personnel",
+              "id": "IND-173"
+            }
+          }
+        ],
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-173"
+        }
+      },
+      "AS-0016": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-012",
+            "type_text": "",
+            "officer_ids": [
+              "OFF-028"
+            ],
+            "driver": {
+              "kind": "personnel",
+              "id": "IND-076"
+            }
+          }
+        ],
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-076"
+        }
+      },
+      "AS-0017": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-029",
+            "type_text": "",
+            "officer_ids": [
+              "OFF-016"
+            ],
+            "driver": {
+              "kind": "conscript",
+              "id": "CON-067"
+            }
+          }
+        ],
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-067"
+        }
+      },
+      "AS-0018": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-036",
+            "type_text": "",
+            "driver": {
+              "kind": "conscript",
+              "id": "CON-086"
+            }
+          }
+        ],
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-086"
+        }
+      },
+      "AS-0019": {
+        "vehicles": [
+          {
+            "vehicle_id": "",
+            "driver": {
+              "kind": "personnel",
+              "id": "IND-069"
+            }
+          }
+        ],
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-069"
+        }
+      }
+    },
+    "daily": {
+      "CD-001": {
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-091"
+        }
+      },
+      "CD-002": {
+        "driver": {
+          "kind": "text",
+          "id": "",
+          "name": "86"
+        }
+      },
+      "CD-005": {
+        "vehicle_id": "VEH-003"
+      }
+    },
+    "groups": [
+      {
+        "id": "CG-038",
+        "title": "توصيل مجندين مباريات 1م",
+        "members": [
+          "AS-0028",
+          "AS-0027"
+        ],
+        "driver": {
+          "kind": "text",
+          "id": "",
+          "name": "مصطفي  عبدالعزيز"
+        }
+      },
+      {
+        "id": "CG-039",
+        "title": "توصيل مجندين المباريات 8ص",
+        "members": [
+          "AS-0029",
+          "AS-0030",
+          "AS-0031"
+        ],
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-069"
+        },
+        "vehicle_id": "VEH-016"
+      }
+    ],
+    "posts": {
+      "CP-001": {
+        "vehicle_id": "VEH-004"
+      },
+      "CP-002": {
+        "vehicle_id": "VEH-056"
+      },
+      "CP-003": {
+        "vehicle_id": "VEH-035"
+      },
+      "CP-005": {
+        "vehicle_id": "VEH-001"
+      },
+      "CP-013": {
+        "vehicle_id": "VEH-006"
+      },
+      "CP-008": {
+        "vehicle_id": "VEH-055"
+      },
+      "CP-011": {
+        "vehicle_id": "VEH-058"
+      },
+      "CP-012": {
+        "vehicle_id": "VEH-059"
+      },
+      "CP-015": {
+        "vehicle_id": "VEH-057"
+      },
+      "CP-016": {
+        "vehicle_id": "VEH-060"
+      },
+      "CP-017": {
+        "vehicle_id": "VEH-037",
+        "driver_text": "— بدون سائق —"
+      }
+    }
+  }
+}

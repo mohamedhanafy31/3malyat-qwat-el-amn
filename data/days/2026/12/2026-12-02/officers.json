@@ -1,0 +1,82 @@
+{
+  "officer_states": {
+    "OFF-031": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "admin_work": true,
+      "admin_work_text": "متابعة عنابر الاعاشة"
+    },
+    "OFF-028": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "admin_work": true,
+      "admin_work_text": "مامورية عرض مجند على النيابة العسكرية بالمعادي + مشرف الاهداف عقب العودة من المامورية"
+    },
+    "OFF-048": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "admin_work": true,
+      "admin_work_text": "متابعة اعمال العمليات وشئون الضباط + متابعة اعمال التدريب حتى 4م"
+    },
+    "OFF-036": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "admin_work": true,
+      "admin_work_text": "متابعة اعمال السلاح والعهدة من 8ص + مايك مرور البوابات من 5م"
+    },
+    "OFF-013": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "admin_work": true,
+      "admin_work_text": "عمل بالمعسكر الفرعي من 8ص + عمل بهدف مصر للبترول من 4م"
+    },
+    "OFF-025": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "admin_work": true,
+      "admin_work_text": "ضابط امن الإدارة فترة صباحية + متابعة اعمال الامن والمركبات"
+    },
+    "OFF-043": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "admin_work": true,
+      "admin_work_text": "مدرجات الدرجه الثانيه من 5م +ضابط عظيم وامن الإدارة فترة ليلية + متابعة اعمال المالية"
+    },
+    "OFF-015": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "extra": "متابعة اعمال الشئون الادارية",
+      "admin_work": true
+    },
+    "OFF-019": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "research_service": "النقطة التفتيشية بكمين جنيفة فترة صباحية"
+    },
+    "OFF-016": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "admin_work": true
+    },
+    "OFF-100": {
+      "taqseera": false,
+      "status": "راحة",
+      "note": "راحة"
+    },
+    "OFF-012": {
+      "taqseera": false,
+      "status": "",
+      "note": "استكمال راحة شهرية (من 2/12 والعودة يوم 6/12)"
+    }
+  }
+}

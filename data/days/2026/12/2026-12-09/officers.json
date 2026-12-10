@@ -1,0 +1,108 @@
+{
+  "officer_states": {
+    "OFF-028": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "extra": "عمل بالاداراة من 8 ص",
+      "admin_work": true
+    },
+    "OFF-043": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "extra": "متابعة اعمال الماليات",
+      "admin_work": true
+    },
+    "OFF-011": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "extra": "متابعة اعمال الإنشاءات",
+      "admin_work": true,
+      "announced": "phone"
+    },
+    "OFF-015": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "extra": "متابعة اعمال الشئون الادارية وشئون المجندين ومأمور السجن العسكري + متابعة اعمال شئون الضباط من 4م",
+      "admin_work": true
+    },
+    "OFF-031": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "extra": "متابعة عنابر الاعاشة",
+      "admin_work": true
+    },
+    "OFF-010": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "extra": "متابعة اعمال شئون الافراد",
+      "admin_work": true
+    },
+    "OFF-025": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "extra": "متابعة اعمال الامن والحملة",
+      "admin_work": true
+    },
+    "OFF-012": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "extra": "متابعة اعمال التعيينات والفرن والعلاقات + العمليات من 4م",
+      "admin_work": true
+    },
+    "OFF-036": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "extra": "متابعة اعمال السلاح والعهدة",
+      "admin_work": true
+    },
+    "OFF-048": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "extra": "متابعة اعمال العمليات وشئون الضباط  + متابعة اعمال التدريب حتي 4م",
+      "admin_work": true
+    },
+    "OFF-045": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "extra": "عمل بالاداراة من 8 ص",
+      "admin_work": true
+    },
+    "OFF-018": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "extra": "عمل بالاداراة من 8 ص + متابعة اعمال التدريب من 4م",
+      "admin_work": true,
+      "announced": "phone"
+    },
+    "OFF-042": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "extra": "عمل بالاداراة من 8 ص",
+      "admin_work": true,
+      "announced": "phone"
+    },
+    "OFF-040": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "extra": "عمل بالاداراة من 8 ص",
+      "admin_work": true
+    },
+    "OFF-023": {
+      "announced": "phone"
+    }
+  }
+}

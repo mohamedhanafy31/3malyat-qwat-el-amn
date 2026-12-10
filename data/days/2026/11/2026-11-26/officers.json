@@ -1,0 +1,45 @@
+{
+  "officer_states": {
+    "OFF-015": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "admin_work": true,
+      "extra": "عمل + متابعة اعمال الشئون الادارية"
+    },
+    "OFF-048": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "admin_work": true,
+      "admin_work_text": "متابعة اعمال العمليات و شئون الضباط + متابعة اعمال التدريب"
+    },
+    "OFF-012": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "admin_work": true,
+      "admin_work_text": "متابعة اعمال التعيينات والفرن والعلاقات العامة"
+    },
+    "OFF-031": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "admin_work": true,
+      "admin_work_text": "متابعة عنابر الاعاشة"
+    },
+    "OFF-019": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "research_service": "النقطة التفتيشية بكمين جنيفة فترة صباحية"
+    },
+    "OFF-011": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "admin_work": true,
+      "admin_work_text": "عمل بالادارة"
+    }
+  }
+}
