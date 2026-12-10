@@ -857,6 +857,22 @@
           "member_ids": [],
           "retired": false,
           "created_on": "2026-12-10"
+        },
+        {
+          "id": "DEPT-016",
+          "name": "قسم شئون الأفراد",
+          "head_id": "OFF-010",
+          "member_ids": [],
+          "retired": true,
+          "created_on": "2026-12-10"
+        },
+        {
+          "id": "DEPT-017",
+          "name": "قسم شئون الأفراد",
+          "head_id": "OFF-010",
+          "member_ids": [],
+          "retired": false,
+          "created_on": "2026-12-10"
         }
       ]
     }
