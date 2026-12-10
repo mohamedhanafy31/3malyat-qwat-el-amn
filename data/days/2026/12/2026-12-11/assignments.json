@@ -664,7 +664,7 @@
       "officer_command_required": false,
       "personnel_command_required": false,
       "note": "",
-      "pos": 2
+      "pos": 1
     },
     {
       "id": "AS-0030",
@@ -684,7 +684,7 @@
       "officer_command_required": false,
       "personnel_command_required": false,
       "note": "",
-      "pos": 3
+      "pos": 2
     },
     {
       "id": "AS-0033",
@@ -710,7 +710,32 @@
       "personnel_command_required": true,
       "note": "",
       "pos": 4
+    },
+    {
+      "id": "AS-0034",
+      "section": "الخدمات الطارئة",
+      "name": "مباراة ملعب سماد السويس",
+      "kind": "خارجية",
+      "shift": "صباحية",
+      "officer_ids": [],
+      "personnel_ids": [],
+      "conscripts": [
+        {
+          "class": "وحدة",
+          "count": 1
+        }
+      ],
+      "conscript_count": 7,
+      "weapon": "ملعب سماد السويس",
+      "time": "1م",
+      "party": "ملعب سماد السويس",
+      "counts_in_summary": true,
+      "mission_transport": false,
+      "officer_command_required": false,
+      "personnel_command_required": true,
+      "note": "",
+      "pos": 3
     }
   ],
-  "assignment_seq": 33
+  "assignment_seq": 34
 }
