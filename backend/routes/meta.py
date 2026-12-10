@@ -69,8 +69,18 @@ def _slim(people, rest=False):
 
 
 def _officers_with_status(data, today):
-    return [{**o.as_dict(), "status_today": officer_status(data, o.as_dict(), today)}
-            for o in Repos(data).people.active("officers")]
+    from ..departments import derived_roles
+
+    rows = []
+    for o in Repos(data).people.active("officers"):
+        item = o.as_dict()
+        roles = derived_roles(data, item["id"], today)
+        rows.append({
+            **item,
+            "status_today": officer_status(data, item, today),
+            "structural_roles": roles,
+        })
+    return rows
 
 
 def _officer_sections(data):
@@ -159,7 +169,7 @@ def bootstrap(page):
                             "archive": repos.people.bucket("personnel", "archive")},
                         "counts": _counts(data)})
 
-    if page == "target_commanders":
+    if page in ("target_commanders", "departments"):
         # الكشف نفسه مؤرخ ويأتي من API مستقل؛ bootstrap للقائمة فقط.
         return jsonify({"meta": meta, "counts": _counts(data)})
 

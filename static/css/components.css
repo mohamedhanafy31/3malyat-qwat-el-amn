@@ -663,6 +663,80 @@ tr.section-row td{background:var(--navy-100);font-weight:600;text-align:center;
   .target-commanders-foot{align-items:flex-start;flex-direction:column;padding-inline:var(--s4)}
 }
 
+/* إدارة الأقسام والمناصب + القسم الفرعي للأقسام داخل عمل بالإدارة */
+.departments-leadership-panel{margin-bottom:var(--s4);padding:var(--s3) var(--s5)}
+.departments-leadership-panel .panel-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--s2);margin-bottom:var(--s2);padding:0;border-bottom:0}
+.departments-leadership-panel .panel-title{margin:0;font-size:var(--t-lg);color:var(--navy-950)}
+.departments-leadership-body{display:grid;gap:var(--s2)}
+.departments-leadership-body .cmd-slots{gap:var(--s3);margin-bottom:0}
+.departments-leadership-body .cmd-slot{gap:var(--s1)}
+.departments-leadership-body .cmd-role-count{color:var(--ink-500);font-weight:600}
+.departments-empty{padding:var(--s4) var(--s5)}
+.departments-tabs{display:flex;gap:0;border-bottom:1px solid var(--line);padding-inline:var(--s4)}
+.departments-tab{border:0;border-bottom:3px solid transparent;background:transparent;color:var(--ink-600);
+  padding:var(--s3) var(--s4);font:inherit;font-weight:700;cursor:pointer}
+.departments-tab.active{border-bottom-color:var(--navy-800);color:var(--navy-950)}
+.departments-tab span{display:inline-block;margin-inline-start:var(--s1);font-family:var(--font-num);font-size:var(--t-sm)}
+.departments-tab:focus-visible{outline:2px solid var(--navy-500);outline-offset:-2px}
+.departments-report{margin-top:var(--s5);padding-bottom:var(--s4)}
+.departments-report-hint{margin:var(--s1) var(--s5) var(--s3);color:var(--ink-600);font-size:var(--t-sm)}
+.departments-report-controls{display:flex;flex-wrap:wrap;align-items:end;gap:var(--s3);padding:0 var(--s5)}
+.departments-report-controls label{display:grid;gap:var(--s1);min-width:150px;font-size:var(--t-sm);font-weight:700}
+.departments-report-controls label:first-child{flex:1;min-width:210px}
+.departments-report-controls .select{width:100%}
+.departments-report-summary{padding:var(--s3) var(--s5);margin:0}
+.departments-report-table{width:100%}
+.departments-proposal-banner{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--s3);
+  padding:var(--s3) var(--s5);border-bottom:1px solid var(--line);background:var(--warn-50)}
+.departments-proposal-banner p{margin:var(--s1) 0 0;font-size:var(--t-sm);color:var(--ink-700)}
+.departments-table .dept-name-cell{min-width:210px}
+.departments-table .dept-name-input{width:100%}
+.departments-table .dept-head-cell{min-width:260px}
+.departments-table .dept-head-cell .combo-wrap,.departments-table .dept-head-cell .select{width:100%}
+.departments-table .dept-members-cell{min-width:260px}
+.departments-table .dept-members-select{width:100%;min-height:84px}
+.dept-archived-person{display:block;white-space:normal;line-height:1.6;color:var(--ink-700)}
+.departments-table tr.is-retired td{opacity:.68;background:var(--surface-sunken)}
+.board-dept-sub{border-top:1px solid var(--line);padding-top:var(--s2)}
+.board-dept-subhead{display:flex;align-items:center;justify-content:space-between;padding:var(--s2) var(--s4);
+  background:var(--surface-sunken);border-bottom:1px solid var(--line);font-size:var(--t-sm);color:var(--navy-950)}
+.board-dept-members{display:block;margin-top:2px;color:var(--ink-500);font-size:var(--t-xs);font-weight:400}
+.board-dept-role{display:inline-block;margin-inline-start:var(--s1);color:var(--ink-500);font-size:var(--t-xs)}
+.board-dept-covering{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s1) var(--s2);padding-block:2px}
+.board-dept-dedicated{display:inline-flex;align-items:center;gap:var(--s1);padding:2px var(--s2);
+  border:1px solid var(--line-strong);border-radius:var(--radius-sm);font-size:var(--t-xs);cursor:pointer;
+  color:var(--ink-700);background:var(--surface-sunken)}
+.board-dept-dedicated:has(input:checked){border-color:var(--ok-300);background:var(--ok-100);color:var(--ok-800)}
+.board-dept-dedicated:has(input:disabled){opacity:.6;cursor:not-allowed}
+.board-dept-dedicated input:focus-visible{outline:2px solid var(--navy-500);outline-offset:2px}
+tr.has-missing-coverage td{background:var(--bad-100)}
+@media(max-width:700px){
+  .departments-leadership-panel{padding:var(--s3) var(--s4)}
+  .departments-leadership-body .cmd-slots{gap:var(--s2)}
+  .departments-leadership-body .cmd-group-pick{flex-direction:column;align-items:stretch}
+  .departments-leadership-body .cmd-group-pick .mini{align-self:flex-start}
+  .departments-proposal-banner{padding:var(--s3) var(--s4)}
+  .departments-empty{padding:var(--s3) var(--s4)}
+  .departments-tabs{padding-inline:var(--s2)}
+  .departments-tab{padding:var(--s3)}
+  .departments-report-hint{margin-inline:var(--s4)}
+  .departments-report-controls{padding-inline:var(--s4)}
+  .departments-report-controls label{flex:1 1 100%}
+  .departments-report-controls .primary{width:100%}
+  .departments-report-summary{padding-inline:var(--s4)}
+  .departments-report-table{min-width:560px}
+  #departmentsTableWrap{overflow:visible}
+  .departments-table,.departments-table tbody,.departments-table tr,.departments-table td{display:block;width:100%;min-width:0}
+  .departments-table thead{display:none}
+  .departments-table tr{padding:var(--s3) var(--s4);border-bottom:1px solid var(--line)}
+  .departments-table td{border:0;padding:var(--s2) 0}
+  .departments-table td::before{content:attr(data-label);display:block;margin-bottom:var(--s1);
+    color:var(--ink-600);font-size:var(--t-sm);font-weight:700}
+  .departments-table .dept-head-cell,.departments-table .dept-members-cell{min-width:0}
+  .departments-table .dept-name-input,.departments-table .dept-head-cell select,
+  .departments-table .dept-head-cell .combo-wrap,.departments-table .dept-members-select{width:100%;max-width:100%}
+}
+
 /* الخوارج كتجميعات قابلة للمسح البصري بدل جدول طويل مختلط. العنوان هادئ
    ومكمّل لنفس شكل الدفتر، واللون الجانبي مجرد علامة فئة مش حالة تشغيلية. */
 .outsider-groups{display:grid;gap:0;padding:0 var(--s3) var(--s3)}

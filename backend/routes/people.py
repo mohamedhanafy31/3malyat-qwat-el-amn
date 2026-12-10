@@ -11,14 +11,14 @@ from ..constants import (
     PERSONNEL_FAMILIES,
 )
 from .. import changes, daily_files, day_status, people_export, retro
-from ..dated import command_on, record_command_change
+from ..dated import command_on, groups_on, record_command_change
 from ..references import cascade_delete
 from ..repo import Repos
 from ..people import (
     HISTORY_FIELDS, PERSONNEL_HISTORY_FIELDS, cleanup_outside_window, record_change,
     effective, service_window_conflicts, valid_rest,
 )
-from ..store import AbortRequest, load_data, with_data
+from ..store import AbortRequest, load_data, stale_revision, with_data
 from ..utils import (
     MAX_LEN, canonical_day, category_for, check_lengths, json_payload, valid_phone,
 )
@@ -55,6 +55,24 @@ def _require_active_officer(repos, officer_id):
     return raw
 
 
+def _command_meta(payload):
+    """يستخرج تاريخ السريان والمراجعة الاختياريين من جسم طلب القيادة."""
+    raw_day = payload.get("day") if "day" in payload else payload.get("effective_from")
+    today = day_status.today_iso()
+    if raw_day is None or str(raw_day).strip() == "":
+        effective_day = today
+    else:
+        effective_day = canonical_day(raw_day)
+        if not effective_day:
+            raise AbortRequest((jsonify({"error": "تاريخ غير صحيح."}), 400))
+        if effective_day < today:
+            raise AbortRequest((jsonify({"error": "لا يمكن تعديل القيادة بتاريخ سابق."}), 409))
+    has_revision = "revision" in payload and payload.get("revision") is not None
+    revision = payload.get("revision") if has_revision else None
+    role_items = {k: v for k, v in payload.items() if k not in ("day", "effective_from", "revision")}
+    return effective_day, has_revision, revision, role_items
+
+
 @bp.patch("/api/command")
 def set_command():
     """تحديد ضابط لمنصب قيادي (مدير/وكيل الإدارة). المناصب ثابتة والضابط
@@ -62,10 +80,18 @@ def set_command():
     payload = json_payload()
 
     def mutate(data):
+        effective_day, has_revision, revision, role_items = _command_meta(payload)
+        if has_revision:
+            stale = stale_revision(data, revision, ())
+            if stale:
+                raise AbortRequest((jsonify({
+                    "code": "stale_revision", "revision": stale,
+                    "error": "تغيّرت بيانات القيادة؛ أعد تحميل الكشف قبل الحفظ.",
+                }), 409))
         repos = Repos(data)
         changed = {}
-        current = command_on(data, day_status.today_iso())
-        for role, officer_id in payload.items():
+        current = command_on(data, effective_day)
+        for role, officer_id in role_items.items():
             if role not in COMMAND_ROLES:
                 raise AbortRequest((jsonify({"error": f"منصب غير معروف: {role}"}), 400))
             officer_id = str(officer_id or "").strip() or None
@@ -78,9 +104,9 @@ def set_command():
             current[role] = officer_id
             changed[role] = officer_id
         if changed:
-            record_command_change(data, day_status.today_iso(), command=changed)
+            record_command_change(data, effective_day, command=changed)
         repos.people.sort("officers")   # قيادة الإدارة أعلى اتنين في الترتيب
-        return jsonify(repos.config.command())
+        return jsonify(command_on(data, effective_day))
 
     return with_data(mutate, ())
 
@@ -94,9 +120,17 @@ def set_command_groups():
     payload = json_payload()
 
     def mutate(data):
+        effective_day, has_revision, revision, role_items = _command_meta(payload)
+        if has_revision:
+            stale = stale_revision(data, revision, ())
+            if stale:
+                raise AbortRequest((jsonify({
+                    "code": "stale_revision", "revision": stale,
+                    "error": "تغيّرت بيانات القيادة؛ أعد تحميل الكشف قبل الحفظ.",
+                }), 409))
         repos = Repos(data)
         changed = {}
-        for role, officer_ids in payload.items():
+        for role, officer_ids in role_items.items():
             if role not in GROUP_ROLES:
                 raise AbortRequest((jsonify({"error": f"منصب غير معروف: {role}"}), 400))
             if not isinstance(officer_ids, list):
@@ -110,8 +144,8 @@ def set_command_groups():
                 clean_ids.append(officer_id)
             changed[role] = clean_ids
         if changed:
-            record_command_change(data, day_status.today_iso(), groups=changed)
-        return jsonify(repos.config.groups())
+            record_command_change(data, effective_day, groups=changed)
+        return jsonify(groups_on(data, effective_day))
 
     return with_data(mutate, ())
 
@@ -244,6 +278,19 @@ def edit_person(person_id):
                 raise AbortRequest((jsonify({"error": "قسم الضابط غير صحيح أو أطول من الحد المسموح."}), 400))
             if section not in _known_officer_sections(data) and not payload.get("new_section"):
                 raise AbortRequest((jsonify({"error": "القسم غير معروف. اختر «قسم جديد» لتسجيله."}), 400))
+
+        if "post" in payload and category == "officers":
+            from ..departments import derived_roles
+
+            check_day = canonical_day(
+                str(payload.get("effective_from", "")).strip() or day_status.today_iso()) or day_status.today_iso()
+            roles = derived_roles(data, person_id, check_day)
+            if roles:
+                current_post = effective(person, check_day).get("post", "")
+                if str(payload["post"]).strip() != current_post:
+                    raise AbortRequest((jsonify({
+                        "error": "هذا الضابط معيّن في قسم أو منصب قيادي؛ عدّل منصبه من صفحة «إدارة الأقسام والمناصب»."
+                    }), 409))
 
         bad_length = check_lengths(payload, ("name", "short_name", "code", "phone", "post",
                                              "address", "leave_reason", "weapon_custody", "section"))

@@ -1,0 +1,24 @@
+مصادر خريطة السويس المحلية — 4 ديسمبر 2026
+
+خريطة الأساس والأماكن من OpenStreetMap:
+© OpenStreetMap contributors. البيانات متاحة بموجب Open Database License 1.0 (ODbL).
+https://www.openstreetmap.org/copyright
+ملف مصر الخام وحزمة Shortbread من Geofabrik:
+https://download.geofabrik.de/africa/egypt/index.html
+
+حدود المحافظة: geoBoundaries، EGY ADM1 / EG-SUZ، مبنية على بيانات OpenStreetMap
+وWambacher؛ تمثّل بيانات سنة 2017، ولا تعدّ حدًا رسميًا ميدانيًا.
+الترخيص: ODbL 1.0.
+https://www.geoboundaries.org/api/current/gbOpen/EGY/ADM1/
+
+الأماكن الإضافية: Overture Maps Foundation، إصدار 2026-11-18.0.
+https://docs.overturemaps.org/attribution/
+المصادر الموجودة فعليًا في مقتطف السويس المحلي بعد التصفية:
+- Meta، Microsoft، PinMeTo، Uberall، Overture: CDLA Permissive 2.0.
+  https://cdla.dev/permissive-2-0/
+- AllThePlaces: CC0 1.0.
+  https://creativecommons.org/publicdomain/zero/1.0/
+كل سجل إضافي في suez-places.json يحتفظ بأسماء مصادره وتراخيصها في upstream.
+
+تُعرض البيانات لأغراض الاستكشاف فقط. موقع نقطة مأخوذة من مضلع OSM هو نقطة
+تقريبية داخله، ومؤشر ثقة Overture يخص احتمال وجود المكان لا دقة إحداثياته.

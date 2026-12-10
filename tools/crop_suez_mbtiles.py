@@ -20,6 +20,9 @@ from pathlib import Path
 # Note: This bounding box is a viewport/crop rectangle for offline exploration
 # only; it is NOT an authoritative administrative boundary.
 SUEZ_BBOX = (31.832933259, 28.946099521, 32.853332288, 30.271140259)
+# Include the nearby context visible on tall/mobile viewports after fitBounds.
+# This is tile coverage only; the governorate viewport remains SUEZ_BBOX.
+TILE_BBOX = (31.55, 28.70, 33.15, 30.50)
 SUEZ_CENTER = (32.343133, 29.608620, 9)
 DEFAULT_MIN_ZOOM = 0
 DEFAULT_MAX_ZOOM = 14
@@ -54,7 +57,7 @@ def zoom_tms_range(bbox: tuple[float, float, float, float], zoom: int) -> tuple[
 def crop_mbtiles(
     source: Path,
     output: Path,
-    bbox: tuple[float, float, float, float] = SUEZ_BBOX,
+    bbox: tuple[float, float, float, float] = TILE_BBOX,
     min_zoom: int = DEFAULT_MIN_ZOOM,
     max_zoom: int = DEFAULT_MAX_ZOOM,
     overwrite: bool = False,

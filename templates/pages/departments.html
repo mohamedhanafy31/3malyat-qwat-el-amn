@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block page_actions %}
+<button type="button" class="btn" id="addDepartmentBtn">{{ icon('plus') }} إضافة قسم</button>
+<button class="primary" id="saveDepartments" disabled>{{ icon('check') }} حفظ الأقسام</button>
+<button type="button" class="btn" id="exportDepartments">{{ icon('download') }} تصدير Word</button>
+{% endblock %}
+
+{% block content %}
+<section class="panel departments-leadership-panel" aria-labelledby="leadershipTitle">
+  <div class="panel-head">
+    <h2 id="leadershipTitle" class="panel-title">قيادة الإدارة ومجموعات التشغيل</h2>
+    <span class="muted">تشغيل المدير والوكيل ثابت يوميًا (إلا أيام الراحة)؛ «طبي» و«بحث» مناصب جماعية.</span>
+  </div>
+  <div id="leadershipSlots" class="departments-leadership-body">{{ skeleton('rows', 2) }}</div>
+</section>
+
+<section class="panel target-commanders-sheet departments-sheet" aria-labelledby="departmentsTitle">
+  <div class="toolbar target-commanders-toolbar">
+    <div class="tb-group">
+      <label class="field-inline" for="departmentsDay">تاريخ السريان</label>
+      <input type="date" id="departmentsDay" class="select" aria-describedby="departmentsDateHint">
+    </div>
+    <button type="button" class="mini" id="reloadDepartments">إعادة التحميل</button>
+    <span class="muted" id="departmentsDateHint">التغيير يسري على اليومية التفصيلية بدءًا من هذا التاريخ.</span>
+  </div>
+
+  <div class="target-commanders-note">
+    <span class="target-commanders-mark" aria-hidden="true">ق</span>
+    <div>
+      <strong id="departmentsTitle">الأقسام ورؤساؤها وأعضاؤها</strong>
+      <p>يُغطى كل قسم نشط يوميًا برئيسه تلقائيًا إذا كان متواجدًا، وعند غيابه يتطلب اختيار بديل صريح من اليومية التفصيلية. الأعضاء لا يُختارون كبدلاء تلقائيًا.</p>
+    </div>
+  </div>
+
+  <div class="departments-proposal-banner hidden" id="departmentsProposalBanner" role="status">
+    <div>
+      <span class="chip soon">مقترح مبدئي غير محفوظ</span>
+      <p>لم يُحفظ دليل أقسام بعد. يمكنك استيراد مسودة مقترحة من مسميات العمل الحالية للمراجعة والتعديل، ولن يُحفظ أي تغيير إلا بالضغط على «حفظ الأقسام».</p>
+    </div>
+    <div class="actions">
+      <button type="button" class="mini ok" id="acceptProposalsBtn">تحميل المقترح للتعديل</button>
+      <button type="button" class="mini" id="dismissProposalsBtn">البدء بقائمة فارغة</button>
+    </div>
+  </div>
+
+  <div class="departments-tabs" role="tablist" aria-label="عرض الأقسام">
+    <button type="button" class="departments-tab active" data-dept-bucket="active" role="tab" aria-selected="true">الأقسام الحالية <span id="activeDepartmentCount">0</span></button>
+    <button type="button" class="departments-tab" data-dept-bucket="archive" role="tab" aria-selected="false">الأرشيف <span id="archivedDepartmentCount">0</span></button>
+  </div>
+
+  <div id="departmentsEmptyState" class="departments-empty hidden"></div>
+
+  <div class="mtable-wrap" id="departmentsTableWrap">
+    <table class="mtable target-commanders-table departments-table">
+      <thead><tr>
+        <th>اسم القسم</th>
+        <th>رئيس القسم</th>
+        <th>أعضاء القسم</th>
+        <th>الحالة</th>
+        <th>الإجراء</th>
+      </tr></thead>
+      <tbody id="departmentRows"><tr><td colspan="5">{{ skeleton('rows', 4) }}</td></tr></tbody>
+    </table>
+  </div>
+
+  <div class="target-commanders-foot">
+    <span id="departmentsSummary">جاري تحميل الكشف…</span>
+    <span class="muted">يمكن للضابط الواحد الانتماء لأكثر من قسم إذا اقتضت البيانات.</span>
+  </div>
+</section>
+
+<section class="panel departments-report" aria-labelledby="departmentReportTitle">
+  <div class="panel-head"><h2 id="departmentReportTitle" class="panel-title">تشغيل رئاسة القسم يومًا بيوم</h2></div>
+  <p class="departments-report-hint">يشمل أيام الرئيس والبديل وأيام عدم التغطية. يبقى سجل القسم المحذوف متاحًا في الأرشيف.</p>
+  <div class="departments-report-controls">
+    <label>القسم <select id="reportDepartment" class="select"></select></label>
+    <label>من <input id="reportFrom" type="date" class="select"></label>
+    <label>إلى <input id="reportTo" type="date" class="select"></label>
+    <button type="button" class="primary" id="loadDepartmentReport">عرض التشغيل</button>
+  </div>
+  <p id="departmentReportSummary" class="departments-report-summary muted">اختر قسمًا وفترة الأيام لعرض التشغيل.</p>
+  <div id="departmentReportTableWrap" class="mtable-wrap hidden">
+    <table class="mtable departments-report-table">
+      <thead><tr><th>اليوم</th><th>رئيس القسم</th><th>القائم بالعمل</th><th>الحالة</th></tr></thead>
+      <tbody id="departmentReportRows"></tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/departments.js') }}"></script>
+{% endblock %}

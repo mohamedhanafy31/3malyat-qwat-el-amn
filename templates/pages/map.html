@@ -5,33 +5,35 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/map.css') }}">
 {% endblock %}
 
-{% block page_actions %}
-<div class="map-head-actions" role="group" aria-label="أدوات الخريطة">
-  <button type="button" class="btn btn-sm" id="mapZoomInBtn" title="تكبير الخريطة" aria-label="تكبير الخريطة">
-    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5Z"/></svg>
-    <span>تكبير</span>
-  </button>
-  <button type="button" class="btn btn-sm" id="mapZoomOutBtn" title="تصغير الخريطة" aria-label="تصغير الخريطة">
-    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v2H5v-2Z"/></svg>
-    <span>تصغير</span>
-  </button>
-  <button type="button" class="btn btn-sm primary" id="mapResetBtn" title="إعادة الضبط على محافظة السويس">
-    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2L7 6.5 12 11V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8Z"/></svg>
-    <span>إعادة ضبط على السويس</span>
-  </button>
-</div>
-{% endblock %}
-
 {% block content %}
-<section class="map-shell" aria-label="مستكشف خريطة محافظة السويس">
+<section class="map-shell" id="mapShell" aria-label="مستكشف خريطة محافظة السويس">
   <div class="map-toolbar">
     <div class="map-toolbar-meta">
       <span class="map-status-badge" id="mapStatusBadge" data-state="loading">جاري التحميل…</span>
       <span class="map-readout" id="mapZoomReadout" dir="ltr">Z 9.0</span>
       <span class="map-readout map-coords" id="mapCoordsReadout" dir="ltr">29.6086, 32.3431</span>
     </div>
-    <div class="map-toolbar-hint">
-      <span>اسحب للتنقل، واستخدم عجلة الفأرة أو أزرار التكبير للاستكشاف المحلي دون اتصال.</span>
+    <div class="map-head-actions" role="group" aria-label="أدوات الخريطة">
+      <button type="button" class="btn btn-sm" id="mapZoomInBtn" title="تكبير الخريطة" aria-label="تكبير الخريطة">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5Z"/></svg>
+        <span>تكبير</span>
+      </button>
+      <button type="button" class="btn btn-sm" id="mapZoomOutBtn" title="تصغير الخريطة" aria-label="تصغير الخريطة">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v2H5v-2Z"/></svg>
+        <span>تصغير</span>
+      </button>
+      <button type="button" class="btn btn-sm" id="mapResetBtn" title="إعادة الضبط على محافظة السويس">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2L7 6.5 12 11V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8Z"/></svg>
+        <span>إعادة ضبط</span>
+      </button>
+      <button type="button" class="btn btn-sm primary" id="mapPlacesBtn" aria-controls="mapPlacesPanel" aria-expanded="false">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7Zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5Z"/></svg>
+        <span>الأماكن</span>
+      </button>
+      <button type="button" class="btn btn-sm" id="mapFullscreenBtn" aria-label="ملء الشاشة" title="ملء الشاشة" aria-pressed="false">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6v2H5v4H3Zm12-6h6v6h-2V5h-4V3ZM3 15h2v4h4v2H3v-6Zm16 0h2v6h-6v-2h4v-4Z"/></svg>
+        <span id="mapFullscreenLabel">ملء الشاشة</span>
+      </button>
     </div>
   </div>
 
@@ -43,7 +45,45 @@
          data-tiles-url="{{ url_for('map_api.vector_tile', z=0, x=0, y=0).replace('/0/0/0.pbf', '/{z}/{x}/{y}.pbf') }}"
          data-glyphs-url="{{ url_for('map_api.font_glyphs', fontstack='__FONT__', range_spec='__RANGE__').replace('__FONT__', '{fontstack}').replace('__RANGE__', '{range}') }}"
          data-rtl-plugin-url="{{ url_for('static', filename='vendor/maplibre/mapbox-gl-rtl-text.js') }}"
-         data-info-url="{{ url_for('map_api.map_info') }}"></div>
+         data-info-url="{{ url_for('map_api.map_info') }}"
+         data-locations-url="{{ url_for('map_api.saved_locations') }}"
+         data-boundary-url="{{ url_for('static', filename='map/suez-boundary.geojson') }}"
+         data-places-url="{{ url_for('static', filename='map/suez-places.json') }}"></div>
+
+    <aside class="map-places-panel hidden" id="mapPlacesPanel" aria-label="الأماكن والمعالم">
+      <div class="map-panel-head">
+        <div><h2>الأماكن والمعالم</h2><p>بحث محلي ومواقع محفوظة</p></div>
+        <button type="button" class="btn btn-sm" id="mapClosePanelBtn" aria-label="إغلاق قائمة الأماكن">إغلاق</button>
+      </div>
+      <p class="map-panel-message hidden" id="mapPanelMessage" role="status" aria-live="polite"></p>
+      <label class="map-field-label" for="mapSearchInput">ابحث في المعالم المحلية</label>
+      <input id="mapSearchInput" class="input map-search" type="search" autocomplete="off" placeholder="اسم معلم أو منطقة أو موقع محفوظ">
+      <label class="map-field-label" for="mapCategoryFilter">نوع المكان</label>
+      <select id="mapCategoryFilter" class="input map-category-filter"><option value="">كل الأنواع</option></select>
+      <div class="map-panel-scroll">
+        <section class="map-panel-section" aria-label="المواقع المحفوظة">
+          <div class="map-section-head"><h3>المواقع المحفوظة</h3><button type="button" class="btn btn-sm" id="mapAddPointBtn">إضافة نقطة</button></div>
+          <div id="mapSavedList" class="map-place-list"></div>
+        </section>
+        <section class="map-panel-section" aria-label="نتائج البحث" id="mapSearchSection">
+          <h3>معالم من الخريطة</h3>
+          <p class="map-panel-help" id="mapSearchHelp">اكتب اسمًا للبحث في معالم خريطة السويس المحفوظة محليًا.</p>
+          <div id="mapSearchResults" class="map-place-list"></div>
+          <button type="button" class="btn btn-sm map-more-results hidden" id="mapMoreResultsBtn">عرض نتائج أكثر</button>
+        </section>
+      </div>
+      <form id="mapLocationForm" class="map-location-form hidden">
+        <h3 id="mapFormTitle">حفظ موقع</h3>
+        <p class="map-panel-help" id="mapFormPoint">اختر نقطة على الخريطة.</p>
+        <label class="map-field-label" for="mapLocationName">اسم الموقع</label>
+        <input id="mapLocationName" class="input" maxlength="120" required>
+        <label class="map-field-label" for="mapLocationAddress">العنوان أو الوصف</label>
+        <input id="mapLocationAddress" class="input" maxlength="300">
+        <label class="map-field-label" for="mapLocationCategory">التصنيف</label>
+        <select id="mapLocationCategory" class="input"><option>إدارة</option><option>خدمة</option><option>معلم</option><option>أخرى</option></select>
+        <div class="map-form-actions"><button type="submit" class="btn btn-sm primary" id="mapSaveLocationBtn">حفظ الموقع</button><button type="button" class="btn btn-sm" id="mapChangePointBtn">تحديد نقطة</button><button type="button" class="btn btn-sm" id="mapCancelFormBtn">إلغاء</button></div>
+      </form>
+    </aside>
 
     <div class="map-state map-loading" id="mapLoadingState" role="status" aria-live="polite">
       <div class="map-state-card">
@@ -65,12 +105,14 @@
   <footer class="map-footer">
     <p class="map-attribution">
       <strong>مصدر البيانات:</strong>
-      © مساهمو <span dir="ltr">OpenStreetMap</span> (ترخيص <span dir="ltr">ODbL</span>) — حزمة <span dir="ltr">Geofabrik Shortbread v1</span> المحفوظة محليًا.
+      © مساهمو <span dir="ltr">OpenStreetMap</span> (ترخيص <span dir="ltr">ODbL</span>) — حزمة <span dir="ltr">Geofabrik Shortbread v1</span>؛ حدود <span dir="ltr">geoBoundaries</span>؛ وأماكن <span dir="ltr">Overture Maps</span> وفق تراخيص مصادرها.
+      <a href="{{ url_for('static', filename='map/ATTRIBUTION.txt') }}" target="_blank" rel="noopener">تفاصيل المصادر والتراخيص المحلية</a>.
     </p>
     <p class="map-boundary-note">
       <strong>تنويه مهم:</strong>
-      نطاق العرض المستطيل المحيط بمحافظة السويس مخصص للتصفح والاستكشاف فقط في النسخة الأولى؛
-      لا يمثّل حدًا إداريًا رسميًا معتمدًا، ولا يعرض مواقع خدمات النظام، ولا يدّعي دقة ميدانية مقاسة.
+      حدود المحافظة المعروضة مستمدة من بيانات مفتوحة وليست حدًا إداريًا رسميًا معتمدًا؛
+      خريطة الأساس قد تعرض أجزاء خارجها داخل مستطيل الشرائح.
+      المواقع المحفوظة يحددها المستخدم ولا تعني تحققًا ميدانيًا من دقتها.
     </p>
   </footer>
 </section>

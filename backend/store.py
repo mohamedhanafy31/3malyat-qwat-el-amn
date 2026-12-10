@@ -158,6 +158,8 @@ DAY_SECTIONS = {
     # إعدادات أمر صرف الوجبات الجافة — نفس extras.json حتى تظل الإضافة
     # متوافقة مع شكل ملفات الأيام الحالي.
     "day_dry_meals": "dry_meals",
+    # بدلاء رؤساء الأقسام المحددين يوميًا (مغطى من اليومية التفصيلية).
+    "day_department_deputies": "department_deputies",
 }
 
 
@@ -249,9 +251,10 @@ CORE_BUNDLES = (
     ("courses.json", ("courses", "course_terms")),
     ("services.json", ("service_catalog", "service_lines", "service_tags", "counts_template",
                        "print_collections", "afraad_basic_ids")),
-    ("command.json", ("command", "command_groups", "command_history")),
+    ("command.json", ("command", "command_groups", "command_history", "department_history")),
     ("vehicles.json", ("vehicles",)),
     ("reference.json", ("reference_lists",)),
+    ("map_locations.json", ("map_locations",)),
     ("regularity.json", ("regularity_inputs", "inspection_schedule", "inspection_seeded_days")),
 )
 _CORE_BUNDLE_OF = {key: name for name, keys in CORE_BUNDLES for key in keys}
@@ -1815,8 +1818,8 @@ def assemble():
 
 _DAY_STEM = re.compile(r"\d{4}-\d{2}-\d{2}")
 _CORE_LISTS = ("leaves", "leave_history", "service_tags", "courses", "course_terms", "vehicles",
-               "service_lines", "conscripts", "officer_status_periods",
-               "officer_medical_states", "print_collections")
+               "service_lines", "map_locations", "conscripts", "officer_status_periods",
+               "officer_medical_states", "print_collections", "department_history")
 _CORE_DICTS = ("command", "command_groups", "id_seq")
 _DAY_TYPES = {
     "assignments": list,
@@ -1832,6 +1835,7 @@ _DAY_TYPES = {
     "service_runs": dict,
     "import": dict,
     "roster": dict,
+    "department_deputies": dict,
 }
 
 

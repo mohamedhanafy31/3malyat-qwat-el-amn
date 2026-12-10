@@ -16,6 +16,8 @@ PAGES = {
     "personnel": ("force.html", "الأفراد", "سجل الأفراد والأرشيف"),
     "target_commanders": ("target_commanders.html", "قادة الأهداف",
                           "تعيين القائد الثابت لكل هدف بتاريخ سريان"),
+    "departments": ("departments.html", "إدارة الأقسام والمناصب",
+                    "إدارة الأقسام ورؤسائها وأعضائها وقيادة الإدارة بتاريخ سريان"),
     "duty": ("duty.html", "يومية الضباط", "تشغيل الضباط اليومي وجدول الإجمالي"),
     "assignments_roster": ("assignments_roster.html", "يومية التعيينات",
                             "كشف أسماء الضباط وحالتهم التشغيلية ليوم الغد"),
@@ -92,6 +94,11 @@ def personnel():
 @bp.get("/target-commanders")
 def target_commanders():
     return _render("target_commanders")
+
+
+@bp.get("/departments")
+def departments():
+    return _render("departments")
 
 
 @bp.get("/duty")

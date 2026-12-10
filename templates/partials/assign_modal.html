@@ -76,20 +76,20 @@
       </div>
       <div class="assign-path-body hidden" data-assign-path="status">
         <div class="grid">
-          <label>حالة خاصة <small>اختر تصنيفًا موجودًا أو اكتب تصنيفًا جديدًا؛ يظهر في جدول الإجمالي ويُحفظ للمرات القادمة</small>
+          <label class="assign-status-field">حالة خاصة <small>اختر تصنيفًا موجودًا أو اكتب تصنيفًا جديدًا؛ يظهر في جدول الإجمالي ويُحفظ للمرات القادمة</small>
             <select id="assignStatus" data-combo-custom data-combo-custom-label="تصنيف جديد"
                     data-maxlength="60" aria-label="تصنيف حالة الضابط"></select>
             <small class="status-behavior-hint" id="assignStatusHint">مرضي وغياب تستمر حتى إنهائها؛ طارئة ومأمورية وانتداب حتى يوم محدد.</small>
           </label>
-          <fieldset class="assign-special hidden" id="assignPeriodRow">
+          <fieldset class="assign-special assign-duration-field hidden" id="assignPeriodRow">
             <legend>مدة الحالة المخصصة</legend>
-            <div class="seg-toggle" role="radiogroup" aria-label="مدة الحالة المخصصة">
+            <div class="seg-toggle assign-duration-toggle" role="radiogroup" aria-label="مدة الحالة المخصصة">
               <label><input type="radio" name="assignCustomMode" value="day" checked>
-                <span>ليوم واحد</span></label>
+                <span><strong>ليوم واحد</strong><small>لهذا اليوم فقط</small></span></label>
               <label><input type="radio" name="assignCustomMode" value="bounded">
-                <span>لفترة محددة <small>النص الثابت حتى يوم النهاية</small></span></label>
+                <span><strong>لفترة محددة</strong><small>النص الثابت حتى يوم النهاية</small></span></label>
               <label><input type="radio" name="assignCustomMode" value="continuous">
-                <span>مستمرة لحد ما تتلغى <small>النص الثابت كل يوم حتى إنهائها</small></span></label>
+                <span><strong>مستمرة حتى الإلغاء</strong><small>النص الثابت كل يوم حتى إنهائها</small></span></label>
             </div>
           </fieldset>
           <label class="hidden" id="assignEndRow">حتى يوم <small>آخر يوم في الحالة (شامل) — تنتهي تلقائيًا بعده</small>

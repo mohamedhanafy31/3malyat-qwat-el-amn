@@ -34,8 +34,8 @@ from .constants import (
     SECTION_SUBCAMP, SECTION_TAQSEERA, SECTION_TARGETS, SHIFTS, SUBCAMP_SERVICES,
     TARGET_NAMES, TARGETS_FIRST, ROLE_MEDICAL, ROLE_SEARCH, canonical_section_name,
 )
-from .duty import summarise
-from .dated import groups_on, targets_on
+from .duty import service_line, summarise
+from .dated import active_departments_on, groups_on, targets_on
 from .people import effective
 from .rest_status import taqseera_alerts
 from .text import norm
@@ -753,6 +753,26 @@ def build_board(data, day):
         by_section[SECTION_TARGETS], target_commanders, day, data)
 
     full = summarise(data, day)
+    member_roles_by_id = {}
+    for dept in active_departments_on(data, day):
+        dname = dept["name"]
+        role_label = f"ضابط ب{dname}" if dname.startswith("قسم") else f"ضابط بقسم {dname}"
+        for mid in dept.get("member_ids") or []:
+            member_roles_by_id.setdefault(mid, []).append(role_label)
+    dept_rows = department_rows_for_day(data, day, full_rows=full["rows"], people=people)
+    coverage_roles = {}
+    dedicated_ids = set()
+    for dept in dept_rows:
+        for item in dept.get("coverings") or []:
+            officer = item.get("officer") or {}
+            oid = officer.get("id")
+            if not oid or not item.get("available"):
+                continue
+            label = (f"متابعة أعمال {dept['name']}" +
+                     (f" {item['period_label']}" if item.get("period_label") else ""))
+            coverage_roles.setdefault(oid, []).append(label)
+            if item.get("dedicated"):
+                dedicated_ids.add(oid)
     rests, outsiders, admin_work, net = [], [], [], []
     for r in full["rows"]:
         # ضباط العيادة ليهم عرضهم وحسابهم في يومية الضباط، إنما اليومية
@@ -796,16 +816,48 @@ def build_board(data, day):
         # نص المنصب التلقائي والنص التشغيلي المركّب، فمفيش تكرار بين
         # الخدمة/الملاحظة/الإضافي وبينه، وبيكفي لوحده من غير العلامة.
         free_text = r.get("admin_work_text") or ""
+        member_roles = member_roles_by_id.get(r["id"], []) if _is_officer_available(r) else []
+        base_parts = []
+        automatic = False
+        added = False
+        is_free = False
         if r.get("command_role") in (ROLE_DIRECTOR, ROLE_DEPUTY):
-            admin_work.append({**who, "text": free_text or r["command_role"], "automatic": True,
-                               **({"free_text": True} if free_text else {})})
+            base_parts.append(free_text or r["command_role"])
+            automatic = True
+            is_free = bool(free_text)
         elif free_text:
-            admin_work.append({**who, "text": free_text, "added": True, "free_text": True})
+            base_parts.append(free_text)
+            added = True
+            is_free = True
         elif r["admin_work"]:
             # اتعلّم من يومية الضباط «إضافة للعمل بالإدارة»: نصه التشغيلي الكامل
             # (خدمته + اليدوي) بيظهر هنا كمان، وهو فاضل في مكان خدمته زي ما هو
-            admin_work.append({**who, "text": r["text"] or manual or r["post"], "added": True})
-        elif not r["services"]:
+            base_parts.append(r["text"] or manual or r["post"])
+            added = True
+
+        department_roles = coverage_roles.get(r["id"], [])
+        if department_roles and (r["services"] or r["id"] in dedicated_ids):
+            if r["services"]:
+                base_parts.extend(service_line(service) for service in r["services"])
+            base_parts.extend(department_roles)
+        if base_parts or member_roles:
+            merged_parts = []
+            seen_parts = set()
+            for part in [*base_parts, *member_roles]:
+                for piece in str(part or "").split(" + "):
+                    clean = piece.strip()
+                    if clean and clean not in seen_parts:
+                        seen_parts.add(clean)
+                        merged_parts.append(clean)
+            row_item = {**who, "text": " + ".join(merged_parts)}
+            if automatic:
+                row_item["automatic"] = True
+            if added:
+                row_item["added"] = True
+            if is_free:
+                row_item["free_text"] = True
+            admin_work.append(row_item)
+        if not r["services"] and r["id"] not in dedicated_ids and not (base_parts or member_roles):
             # «الصافي» = على القوة، ليس خارجًا، ولم يُسكّن على أي خدمة.
             # خدمة المعسكر الفرعي لا تدخل إجمالي الإدارة، لكنها تظل تسكينًا
             # فعليًا ولذلك لا تتكرر هنا.
@@ -824,7 +876,10 @@ def build_board(data, day):
     sections = []
     for name in BOARD_ORDER:
         if name in computed:
-            sections.append({"name": name, "type": "officers", "rows": computed[name]})
+            sec = {"name": name, "type": "officers", "rows": computed[name]}
+            if name == SECTION_ADMIN_WORK and dept_rows:
+                sec["departments"] = dept_rows
+            sections.append(sec)
             continue
         rows = by_section.get(name, [])
         if name == SECTION_TARGETS:
@@ -866,3 +921,292 @@ def build_board(data, day):
             # أحدث استعمال — عشان القسم اللي اتعمل امبارح يفضل متاح النهاردة.
             "section_names": section_names(data),
             "warnings": warnings}
+
+
+_ABSENT_BUCKETS = frozenset({
+    "راحة", "انتداب", "إجازة", "اجازة", "فرقة", "مرضي", "مأمورية", "طارئة", "غياب", "تقصيرة",
+})
+
+
+def _officer_absent_reason(row):
+    """سبب عدم تواجد الضابط في اليومية مهما كان تصنيف مجموعته (طبية/بحث/خوارج)."""
+    if not row:
+        return "غير موجود بالقوة"
+    if row.get("medical_state") in ("راحة", "انتداب"):
+        return row["medical_state"]
+    if row.get("leave"):
+        return (row["leave"] or {}).get("type") or "راحة"
+    if row.get("status") or row.get("manual_status") or row.get("status_source") or row.get("persistent_status"):
+        return row.get("status") or row.get("manual_status") or row.get("bucket") or "خارج"
+    if row.get("group") == "خوارج":
+        return row.get("bucket") or "خارج"
+    if row.get("bucket") in _ABSENT_BUCKETS:
+        return row["bucket"]
+    return ""
+
+
+def _is_officer_available(row):
+    return bool(row) and not _officer_absent_reason(row)
+
+
+def department_rows_for_day(data, day, full_rows=None, people=None):
+    """حالة تغطية الأقسام النشطة في يوم محدد (رئيس القسم / البديل / بدون تغطية)."""
+    depts = active_departments_on(data, day)
+    if not depts:
+        return []
+    people = people if people is not None else _people_index(data)
+    rows = full_rows if full_rows is not None else summarise(data, day)["rows"]
+    row_by_id = {r["id"]: r for r in rows}
+    deputies = (data.get("day_department_deputies") or {}).get(day) or {}
+    taqseera_ids = {r["id"] for r in rows if r.get("taqseera")}
+
+    def who(oid):
+        if not oid or oid not in people:
+            return None
+        p = people[oid]
+        state = effective(p, day)
+        return {
+            "id": oid,
+            "name": p.get("name", ""),
+            "role": state.get("role", ""),
+            "short_name": p.get("short_name", ""),
+            "taqseera": oid in taqseera_ids,
+        }
+
+    out = []
+    for dept in depts:
+        head_id = dept.get("head_id")
+        head = who(head_id)
+        head_row = row_by_id.get(head_id) if head_id else None
+        head_available = bool(head) and _is_officer_available(head_row)
+        head_absent_reason = "" if head_available else (_officer_absent_reason(head_row) if head else "شاغر")
+
+        saved = deputies.get(dept["id"])
+        coverage = saved if isinstance(saved, dict) else None
+        mode = coverage.get("mode") if coverage else "default"
+        saved_ids = list(coverage.get("officer_ids") or []) if coverage else []
+        saved_periods = list(coverage.get("periods") or []) if coverage else []
+        dedicated_saved = set(coverage.get("dedicated_ids") or []) if coverage else set()
+        deputy_id = (saved_ids[0] if mode == "deputy" and saved_ids else
+                     str(saved or "").strip() if not coverage else None)
+        deputy = who(deputy_id)
+        deputy_row = row_by_id.get(deputy_id) if deputy_id else None
+        deputy_available = bool(deputy) and _is_officer_available(deputy_row)
+        deputy_absent_reason = "" if (not deputy or deputy_available) else _officer_absent_reason(deputy_row)
+
+        if mode == "split":
+            assigned_ids = saved_ids
+            coverage_source = "split"
+        elif mode == "deputy":
+            assigned_ids = saved_ids
+            coverage_source = "deputy"
+        elif head_available:
+            assigned_ids = [head_id]
+            coverage_source = "head"
+        elif deputy_id:
+            assigned_ids = [deputy_id]
+            coverage_source = "deputy"
+        else:
+            assigned_ids = []
+            coverage_source = "missing"
+        coverings = []
+        for index, oid in enumerate(assigned_ids):
+            officer = who(oid)
+            row = row_by_id.get(oid)
+            available = bool(officer) and _is_officer_available(row)
+            period = saved_periods[index] if mode == "split" and index < len(saved_periods) else {}
+            coverings.append({"officer": officer, "available": available,
+                              "period_label": period_label(period) if period else "",
+                              "dedicated": bool(available and not row.get("services")
+                                                and oid in dedicated_saved),
+                              "has_service": bool(row and row.get("services")),
+                              "services": [s.get("name", "") for s in (row or {}).get("services") or []]})
+        if mode == "split":
+            covering = None
+            missing = not coverings or any(not item["available"] for item in coverings)
+        elif mode == "deputy":
+            covering = coverings[0]["officer"] if coverings and coverings[0]["available"] else None
+            missing = covering is None
+        elif head_available:
+            covering = head
+            missing = False
+        elif deputy:
+            if deputy_available:
+                covering = deputy
+                coverage_source = "deputy"
+                missing = False
+            else:
+                covering = None
+                coverage_source = "missing"
+                missing = True
+        else:
+            covering = None
+            coverage_source = "missing"
+            missing = True
+        members = [m for m in (who(mid) for mid in (dept.get("member_ids") or [])) if m]
+        out.append({
+            "id": dept["id"],
+            "name": dept["name"],
+            "head": head,
+            "head_available": head_available,
+            "head_absent_reason": head_absent_reason,
+            "deputy": deputy,
+            "deputy_available": deputy_available if deputy else None,
+            "deputy_absent_reason": deputy_absent_reason,
+            "covering": covering,
+            "coverage_source": coverage_source,
+            "missing_coverage": missing,
+            "mode": mode,
+            "coverings": coverings,
+            "periods": saved_periods if mode == "split" else [],
+            "members": members,
+        })
+    return out
+
+
+def set_department_coverage(data, day, dept_id, mode, officer_ids=None, periods=None):
+    """قرار تشغيل يومي مستقل عن منصب رئيس القسم الدائم وعن الخدمة."""
+    from . import changes
+    from .assignments import clean_people
+
+    dept = next((d for d in active_departments_on(data, day) if d["id"] == dept_id), None)
+    if not dept:
+        return None, "القسم غير موجود أو غير نشط في هذا اليوم.", 404
+    if mode not in ("default", "deputy", "split"):
+        return None, "اختر رئيس القسم أو بديلًا أو تقسيمًا.", 400
+    if mode == "split":
+        clean, ids, err, status = clean_periods(data, day, periods)
+        if err:
+            return None, err, status
+        if not clean:
+            return None, "اختر ضابطين وفترتي تغطية القسم.", 400
+        if officer_ids is not None:
+            selected, err, status = clean_people(data, day, officer_ids, "officers")
+            if err:
+                return None, err, status
+            if set(selected) != set(ids):
+                return None, "الضباط المختارون لا يطابقون فترتي القسم.", 400
+    elif mode == "deputy":
+        ids, err, status = clean_people(data, day, officer_ids, "officers")
+        if err:
+            return None, err, status
+        if len(ids) != 1 or ids[0] == dept.get("head_id"):
+            return None, "اختر ضابطًا واحدًا غير رئيس القسم للنيابة.", 400
+        clean = []
+    else:
+        ids, clean = [], []
+    if mode != "default":
+        rows = {r["id"]: r for r in summarise(data, day)["rows"]}
+        if any(not _is_officer_available(rows.get(oid)) for oid in ids):
+            return None, "أحد الضباط المختارين غير متواجد في هذا اليوم.", 400
+    day_map = data.setdefault("day_department_deputies", {}).setdefault(day, {})
+    before = day_map.get(dept_id)
+    if mode == "default":
+        day_map.pop(dept_id, None)
+    else:
+        old_dedicated = (before.get("dedicated_ids") or []) if isinstance(before, dict) else []
+        day_map[dept_id] = {"mode": mode, "officer_ids": ids, "periods": clean,
+                            "dedicated_ids": [oid for oid in old_dedicated if oid in ids]}
+    if not day_map:
+        data["day_department_deputies"].pop(day, None)
+    after = (data.get("day_department_deputies") or {}).get(day, {}).get(dept_id)
+    if before != after:
+        changes.record(data, "department_coverage", f"{day}:{dept_id}", "update",
+                       before=before, after=after, day=day,
+                       text=f"تحديث تشغيل {dept['name']} ليوم {day}.")
+    return dept, None, None
+
+
+def set_department_dedicated(data, day, dept_id, officer_id, dedicated):
+    """تفرغ الضابط المكلّف فعليًا بالقسم؛ لا يُتاح مع وجود خدمة."""
+    from . import changes
+    dept = next((d for d in active_departments_on(data, day) if d["id"] == dept_id), None)
+    if not dept:
+        return None, "القسم غير موجود أو غير نشط في هذا اليوم.", 404
+    row = next((r for r in department_rows_for_day(data, day) if r["id"] == dept_id), None)
+    active_ids = {item["officer"]["id"] for item in row["coverings"]
+                  if item.get("officer") and item.get("available")}
+    if officer_id not in active_ids:
+        return None, "اختر الضابط الذي يتولى القسم اليوم.", 400
+    officer_row = next((r for r in summarise(data, day)["rows"] if r["id"] == officer_id), None)
+    if officer_row and officer_row["services"]:
+        return None, "الضابط معيّن لخدمة؛ التفرغ للقسم غير متاح.", 400
+    day_map = data.setdefault("day_department_deputies", {}).setdefault(day, {})
+    before = day_map.get(dept_id)
+    if isinstance(before, dict):
+        entry = dict(before)
+    elif before and row["coverage_source"] == "deputy":
+        entry = {"mode": "deputy", "officer_ids": [before], "periods": [],
+                 "dedicated_ids": [], "legacy_deputy": before}
+    else:
+        entry = {"mode": "head", "officer_ids": [], "periods": [],
+                 "dedicated_ids": [], "legacy_deputy": before if isinstance(before, str) else None}
+    selected = set(entry.get("dedicated_ids") or [])
+    if dedicated:
+        selected.add(officer_id)
+    else:
+        selected.discard(officer_id)
+    entry["dedicated_ids"] = sorted(selected)
+    if entry["mode"] == "head" and not selected:
+        if entry.get("legacy_deputy"):
+            day_map[dept_id] = entry["legacy_deputy"]
+        else:
+            day_map.pop(dept_id, None)
+    else:
+        day_map[dept_id] = entry
+    if not day_map:
+        data["day_department_deputies"].pop(day, None)
+    after = (data.get("day_department_deputies") or {}).get(day, {}).get(dept_id)
+    if before != after:
+        changes.record(data, "department_dedicated", f"{day}:{dept_id}:{officer_id}", "update",
+                       before=before, after=after, day=day,
+                       text=f"تحديث تفرغ الضابط في {dept['name']} ليوم {day}.")
+    return dept, None, None
+
+
+def missing_department_coverage(data, day):
+    """أسماء الأقسام النشطة التي بلا تغطية متاحة في يوم محدد."""
+    return [row["name"] for row in department_rows_for_day(data, day)
+            if row.get("missing_coverage")]
+
+
+def set_department_deputy(data, day, dept_id, officer_ids):
+    """تعيين أو مسح بديل رئيس قسم ليوم محدد؛ يرجع (dept, error, status)."""
+    from . import changes
+    from .assignments import clean_people
+
+    dept = next((d for d in active_departments_on(data, day) if d["id"] == dept_id), None)
+    if not dept:
+        return None, "القسم غير موجود أو غير نشط في هذا اليوم.", 404
+
+    ids, err, status = clean_people(data, day, officer_ids, "officers")
+    if err:
+        return None, err, status
+    if len(ids) > 1:
+        return None, "اختر ضابطًا واحدًا فقط كبديل للقسم.", 400
+    if ids:
+        chosen = ids[0]
+        if chosen == dept.get("head_id"):
+            return None, "لا يمكن اختيار رئيس القسم نفسه كبديل لنفسه.", 400
+        row_by_id = {r["id"]: r for r in summarise(data, day)["rows"]}
+        if not _is_officer_available(row_by_id.get(chosen)):
+            return None, "الضابط المختار غير متواجد في هذا اليوم ولا يصلح بديلًا.", 400
+
+    all_days = data.setdefault("day_department_deputies", {})
+    day_map = all_days.setdefault(day, {})
+    before_id = day_map.get(dept_id)
+    after_id = ids[0] if ids else None
+    if not ids:
+        day_map.pop(dept_id, None)
+        if not day_map:
+            all_days.pop(day, None)
+    else:
+        day_map[dept_id] = after_id
+
+    if before_id != after_id:
+        changes.record(
+            data, "department_deputy", f"{day}:{dept_id}", "update",
+            before=before_id, after=after_id, day=day,
+            text=f"تحديث بديل {dept['name']} ليوم {day}.",
+        )
+    return dept, None, None

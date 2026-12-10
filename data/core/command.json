@@ -615,5 +615,102 @@
         ]
       }
     }
+  ],
+  "department_history": [
+    {
+      "from": "2026-12-06",
+      "departments": [
+        {
+          "id": "DEPT-001",
+          "name": "قسم الشئون المالية",
+          "head_id": "OFF-043",
+          "member_ids": [],
+          "retired": false
+        },
+        {
+          "id": "DEPT-002",
+          "name": "قسم الحراسات المشددة",
+          "head_id": "OFF-009",
+          "member_ids": [],
+          "retired": false
+        },
+        {
+          "id": "DEPT-003",
+          "name": "قسم الشئون الإدارية",
+          "head_id": "OFF-015",
+          "member_ids": [],
+          "retired": false
+        },
+        {
+          "id": "DEPT-004",
+          "name": "قسم الإنشاءات",
+          "head_id": "OFF-010",
+          "member_ids": [],
+          "retired": false
+        },
+        {
+          "id": "DEPT-005",
+          "name": "قسم الأمن والتحريات",
+          "head_id": "OFF-025",
+          "member_ids": [],
+          "retired": false
+        },
+        {
+          "id": "DEPT-006",
+          "name": "قسم الحملة",
+          "head_id": "OFF-025",
+          "member_ids": [],
+          "retired": false
+        },
+        {
+          "id": "DEPT-007",
+          "name": "قسم العلاقات العامة",
+          "head_id": "OFF-012",
+          "member_ids": [],
+          "retired": false
+        },
+        {
+          "id": "DEPT-008",
+          "name": "قسم التعيينات",
+          "head_id": "OFF-012",
+          "member_ids": [
+            "OFF-045"
+          ],
+          "retired": false
+        },
+        {
+          "id": "DEPT-009",
+          "name": "قسم السلاح والعهدة",
+          "head_id": "OFF-036",
+          "member_ids": [],
+          "retired": false
+        },
+        {
+          "id": "DEPT-010",
+          "name": "قسم العمليات وشئون الضباط",
+          "head_id": "OFF-048",
+          "member_ids": [],
+          "retired": false
+        },
+        {
+          "id": "DEPT-011",
+          "name": "قسم التدريب",
+          "head_id": "OFF-048",
+          "member_ids": [
+            "OFF-037"
+          ],
+          "retired": false
+        },
+        {
+          "id": "DEPT-012",
+          "name": "قسم العمليات",
+          "head_id": null,
+          "member_ids": [
+            "OFF-042"
+          ],
+          "retired": false
+        }
+      ]
+    }
   ]
 }

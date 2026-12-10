@@ -180,7 +180,7 @@ function renderTable() {
       name:      { label: "الاسم",       fn: p => p.name,                           type: "text" },
       role:      { label: "الرتبة",      fn: p => rankIndex(p.role),                type: "num"  },
       code:      { label: "الأقدمية",    fn: p => p.code,                           type: "text" },
-      post:      { label: "العمل المسند",fn: p => p.post || "",                     type: "text" },
+      post:      { label: "العمل المسند",fn: p => (p.structural_roles?.length ? p.structural_roles.join(" + ") : p.post) || "", type: "text" },
       weapon:    { label: "عهدة السلاح", fn: p => p.weapon_custody || "",           type: "text" },
       address:   { label: "العنوان",     fn: p => p.address || "",                  type: "text" },
       rest:      { label: "نظام الراحة", fn: p => p.rest_system || "—",             type: "text" },
@@ -202,7 +202,7 @@ function renderTable() {
           : `<br><small class="muted" title="بيظهر في اليوميات أول كلمتين من الاسم لحد ما تسجّل الاسم المختصر">بدون اسم مختصر</small>`}${badges(p)}</td>
         <td><span class="badge">${esc(p.role)}</span></td>
         <td>${esc(p.code)}</td>
-        <td class="wrap">${esc(p.post) || "-"}</td>
+        <td class="wrap">${esc((p.structural_roles?.length ? p.structural_roles.join(" + ") : p.post) || "") || "-"}</td>
         ${hasWeapon ? `<td>${esc(p.weapon_custody) || "<span class='muted'>—</span>"}</td>` : ""}
         <td class="wrap">${esc(p.address) || "-"}</td>
         <td>${restLabel(p)}</td>
@@ -232,7 +232,7 @@ function renderTable() {
         <td class="name">${esc(p.name)}</td>
         <td><span class="badge">${esc(p.role)}</span></td>
         <td>${esc(p.code)}</td>
-        <td class="wrap">${esc(p.post) || "-"}</td>
+        <td class="wrap">${esc((p.structural_roles?.length ? p.structural_roles.join(" + ") : p.post) || "") || "-"}</td>
         <td class="wrap">${esc(p.address) || "-"}</td>
         <td>${fmt(p.join_date)}</td>
         <td>${fmt(p.leave_date)}</td>
@@ -259,7 +259,7 @@ function renderTable() {
         <td class="name">${esc(p.name)}</td>
         <td><span class="badge person">${esc(p.role)}</span></td>
         <td>${esc(p.code)}</td>
-        <td class="wrap">${esc(p.post) || "-"}</td>
+        <td class="wrap">${esc((p.structural_roles?.length ? p.structural_roles.join(" + ") : p.post) || "") || "-"}</td>
         <td>${fmt(p.join_date)}</td>
         ${phoneCell(p, dash)}
         <td class="wrap">${esc(p.address) || "-"}</td>
@@ -287,7 +287,7 @@ function renderTable() {
         <td class="name">${esc(p.name)}</td>
         <td><span class="badge person">${esc(p.role)}</span></td>
         <td>${esc(p.code)}</td>
-        <td class="wrap">${esc(p.post) || "-"}</td>
+        <td class="wrap">${esc((p.structural_roles?.length ? p.structural_roles.join(" + ") : p.post) || "") || "-"}</td>
         <td>${fmt(p.join_date)}</td>
         <td>${fmt(p.leave_date)}</td>
         ${phoneCell(p, dash)}
@@ -314,82 +314,7 @@ function renderTable() {
 function render() { renderStats(); renderTable(); }
 
 
-/* ---------- قيادة الإدارة (صفحة الضباط بس) ---------- */
-/* إعدادات بتتغيّر مرة كل حركة ضباط، فمطوية تحت الجدول. سطر الملخص بيقول
-   مين شايل كل منصب من غير ما تفتح الكرت. */
-function renderCommand() {
-  const box = $("#commandBar"); if (!box) return;
-  const wasOpen = box.querySelector("details")?.open;
-  const officers = LIST.active;
-  const held = [
-    ...COMMAND_ROLES().map(role => {
-      const p = COMMAND[role] ? personById(COMMAND[role]) : null;
-      return p ? `${role}: ${esc(p.role)} / ${esc(p.name)}` : null;
-    }),
-    ...GROUP_ROLES().map(role => {
-      const ids = COMMAND_GROUPS[role] || [];
-      return ids.length ? `${role} (${ids.length})` : null;
-    }),
-  ].filter(Boolean);
-
-  box.innerHTML = `
-    <details class="settings-fold"${wasOpen ? " open" : ""}>
-      <summary>
-        <span class="fold-title">قيادة الإدارة</span>
-        <span class="fold-now">${held.length ? held.join(" • ")
-          : "<span class='muted'>لا توجد مناصب محددة</span>"}</span>
-        <span class="fold-hint">تعديل</span>
-      </summary>
-      <p class="hint generated-hint">تشغيلهم ثابت يوميًا (إلا أيام الراحة)
-        — غيّرهم مع حركة الضباط.</p>
-      <div class="cmd-slots">${COMMAND_ROLES().map(role => {
-        const cur = COMMAND[role], p = cur ? personById(cur) : null;
-        return `<label class="cmd-slot"><span class="cmd-role">${esc(role)}</span>
-          <select data-cmd-role="${esc(role)}" aria-label="${esc(role)}">
-            <option value="">— غير محدد —</option>
-            ${officers.map(o => `<option value="${esc(o.id)}" ${o.id === cur ? "selected" : ""}>${esc(o.role)} / ${esc(o.name)}</option>`).join("")}
-          </select>
-          ${p ? `<span class="cmd-now">${esc(p.role)} / ${esc(p.name)}</span>`
-              : `<span class="cmd-now empty">لم يُحدَّد ضابط لهذا المنصب</span>`}</label>`;
-      }).join("")}</div>
-      <p class="hint generated-hint generated-hint-wide">يمكن أن يشغل منصبَي «طبي» و«بحث» أكثر من ضابط
-        في الوقت نفسه — اختر كل الضباط الشاغلين لهذا المنصب، ثم
-        اضغط «حفظ».</p>
-      <div class="cmd-slots">${GROUP_ROLES().map(role => {
-        const ids = COMMAND_GROUPS[role] || [];
-        return `<label class="cmd-slot"><span class="cmd-role">${esc(role)}</span>
-          <div class="cmd-group-pick">
-            <select data-group-role="${esc(role)}" multiple size="4" aria-label="${esc(role)}">
-              ${officers.map(o => `<option value="${esc(o.id)}" ${ids.includes(o.id) ? "selected" : ""}>${esc(o.role)} / ${esc(o.name)}</option>`).join("")}
-            </select>
-            <button type="button" class="mini ok" data-save-group="${esc(role)}">حفظ</button>
-          </div>
-          ${ids.length ? `<span class="cmd-now">${ids.map(oid => {
-              const p = personById(oid);
-              return p ? `${esc(p.role)} / ${esc(p.name)}` : "";
-            }).filter(Boolean).join("، ")}</span>`
-              : `<span class="cmd-now empty">لم يُحدَّد ضابط لهذا المنصب</span>`}</label>`;
-      }).join("")}</div>
-    </details>`;
-
-  upgradeSelects(box);   // القوايم دي متولّدة بعد التحميل الأول
-  box.querySelectorAll("[data-cmd-role]").forEach(sel => sel.onchange = async () => {
-    const out = await api("/api/command", jsonReq("PATCH", {[sel.dataset.cmdRole]: sel.value || null}));
-    if (!out) { renderCommand(); return }   // رجّع الاختيار القديم لو الطلب اترفض
-    showToast("تم تحديث القيادة"); load();
-  });
-  // مناصب «طبي»/«بحث» بتتحفظ بزرار — مش عند كل تحديد/إلغاء اختيار، عشان
-  // اختيار كذا ضابط من قايمة الاختيار المتعدد يفضل مفتوح من غير ما يتقفل
-  // ويرجّع الصفحة تحمّل تاني بعد أول اختيار.
-  box.querySelectorAll("[data-save-group]").forEach(btn => btn.onclick = async () => {
-    const role = btn.dataset.saveGroup;
-    const sel = box.querySelector(`[data-group-role="${CSS.escape(role)}"]`);
-    const out = await api("/api/command-groups", jsonReq("PATCH", {[role]: readMulti(sel)}));
-    if (!out) return;
-    COMMAND_GROUPS = out;
-    showToast("تم تحديث القيادة"); render(); renderCommand();
-  });
-}
+/* قيادة الإدارة أصبحت في صفحة /departments. */
 
 /* ---------- نموذج الشخص ---------- */
 function updateRoles() {
@@ -449,7 +374,10 @@ function openPerson(id) {
   $("#fCode").value = p?.code || "";
   $("#fPhone").value = p?.phone || "";
   $("#fJoin").value = p?.join_date || curDate();
-  $("#fPost").value = p?.post || "";
+  const structuralRoles = IS_OFF ? (p?.structural_roles || []) : [];
+  $("#fPost").value = structuralRoles.length ? structuralRoles.join(" + ") : (p?.post || "");
+  $("#fPost").disabled = structuralRoles.length > 0;
+  $("#postStructuralHint")?.classList.toggle("hidden", !structuralRoles.length);
   fillOfficerSections(p?.section || "القوة");
   $("#fEffectiveFrom").value = curDate();
   $("#effectiveWrap").classList.toggle("hidden", !p);
@@ -471,7 +399,8 @@ $("#personForm").onsubmit = async e => {
   e.preventDefault();
   const id = $("#personId").value, isOff = $("#type").value === "officer";
   const body = {name: $("#fName").value, role: $("#role").value, code: $("#fCode").value,
-    phone: $("#fPhone").value, join_date: $("#fJoin").value, post: $("#fPost").value};
+    phone: $("#fPhone").value, join_date: $("#fJoin").value};
+  if (!$("#fPost").disabled) body.post = $("#fPost").value;
   if (id) body.effective_from = $("#fEffectiveFrom").value;
   if (isOff) {
     body.short_name = $("#fShortName").value.trim();
@@ -603,7 +532,6 @@ async function load() {
     fillSelect($("#restFilter"), [["", "كل أنظمة الراحة"], ["__rest_now", "في راحة اليوم"],
       ...REST_SYSTEMS().map(x => [x, x])], true);
     renderAlerts(d.alerts);
-    renderCommand();
     if (typeof setLeavePeople === "function") setLeavePeople(LIST.active);
   }
   render();

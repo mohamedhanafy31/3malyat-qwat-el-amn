@@ -247,3 +247,46 @@ def record_campaign_posts_change(data, effective_from, items):
     else:
         row.clear(); row.update(value)
     history.sort(key=lambda entry: entry.get("from") or "")
+
+
+def departments_on(data, day):
+    """دليل الأقسام الساري في يوم محدد؛ فارغ للأيام السابقة لأول تسجيل."""
+    entries = [e for e in (data.get("department_history") or []) if isinstance(e, dict)]
+    applicable = [e for e in entries if (e.get("from") or "") <= day]
+    if not applicable:
+        return []
+    row = max(applicable, key=lambda e: e.get("from") or "")
+    out = []
+    for item in row.get("departments") or []:
+        if not isinstance(item, dict):
+            continue
+        dept_id = str(item.get("id") or "").strip()
+        name = str(item.get("name") or "").strip()
+        if not dept_id or not name:
+            continue
+        out.append({
+            "id": dept_id,
+            "name": name,
+            "head_id": str(item.get("head_id") or "").strip() or None,
+            "member_ids": [str(mid).strip() for mid in (item.get("member_ids") or []) if str(mid).strip()],
+            "retired": bool(item.get("retired")),
+        })
+    return out
+
+
+def active_departments_on(data, day):
+    """الأقسام النشطة (غير المتوقفة) السارية في يوم محدد."""
+    return [dept for dept in departments_on(data, day) if not dept.get("retired")]
+
+
+def record_departments_change(data, effective_from, departments):
+    """يسجّل نسخة دليل الأقسام وتعييناتها ابتداءً من تاريخ سريان."""
+    history = data.setdefault("department_history", [])
+    value = {"from": effective_from, "departments": deepcopy(departments)}
+    row = next((entry for entry in history if entry.get("from") == effective_from), None)
+    if row is None:
+        history.append(value)
+    else:
+        row.clear()
+        row.update(value)
+    history.sort(key=lambda entry: entry.get("from") or "")

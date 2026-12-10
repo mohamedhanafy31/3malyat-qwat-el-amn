@@ -63,6 +63,16 @@
 
   let map = null;
   let rtlPluginLoaded = false;
+  let savedLocations = [];
+  let placeIndex = [];
+  let visibleResultLimit = 30;
+  let locationsRevision = "";
+  let savedMarkers = [];
+  let selectedMarker = null;
+  let editingId = null;
+  let pendingPoint = null;
+  let pickingPoint = false;
+  let formDraft = null;
 
   const THEME_PAINT_SPEC = [
     ["background", "background-color", "bg"],
@@ -90,6 +100,14 @@
     ["place-labels-minor", "text-halo-color", "halo"],
     ["place-labels-major", "text-color", "textPrimary"],
     ["place-labels-major", "text-halo-color", "halo"],
+    ["suez-outline", "line-color", "boundary"],
+    ["place-clusters", "circle-color", "textWater"],
+    ["place-clusters", "circle-stroke-color", "halo"],
+    ["place-cluster-count", "text-color", "halo"],
+    ["place-points", "circle-color", "textWater"],
+    ["place-points", "circle-stroke-color", "halo"],
+    ["place-labels", "text-color", "textPrimary"],
+    ["place-labels", "text-halo-color", "halo"],
   ];
 
   function applyThemePaint(targetMap, theme) {
@@ -121,7 +139,7 @@
     return window.location.origin + (pathOrTemplate.startsWith("/") ? "" : "/") + pathOrTemplate;
   }
 
-  function buildStyle(theme, tilesUrl, glyphsUrl) {
+  function buildStyle(theme, tilesUrl, glyphsUrl, boundaryUrl) {
     const p = PALETTES[theme] || PALETTES.light;
     const labelName = ["coalesce", ["get", "name"], ["get", "name_en"]];
 
@@ -135,8 +153,9 @@
           tiles: [toAbsUrl(tilesUrl)],
           minzoom: 0,
           maxzoom: 14,
-          bounds: [31.832933259, 28.946099521, 32.853332288, 30.271140259],
+          bounds: [31.55, 28.70, 33.15, 30.50],
         },
+        "suez-boundary": { type: "geojson", data: toAbsUrl(boundaryUrl) },
       },
       layers: [
         {
@@ -378,6 +397,9 @@
             "text-halo-width": 2,
           },
         },
+        { id: "suez-outline", type: "line", source: "suez-boundary",
+          paint: { "line-color": p.boundary, "line-width": 2,
+            "line-dasharray": [4, 2], "line-opacity": 0.8 } },
       ],
     };
   }
@@ -426,6 +448,403 @@
     map.fitBounds(SUEZ_BOUNDS, { padding: 20, duration: 400 });
   }
 
+  function normalizeSearch(value) {
+    return String(value || "").toLocaleLowerCase("ar")
+      .replace(/[\u064b-\u065f\u0670]/g, "")
+      .replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").trim();
+  }
+
+  function panelMessage(text, error) {
+    const el = document.getElementById("mapPanelMessage");
+    if (!el) return;
+    el.textContent = text || "";
+    el.dataset.state = error ? "error" : "info";
+    el.classList.toggle("hidden", !text);
+  }
+
+  function showPlacesPanel(visible) {
+    document.getElementById("mapPlacesPanel")?.classList.toggle("hidden", !visible);
+    document.getElementById("mapPlacesBtn")?.setAttribute("aria-expanded", String(visible));
+    if (visible) document.getElementById("mapSearchInput")?.focus();
+  }
+
+  function makeButton(label, handler, primary) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "btn btn-sm" + (primary ? " primary" : "");
+    button.textContent = label;
+    button.addEventListener("click", handler);
+    return button;
+  }
+
+  function makePlaceRow(name, detail, actions) {
+    const row = document.createElement("article");
+    row.className = "map-place-row";
+    const title = document.createElement("span");
+    title.className = "map-place-name";
+    title.textContent = name;
+    const sub = document.createElement("span");
+    sub.className = "map-place-detail";
+    sub.textContent = detail;
+    const buttons = document.createElement("div");
+    buttons.className = "map-place-actions";
+    actions.forEach(function (action) {
+      buttons.appendChild(makeButton(action[0], action[1], action[2]));
+    });
+    row.append(title, sub, buttons);
+    return row;
+  }
+
+  function focusPoint(point) {
+    if (!map || point.lat == null || point.lon == null) return;
+    showPlacesPanel(false);
+    if (selectedMarker) selectedMarker.remove();
+    const marker = document.createElement("span");
+    marker.className = "map-selected-pin";
+    marker.setAttribute("aria-label", "المكان المحدد: " + point.name);
+    marker.title = point.name;
+    const label = document.createElement("span");
+    label.className = "map-selected-label";
+    label.textContent = point.name;
+    marker.appendChild(label);
+    selectedMarker = new window.maplibregl.Marker({ element: marker, anchor: "center" })
+      .setLngLat([point.lon, point.lat]).addTo(map);
+    map.flyTo({ center: [point.lon, point.lat], zoom: 15, essential: true, duration: 500 });
+  }
+
+  function activeCategory() {
+    return document.getElementById("mapCategoryFilter")?.value || "";
+  }
+
+  function filteredPlaces() {
+    const category = activeCategory();
+    return category ? placeIndex.filter(function (entry) { return entry.category === category; }) : placeIndex;
+  }
+
+  function placeFeatureCollection() {
+    return { type: "FeatureCollection", features: filteredPlaces().map(function (entry) {
+      return { type: "Feature", geometry: { type: "Point", coordinates: [entry.lon, entry.lat] },
+        properties: { id: entry.id, name: entry.name, category: entry.category,
+          kind: entry.kind, source: entry.source, originalGeometry: entry.geometry,
+          named: entry.named ? 1 : 0 } };
+    }) };
+  }
+
+  function renderPlaceLayers() {
+    if (!map || !map.isStyleLoaded()) return;
+    const data = placeFeatureCollection();
+    const existing = map.getSource("offline-places");
+    if (existing) {
+      existing.setData(data);
+      return;
+    }
+    const p = PALETTES[currentTheme()] || PALETTES.light;
+    map.addSource("offline-places", { type: "geojson", data: data,
+      cluster: true, clusterMaxZoom: 12, clusterRadius: 44 });
+    map.addLayer({ id: "place-clusters", type: "circle", source: "offline-places",
+      filter: ["has", "point_count"],
+      paint: { "circle-color": p.textWater, "circle-radius": ["step", ["get", "point_count"], 16, 25, 20, 100, 25],
+        "circle-stroke-color": p.halo, "circle-stroke-width": 2 } });
+    map.addLayer({ id: "place-cluster-count", type: "symbol", source: "offline-places",
+      filter: ["has", "point_count"],
+      layout: { "text-field": ["get", "point_count_abbreviated"], "text-font": ["Noto Sans Medium"],
+        "text-size": 12, "text-allow-overlap": true },
+      paint: { "text-color": "#ffffff" } });
+    map.addLayer({ id: "place-points", type: "circle", source: "offline-places",
+      filter: ["!", ["has", "point_count"]],
+      paint: { "circle-color": p.textWater, "circle-radius": ["interpolate", ["linear"], ["zoom"], 12, 4, 15, 6],
+        "circle-stroke-color": p.halo, "circle-stroke-width": 1.5 } });
+    map.addLayer({ id: "place-labels", type: "symbol", source: "offline-places", minzoom: 14,
+      filter: ["all", ["!", ["has", "point_count"]], ["==", ["get", "named"], 1]],
+      layout: { "text-field": ["get", "name"], "text-font": ["Noto Sans Regular"],
+        "text-size": 11, "text-offset": [0, 1.15], "text-anchor": "top" },
+      paint: { "text-color": p.textPrimary, "text-halo-color": p.halo,
+        "text-halo-width": 1.5 } });
+  }
+
+  function updateCategories() {
+    const select = document.getElementById("mapCategoryFilter");
+    if (!select) return;
+    const selected = select.value;
+    select.replaceChildren(new Option("كل الأنواع", ""));
+    Array.from(new Set(placeIndex.map(function (entry) { return entry.category; })))
+      .sort(function (a, b) { return a.localeCompare(b, "ar"); })
+      .forEach(function (category) { select.add(new Option(category, category)); });
+    select.value = selected;
+  }
+
+  function renderPlaceLists() {
+    const saved = document.getElementById("mapSavedList");
+    const results = document.getElementById("mapSearchResults");
+    const help = document.getElementById("mapSearchHelp");
+    const more = document.getElementById("mapMoreResultsBtn");
+    if (!saved || !results) return;
+    saved.replaceChildren();
+    results.replaceChildren();
+    const query = normalizeSearch(document.getElementById("mapSearchInput")?.value);
+    const visibleSaved = savedLocations.filter(function (entry) {
+      return !query || normalizeSearch(entry.name + " " + entry.address).includes(query);
+    });
+    if (!visibleSaved.length) {
+      const empty = document.createElement("p");
+      empty.className = "map-panel-help";
+      empty.textContent = query ? "لا توجد مواقع محفوظة بهذا الاسم." : "لم تحفظ أي مواقع بعد. اختر «إضافة نقطة» ثم اضغط مكانها على الخريطة.";
+      saved.appendChild(empty);
+    }
+    visibleSaved.forEach(function (entry) {
+      const placed = entry.lat != null && entry.lon != null;
+      saved.appendChild(makePlaceRow(entry.name,
+        entry.address + (placed ? " — " + entry.category : " — بحاجة لتحديد النقطة"),
+        [placed ? ["انتقل", function () { focusPoint(entry); }, true]
+          : ["حدد النقطة", function () { startPicking(entry); }, true],
+        ["تعديل", function () { openLocationForm(entry); }],
+        ["حذف", function () { removeLocation(entry); }]]));
+    });
+    if (!query) {
+      if (help) help.textContent = "اكتب اسمًا للبحث في " + filteredPlaces().length + " مكانًا محفوظًا محليًا. انقر مجموعة على الخريطة لفتحها.";
+      if (more) more.classList.add("hidden");
+      return;
+    }
+    const matched = filteredPlaces().filter(function (entry) {
+      return normalizeSearch((entry.names || [entry.name]).join(" ") + " " + entry.category + " " + entry.kind).includes(query);
+    });
+    if (help) help.textContent = matched.length ?
+      "نتائج محلية: " + matched.length + "؛ المعروض " + Math.min(visibleResultLimit, matched.length) + "." :
+      "لم يُعثر على معلم بهذا الاسم في النسخة المحلية.";
+    matched.slice(0, visibleResultLimit).forEach(function (entry) {
+      results.appendChild(makePlaceRow(entry.name, entry.category + " — " + entry.source +
+        (entry.named ? "" : " — غير مسمى في المصدر") +
+        (["way", "relation"].includes(entry.geometry) ? " — النقطة وسطية تقريبية" : ""),
+        [["انتقل", function () { focusPoint(entry); }, true],
+         ["حفظ", function () { openLocationForm(null, entry); }]]));
+    });
+    if (more) more.classList.toggle("hidden", matched.length <= visibleResultLimit);
+  }
+
+  function syncSavedMarkers() {
+    savedMarkers.forEach(function (marker) { marker.remove(); });
+    savedMarkers = [];
+    if (!map || !map.isStyleLoaded()) return;
+    savedLocations.forEach(function (entry) {
+      if (entry.lat == null || entry.lon == null) return;
+      const el = document.createElement("button");
+      el.type = "button";
+      el.className = "map-saved-pin";
+      el.setAttribute("aria-label", "الموقع المحفوظ: " + entry.name);
+      el.title = entry.name;
+      el.addEventListener("click", function (event) {
+        event.stopPropagation();
+        showPlacesPanel(true);
+        document.getElementById("mapSearchInput").value = entry.name;
+        renderPlaceLists();
+      });
+      savedMarkers.push(new window.maplibregl.Marker({ element: el, anchor: "center" })
+        .setLngLat([entry.lon, entry.lat]).addTo(map));
+    });
+  }
+
+  async function loadLocations() {
+    const url = document.getElementById("suezMap")?.dataset.locationsUrl;
+    if (!url) return;
+    try {
+      const res = await fetch(url, { credentials: "same-origin" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const payload = await res.json();
+      savedLocations = Array.isArray(payload.locations) ? payload.locations : [];
+      locationsRevision = payload.revision || "";
+      renderPlaceLists();
+      syncSavedMarkers();
+    } catch (err) {
+      panelMessage("تعذّر تحميل المواقع المحفوظة من الخادم المحلي.", true);
+    }
+  }
+
+  async function loadPlaceIndex() {
+    const url = document.getElementById("suezMap")?.dataset.placesUrl;
+    if (!url) return;
+    try {
+      const res = await fetch(url, { credentials: "same-origin" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const payload = await res.json();
+      placeIndex = Array.isArray(payload.places) ? payload.places : [];
+      updateCategories();
+      renderPlaceLayers();
+      renderPlaceLists();
+    } catch (err) {
+      panelMessage("فهرس المعالم المحلية غير متاح؛ يمكنك متابعة إضافة المواقع يدويًا.", true);
+    }
+  }
+
+  function openLocationForm(entry, point) {
+    editingId = entry?.id || null;
+    pendingPoint = point ? { lat: point.lat, lon: point.lon } :
+      entry?.lat != null && entry?.lon != null ? { lat: entry.lat, lon: entry.lon } : null;
+    document.getElementById("mapLocationName").value = entry?.name || point?.name || "";
+    document.getElementById("mapLocationAddress").value = entry?.address || "";
+    const serviceCategories = ["صحة", "تعليم", "خدمات عامة", "خدمات", "ديني", "مال", "مواصلات"];
+    const suggestedCategory = point?.category === "إدارة" ? "إدارة" :
+      serviceCategories.includes(point?.category) ? "خدمة" : "معلم";
+    document.getElementById("mapLocationCategory").value = entry?.category || suggestedCategory;
+    document.getElementById("mapFormTitle").textContent = editingId ? "تعديل موقع محفوظ" : "حفظ موقع جديد";
+    document.getElementById("mapFormPoint").textContent = pendingPoint ?
+      "النقطة: " + pendingPoint.lat.toFixed(6) + "، " + pendingPoint.lon.toFixed(6) +
+      (point && ["way", "relation"].includes(point.geometry) ? " — وسطية تقريبية؛ تحقق منها ميدانيًا." : "") +
+      (point?.source === "Overture Maps" ? " — مصدر إضافي؛ تحقق من الموضع ميدانيًا." : "") :
+      "لم تُحدد نقطة بعد. يمكنك حفظ عنوان إدارة قوات الأمن ثم تحديد النقطة لاحقًا.";
+    document.getElementById("mapLocationForm").classList.remove("hidden");
+    showPlacesPanel(true);
+    document.getElementById("mapLocationName").focus();
+  }
+
+  function closeLocationForm() {
+    document.getElementById("mapLocationForm")?.classList.add("hidden");
+    editingId = null;
+    pendingPoint = null;
+    formDraft = null;
+  }
+
+  function startPicking(entry) {
+    if (!document.getElementById("mapLocationForm")?.classList.contains("hidden")) {
+      formDraft = {
+        name: document.getElementById("mapLocationName").value,
+        address: document.getElementById("mapLocationAddress").value,
+        category: document.getElementById("mapLocationCategory").value,
+      };
+    }
+    editingId = entry?.id || editingId || null;
+    pickingPoint = true;
+    showPlacesPanel(false);
+    document.querySelector(".map-stage")?.classList.add("is-picking");
+    setStatus("loading", "اضغط نقطة الموقع على الخريطة");
+  }
+
+  function stopPicking() {
+    pickingPoint = false;
+    document.querySelector(".map-stage")?.classList.remove("is-picking");
+    setStatus("ready", "أوفلاين بالكامل");
+  }
+
+  async function writeLocation(method, url, body) {
+    const res = await fetch(url, { method: method, credentials: "same-origin",
+      headers: { "Content-Type": "application/json", "X-Requested-With": "fetch" },
+      body: JSON.stringify({ ...body, revision: locationsRevision }) });
+    const payload = await res.json();
+    if (!res.ok) {
+      if (res.status === 409) await loadLocations();
+      throw new Error(payload.error || "تعذّر حفظ التغيير.");
+    }
+    await loadLocations();
+    return payload;
+  }
+
+  async function removeLocation(entry) {
+    if (!window.confirm("حذف الموقع «" + entry.name + "» من القائمة؟")) return;
+    try {
+      const base = document.getElementById("suezMap").dataset.locationsUrl;
+      await writeLocation("DELETE", base + "/" + encodeURIComponent(entry.id), {});
+      panelMessage("حُذف الموقع من القائمة.", false);
+      closeLocationForm();
+    } catch (err) {
+      panelMessage(err.message, true);
+    }
+  }
+
+  async function submitLocation(event) {
+    event.preventDefault();
+    if (!pendingPoint && !editingId) {
+      panelMessage("اختر نقطة على الخريطة قبل الحفظ.", true);
+      return;
+    }
+    const base = document.getElementById("suezMap").dataset.locationsUrl;
+    const body = { name: document.getElementById("mapLocationName").value,
+      address: document.getElementById("mapLocationAddress").value,
+      category: document.getElementById("mapLocationCategory").value };
+    if (pendingPoint) {
+      body.lat = pendingPoint.lat;
+      body.lon = pendingPoint.lon;
+    }
+    try {
+      const url = editingId ? base + "/" + encodeURIComponent(editingId) : base;
+      const response = await writeLocation(editingId ? "PATCH" : "POST", url, body);
+      closeLocationForm();
+      panelMessage("تم حفظ الموقع داخل بيانات النظام.", false);
+      if (response.location?.lat != null) focusPoint(response.location);
+    } catch (err) {
+      panelMessage(err.message, true);
+    }
+  }
+
+  function showMapFeature(feature) {
+    const props = feature.properties || {};
+    const name = props.name;
+    if (!name || feature.geometry?.type !== "Point") return;
+    const point = { name: name, category: props.category || "معلم", lon: feature.geometry.coordinates[0],
+      lat: feature.geometry.coordinates[1], geometry: props.originalGeometry, source: props.source };
+    const content = document.createElement("div");
+    content.className = "map-feature-popup";
+    const title = document.createElement("strong");
+    title.textContent = name;
+    content.appendChild(title);
+    if (["way", "relation"].includes(props.originalGeometry)) {
+      const note = document.createElement("small");
+      note.textContent = "نقطة تقريبية داخل مساحة المعلم؛ تحقق منها قبل الاستخدام الميداني.";
+      content.appendChild(note);
+    }
+    if (props.source === "Overture Maps") {
+      const note = document.createElement("small");
+      note.textContent = "مصدر إضافي؛ تحقق من موضعه قبل الاستخدام الميداني.";
+      content.appendChild(note);
+    }
+    content.appendChild(makeButton("حفظ الموقع", function () {
+      popup.remove();
+      openLocationForm(null, point);
+    }, true));
+    const popup = new window.maplibregl.Popup({ closeButton: true, maxWidth: "240px" })
+      .setLngLat([point.lon, point.lat]).setDOMContent(content).addTo(map);
+  }
+
+  function handleMapClick(event) {
+    if (pickingPoint) {
+      const point = { lat: event.lngLat.lat, lon: event.lngLat.lng };
+      stopPicking();
+      const entry = savedLocations.find(function (item) { return item.id === editingId; });
+      openLocationForm(entry || null, point);
+      if (formDraft) {
+        document.getElementById("mapLocationName").value = formDraft.name;
+        document.getElementById("mapLocationAddress").value = formDraft.address;
+        document.getElementById("mapLocationCategory").value = formDraft.category;
+        formDraft = null;
+      }
+      return;
+    }
+    const clusters = map.getLayer("place-clusters") ?
+      map.queryRenderedFeatures(event.point, { layers: ["place-clusters"] }) : [];
+    if (clusters.length) {
+      const cluster = clusters[0];
+      map.getSource("offline-places").getClusterExpansionZoom(cluster.properties.cluster_id)
+        .then(function (zoom) {
+          map.easeTo({ center: cluster.geometry.coordinates, zoom: zoom, duration: 350 });
+        });
+      return;
+    }
+    const features = map.getLayer("place-points") ?
+      map.queryRenderedFeatures(event.point, { layers: ["place-points"] }) : [];
+    if (features.length) showMapFeature(features[0]);
+  }
+
+  function syncFullscreenButton() {
+    const active = document.fullscreenElement === document.getElementById("mapShell");
+    const button = document.getElementById("mapFullscreenBtn");
+    if (button) {
+      button.setAttribute("aria-pressed", String(active));
+      button.setAttribute("aria-label", active ? "الخروج من ملء الشاشة" : "ملء الشاشة");
+      button.title = active ? "الخروج من ملء الشاشة" : "ملء الشاشة";
+    }
+    const label = document.getElementById("mapFullscreenLabel");
+    if (label) label.textContent = active ? "خروج" : "ملء الشاشة";
+    requestAnimationFrame(function () { if (map) map.resize(); });
+  }
+
   async function initMap() {
     const container = document.getElementById("suezMap");
     if (!container) return;
@@ -442,6 +861,7 @@
     const infoUrl = container.dataset.infoUrl;
     const tilesUrl = container.dataset.tilesUrl;
     const glyphsUrl = container.dataset.glyphsUrl;
+    const boundaryUrl = container.dataset.boundaryUrl;
     const rtlUrl = container.dataset.rtlPluginUrl;
 
     try {
@@ -473,12 +893,14 @@
     if (map) {
       map.remove();
       map = null;
+      if (selectedMarker) selectedMarker.remove();
+      selectedMarker = null;
     }
 
     try {
       map = new window.maplibregl.Map({
         container: container,
-        style: buildStyle(currentTheme(), tilesUrl, glyphsUrl),
+        style: buildStyle(currentTheme(), tilesUrl, glyphsUrl, boundaryUrl),
         center: SUEZ_CENTER,
         zoom: 9,
         minZoom: 7,
@@ -501,10 +923,13 @@
       updateReadout();
       showLoading(false);
       setStatus("ready", "أوفلاين بالكامل");
+      loadLocations();
+      loadPlaceIndex();
     });
 
     map.on("move", updateReadout);
     map.on("zoom", updateReadout);
+    map.on("click", handleMapClick);
 
     let tileErrors = 0;
     map.on("error", function (e) {
@@ -532,6 +957,54 @@
   });
   document.getElementById("mapResetBtn")?.addEventListener("click", resetToGovernorate);
   document.getElementById("mapRetryBtn")?.addEventListener("click", initMap);
+  document.getElementById("mapPlacesBtn")?.addEventListener("click", function () {
+    const panel = document.getElementById("mapPlacesPanel");
+    showPlacesPanel(panel.classList.contains("hidden"));
+  });
+  document.getElementById("mapClosePanelBtn")?.addEventListener("click", function () {
+    showPlacesPanel(false);
+  });
+  document.getElementById("mapSearchInput")?.addEventListener("input", function () {
+    visibleResultLimit = 30;
+    renderPlaceLists();
+  });
+  document.getElementById("mapCategoryFilter")?.addEventListener("change", function () {
+    visibleResultLimit = 30;
+    renderPlaceLayers();
+    renderPlaceLists();
+  });
+  document.getElementById("mapMoreResultsBtn")?.addEventListener("click", function () {
+    visibleResultLimit += 30;
+    renderPlaceLists();
+  });
+  document.getElementById("mapAddPointBtn")?.addEventListener("click", function () {
+    closeLocationForm();
+    startPicking(null);
+  });
+  document.getElementById("mapCancelFormBtn")?.addEventListener("click", closeLocationForm);
+  document.getElementById("mapChangePointBtn")?.addEventListener("click", function () {
+    const entry = savedLocations.find(function (item) { return item.id === editingId; });
+    startPicking(entry || null);
+  });
+  document.getElementById("mapLocationForm")?.addEventListener("submit", submitLocation);
+  document.getElementById("mapFullscreenBtn")?.addEventListener("click", async function () {
+    const shell = document.getElementById("mapShell");
+    try {
+      if (document.fullscreenElement === shell) await document.exitFullscreen();
+      else if (shell.requestFullscreen) await shell.requestFullscreen();
+      else throw new Error("unsupported");
+    } catch (err) {
+      showPlacesPanel(true);
+      panelMessage("المتصفح لا يسمح بملء الشاشة. يمكنك الاستمرار في العرض العادي.", true);
+    }
+  });
+  document.addEventListener("fullscreenchange", syncFullscreenButton);
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && pickingPoint) {
+      stopPicking();
+      showPlacesPanel(true);
+    }
+  });
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", initMap);

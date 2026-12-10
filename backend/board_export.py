@@ -506,10 +506,23 @@ def _presentation_sections(sections):
     hidden = {SECTION_ADMIN_WORK, SECTION_RESTS, SECTION_TAQSEERA, SECTION_OUTSIDERS}
     out = [section for section in sections if section["name"] not in hidden]
     out.extend([
-        {"name": SECTION_ADMIN_WORK, "type": "admin", "rows": admin_rows},
+        {"name": SECTION_ADMIN_WORK, "type": "admin", "rows": admin_rows,
+         **({"departments": admin.get("departments")} if admin.get("departments") else {})},
         {"name": SECTION_OUTSIDERS, "type": "officers", "rows": outsiders},
     ])
     return out
+
+
+def _dept_coverage_label(dept):
+    name = dept.get("name") or ""
+    if dept.get("coverage_source") == "deputy":
+        return f"القائم بأعمال {name}"
+    return name if name.startswith("رئيس ") else f"رئيس {name}"
+
+
+def _dept_missing_label(dept):
+    reason = dept.get("head_absent_reason") or ""
+    return f"بدون تغطية ({reason})" if reason else "بدون تغطية"
 
 
 def _section_blocks(sec):
@@ -517,6 +530,53 @@ def _section_blocks(sec):
     ممتد على العمودين، وبعده صف لكل عنصر (أو «لا يوجد» لو فاضي)."""
     name, sec_type = sec["name"], sec["type"]
     rows = list(sec.get("rows") or [])
+    depts = list(sec.get("departments") or []) if name == SECTION_ADMIN_WORK else []
+
+    if name == SECTION_ADMIN_WORK and depts:
+        by_key = {}
+        order = []
+        for r in rows:
+            key = r.get("id") or id(r)
+            if key not in by_key:
+                by_key[key] = [_who(r) or "—", []]
+                order.append(key)
+            desc = _officer_desc(name, r)
+            if desc and desc != "—" and desc not in by_key[key][1]:
+                by_key[key][1].append(desc)
+        missing_rows = []
+        for dept in depts:
+            if dept.get("coverage_source") == "split":
+                for item in dept.get("coverings") or []:
+                    officer = item.get("officer") if item.get("available") else None
+                    if not officer:
+                        missing_rows.append((dept.get("name") or "—", "بدون تغطية " + (item.get("period_label") or "")))
+                        continue
+                    key = officer.get("id") or id(officer)
+                    if key not in by_key:
+                        by_key[key] = [_who(officer) or "—", []]
+                        order.append(key)
+                    label = f"متابعة أعمال {dept['name']} {item.get('period_label') or ''}".strip()
+                    if label not in by_key[key][1]:
+                        by_key[key][1].append(label)
+                continue
+            covering = dept.get("covering")
+            if covering:
+                key = covering.get("id") or id(covering)
+                if key not in by_key:
+                    by_key[key] = [_who(covering) or "—", []]
+                    order.append(key)
+                label = _dept_coverage_label(dept)
+                if label and label not in by_key[key][1]:
+                    by_key[key][1].append(label)
+            else:
+                missing_rows.append((dept.get("name") or "—", _dept_missing_label(dept)))
+        total_count = len(order) + len(missing_rows)
+        out = [(True, f"{name}  ({total_count})", None)]
+        for key in order:
+            out.append((False, by_key[key][0], " + ".join(by_key[key][1]) or "—"))
+        for dept_name, dept_status in missing_rows:
+            out.append((False, dept_name, dept_status))
+        return out
 
     out = [(True, f"{name}  ({len(rows)})", None)]
 
@@ -825,6 +885,7 @@ def _latest_content(board, command_priority=None):
     subcamp = rows(SECTION_SUBCAMP, "slots")
     outsiders = rows(SECTION_OUTSIDERS, "officers")
     admin = rows(SECTION_ADMIN_WORK, "admin")
+    admin_depts = next((s.get("departments") or [] for s in sections if s.get("name") == SECTION_ADMIN_WORK), [])
     great = rows(SECTION_GREAT, "slots")
     security = rows(SECTION_SECURITY, "slots")
 
@@ -1025,6 +1086,20 @@ def _latest_content(board, command_priority=None):
                 add_entry(person, "")
         else:
             add_entry(row, row.get("text") or "")
+    missing_dept_rows = []
+    for dept in admin_depts:
+        if dept.get("coverage_source") == "split":
+            for item in dept.get("coverings") or []:
+                officer = item.get("officer") if item.get("available") else None
+                if officer:
+                    add_entry(officer, f"متابعة أعمال {dept['name']} {item.get('period_label') or ''}".strip())
+                else:
+                    missing_dept_rows.append((dept.get("name") or "—", "بدون تغطية " + (item.get("period_label") or "")))
+            continue
+        if dept.get("covering"):
+            add_entry(dept["covering"], _dept_coverage_label(dept))
+        else:
+            missing_dept_rows.append((dept.get("name") or "—", _dept_missing_label(dept)))
     for title, values in ((SECTION_GREAT, great), (SECTION_SECURITY, security)):
         for index, value in enumerate(values):
             shift = str(value.get("shift") or ("صباحية" if index == 0 else "ليلية"))
@@ -1059,10 +1134,12 @@ def _latest_content(board, command_priority=None):
         # التقسيم الزمني للمعسكر الفرعي يُطبع مثل الأهداف: خلية الفترة
         # ممتدة رأسيًا، ولكل ضابط خلية مستقلة بدل جمعهما بعلامة «،».
         _append_side_group(right_flow, ([_cell(shift)], people), None, "right")
-    if right_entries:
+    if right_entries or missing_dept_rows:
         right_flow.append(_row([_cell(SECTION_ADMIN_WORK, 2, True)], "tailhead"))
     for name, description in right_entries:
         right_flow.append(_row([_cell(name), _cell(description)], "body"))
+    for dept_name, dept_status in missing_dept_rows:
+        right_flow.append(_row([_cell(dept_name), _cell(dept_status)], "body"))
 
     # الخوارج بتتكتب من تحت لفوق: آخر ضابط في آخر صف في الجدول وعنوان «الخوارج» فوق
     # أول واحد (نفس تقنية الكتل الخاصة)، والفراغ لو فيه بيفضل بين الطوارئ والخوارج.

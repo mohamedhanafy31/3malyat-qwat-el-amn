@@ -6,6 +6,15 @@
     <h2 id="targetModalTitle">تعيين</h2>
     <form id="targetForm" novalidate>
       <input type="hidden" id="tgEndpoint">
+      <fieldset id="tgDepartmentMode" class="hidden">
+        <legend>من يتولى القسم اليوم؟</legend>
+        <div class="seg-toggle" role="radiogroup" aria-label="تغطية القسم">
+          <label><input type="radio" name="tgDeptMode" value="default" checked><span>رئيس القسم</span></label>
+          <label><input type="radio" name="tgDeptMode" value="deputy"><span>ضابط بديل</span></label>
+          <label><input type="radio" name="tgDeptMode" value="split"><span>تقسيم اليوم</span></label>
+        </div>
+        <p class="hint">التغيير لهذا اليوم فقط، ولا يغيّر رئيس القسم المسجل في صفحة الأقسام.</p>
+      </fieldset>
       <label>الضابط المعيّن اليوم <small>واحد أو أكثر — اتركها فارغة لإلغاء التعيين</small>
         <select id="tgOfficers" multiple size="6"></select>
       </label>

@@ -72,10 +72,13 @@ def state_of(data, day):
     """حالة التأكيد لليوم: اتأكد إمتى ومين، وهل فيه تعديلات بعده."""
     entry = (data.get("day_confirm") or {}).get(day)
     rows = peek_day(data, day)
+    coverage = (data.get("day_department_deputies") or {}).get(day) or {}
     if not entry:
-        return {"confirmed": False, "at": None, "by": "", "pending": bool(rows),
+        return {"confirmed": False, "at": None, "by": "", "pending": bool(rows or coverage),
                 "count": len(rows)}
     pending = _fingerprint(rows) != _fingerprint(entry.get("rows") or [])
+    if "department_coverage" in entry:
+        pending = pending or _stable(coverage) != _stable(entry["department_coverage"])
     return {"confirmed": True, "at": entry.get("at"), "by": entry.get("by", ""),
             "pending": pending, "count": len(rows)}
 
@@ -101,7 +104,9 @@ def _stable(value):
 
 def _save_snapshot(data, day, rows, at, by):
     store = confirms(data)
-    store[day] = {"at": at, "by": by, "rows": copy.deepcopy(rows)}
+    coverage = (data.get("day_department_deputies") or {}).get(day) or {}
+    store[day] = {"at": at, "by": by, "rows": copy.deepcopy(rows),
+                  "department_coverage": copy.deepcopy(coverage)}
     from .store import known_days
     for old in _trimmed(known_days(data, "day_confirm"), day):
         store.pop(old, None)

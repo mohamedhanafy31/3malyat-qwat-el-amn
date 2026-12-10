@@ -22,8 +22,11 @@ from ..assignments import (
 )
 from ..auth import current_actor
 from ..board import (
-    ASSIGNMENT_SECTIONS, build_board, canonical_section_name, copy_section_rows, section_history, section_source,
-    move_assignment, place_assignment_after, set_slot_officers, set_target_officers,
+    ASSIGNMENT_SECTIONS, build_board, canonical_section_name, copy_section_rows,
+    missing_department_coverage, move_assignment, place_assignment_after,
+    section_history, section_source, set_department_coverage, set_department_dedicated,
+    set_department_deputy, set_slot_officers,
+    set_target_officers,
 )
 from ..board_export import build_docx, clinic_search_ids
 from ..constants import SECTION_OCCASIONAL, SERVICE_KINDS
@@ -308,6 +311,74 @@ def set_slot(day, section, shift):
     return with_data(mutate, around(day, -1, 0))
 
 
+@bp.put("/api/board/<day>/department/<dept_id>")
+def set_department_deputy_route(day, dept_id):
+    """تعيين (أو إزالة) بديل رئيس قسم ليوم محدد من اليومية التفصيلية."""
+    day = canonical_day(day)
+    if not day:
+        return jsonify({"error": "تاريخ غير صحيح."}), 400
+    payload = json_payload()
+    officer_ids = payload.get("officer_ids")
+    if officer_ids is None and "officer_id" in payload:
+        oid = str(payload.get("officer_id") or "").strip()
+        officer_ids = [oid] if oid else []
+
+    def mutate(data):
+        ok, err = day_status.check_open(data, day)
+        if not ok:
+            raise AbortRequest((jsonify({"error": err}), 409))
+        _dept, error, status = set_department_deputy(data, day, dept_id, officer_ids)
+        if error:
+            raise AbortRequest((jsonify({"error": error}), status))
+        return jsonify(build_board(data, day))
+
+    return with_data(mutate, around(day, -1, 0))
+
+
+@bp.put("/api/board/<day>/department/<dept_id>/coverage")
+def set_department_coverage_route(day, dept_id):
+    day = canonical_day(day)
+    if not day:
+        return jsonify({"error": "تاريخ غير صحيح."}), 400
+    payload = json_payload()
+
+    def mutate(data):
+        ok, err = day_status.check_open(data, day)
+        if not ok:
+            raise AbortRequest((jsonify({"error": err}), 409))
+        _dept, error, status = set_department_coverage(
+            data, day, dept_id, payload.get("mode"), payload.get("officer_ids"),
+            payload.get("periods"))
+        if error:
+            raise AbortRequest((jsonify({"error": error}), status))
+        return jsonify(build_board(data, day))
+
+    return with_data(mutate, around(day, -1, 0))
+
+
+@bp.patch("/api/board/<day>/department/<dept_id>/dedicated")
+def set_department_dedicated_route(day, dept_id):
+    day = canonical_day(day)
+    if not day:
+        return jsonify({"error": "تاريخ غير صحيح."}), 400
+    payload = json_payload()
+    if not isinstance(payload.get("dedicated"), bool):
+        return jsonify({"error": "حدد التفرغ بنعم أو لا."}), 400
+    officer_id = str(payload.get("officer_id") or "").strip()
+
+    def mutate(data):
+        ok, err = day_status.check_open(data, day)
+        if not ok:
+            raise AbortRequest((jsonify({"error": err}), 409))
+        _dept, error, status = set_department_dedicated(
+            data, day, dept_id, officer_id, payload["dedicated"])
+        if error:
+            raise AbortRequest((jsonify({"error": error}), status))
+        return jsonify(build_board(data, day))
+
+    return with_data(mutate, around(day, -1, 0))
+
+
 @bp.get("/api/board/<day>/confirm")
 def get_confirm(day):
     day = canonical_day(day)
@@ -347,13 +418,29 @@ def confirm_unconfirmed_days():
         available = set(Repos(data).days.assignment_dates())
         candidates = sorted(available if requested is None else
                             {str(day).strip() for day in requested if str(day).strip()})
-        summaries = []
+        to_confirm = []
         for day in candidates:
             if day not in available:
                 continue
             state = confirm_lib.state_of(data, day)
             if state.get("confirmed") and not state.get("pending"):
                 continue
+            to_confirm.append(day)
+
+        uncovered = []
+        for day in to_confirm:
+            missing = missing_department_coverage(data, day)
+            if missing:
+                uncovered.append((day, missing))
+        if uncovered:
+            details = "؛ ".join(f"{d}: {'، '.join(names)}" for d, names in uncovered)
+            raise AbortRequest((jsonify({
+                "error": f"لا يمكن التأكيد الجماعي لوجود أقسام بدون تغطية — {details}.",
+                "uncovered": [{"day": d, "departments": names} for d, names in uncovered],
+            }), 409))
+
+        summaries = []
+        for day in to_confirm:
             summary, events = confirm_lib.confirm_day(data, day, by)
             target_defaults.refresh_after_confirmation(data, day)
             for ev in events:
@@ -385,6 +472,12 @@ def confirm_day(day):
         ok, err = day_status.check_open(data, day)
         if not ok:
             raise AbortRequest((jsonify({"error": err}), 409))
+        missing = missing_department_coverage(data, day)
+        if missing:
+            raise AbortRequest((jsonify({
+                "error": f"لا يمكن تأكيد اليومية لعدم وجود تغطية للأقسام التالية: {'، '.join(missing)}.",
+                "missing_departments": missing,
+            }), 409))
         summary, events = confirm_lib.confirm_day(data, day, by)
         # البذر والتحديث التلقائي مسودة صامتة؛ سجل التغييرات يفضل خاص
         # باليومية التي أكدها المشغّل فقط.

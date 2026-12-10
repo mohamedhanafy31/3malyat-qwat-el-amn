@@ -151,6 +151,11 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6v6c0 5.2 3.6 9.9 9 11 5.4-1.1 9-5.8 9-11V6l-9-4Zm0 3 6 2.7V12c0 3.5-2.2 6.7-6 7.8-3.8-1.1-6-4.3-6-7.8V7.7L12 5Zm-1 3v3H8v2h3v3h2v-3h3v-2h-3V8h-2Z"/></svg>
         <span>قادة الأهداف</span>
       </a>
+      <a class="navbtn {{ 'active' if page == 'departments' }}" href="{{ url_for('pages.departments') }}"
+         {{ 'aria-current=page' if page == 'departments' }}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h8v7H3V4Zm10 0h8v7h-8V4ZM3 13h8v7H3v-7Zm10 0h8v7h-8v-7Z"/></svg>
+        <span>إدارة الأقسام والمناصب</span>
+      </a>
       <a class="navbtn {{ 'active' if page == 'courses' }}" href="{{ url_for('pages.courses') }}"
          {{ 'aria-current=page' if page == 'courses' }}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 8l10 5 8-4v6h2V8L12 3ZM6 12.5V17c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5l-6 3-6-3Z"/></svg>

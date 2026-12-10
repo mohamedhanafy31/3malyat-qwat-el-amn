@@ -3,9 +3,14 @@ from __future__ import annotations
 
 import re
 import sqlite3
+import uuid
 from pathlib import Path
 
 from flask import Blueprint, Response, jsonify
+
+from .. import changes, map_locations as saved_lib
+from ..store import AbortRequest, load_data, revision, stale_revision, with_data
+from ..utils import json_payload
 
 bp = Blueprint("map_api", __name__)
 
@@ -20,6 +25,77 @@ SUEZ_CENTER = [32.343133, 29.608620]
 
 _RANGE_RE = re.compile(r"^\d+-\d+$")
 _ALLOWED_FONTS = frozenset({"Noto Sans Regular", "Noto Sans Medium"})
+@bp.get("/api/map/locations")
+def saved_locations():
+    data = load_data(())
+    return jsonify({"locations": saved_lib.locations(data), "revision": revision(data, ())})
+
+
+def _check_revision(data, payload):
+    stale = stale_revision(data, payload.get("revision"), ())
+    if stale:
+        raise AbortRequest((jsonify({"error": "تغيّرت المواقع المحفوظة؛ حدّث القائمة ثم حاول مجددًا.",
+                                     "code": "stale_revision", "revision": stale}), 409))
+
+
+@bp.post("/api/map/locations")
+def add_location():
+    payload = json_payload()
+
+    def mutate(data):
+        _check_revision(data, payload)
+        entries = saved_lib.mutable_locations(data)
+        if len(entries) >= saved_lib.MAX_LOCATIONS:
+            raise AbortRequest((jsonify({"error": "وصلت قائمة المواقع إلى الحد الأقصى."}), 409))
+        fields, error = saved_lib.validate(payload)
+        if error:
+            raise AbortRequest((jsonify({"error": error}), 400))
+        entry = {"id": "MAP-" + uuid.uuid4().hex[:12], **fields}
+        entries.append(entry)
+        changes.record(data, "map_location", entry["id"], "create", after=dict(entry),
+                       text=f"إضافة موقع «{entry['name']}» إلى خريطة السويس")
+        return jsonify({"location": entry}), 201
+
+    return with_data(mutate, ())
+
+
+@bp.patch("/api/map/locations/<location_id>")
+def update_location(location_id):
+    payload = json_payload()
+
+    def mutate(data):
+        _check_revision(data, payload)
+        entry = next((item for item in saved_lib.mutable_locations(data) if item.get("id") == location_id), None)
+        if entry is None:
+            raise AbortRequest((jsonify({"error": "الموقع غير موجود."}), 404))
+        fields, error = saved_lib.validate(payload, entry)
+        if error:
+            raise AbortRequest((jsonify({"error": error}), 400))
+        before = dict(entry)
+        entry.update(fields)
+        changes.record(data, "map_location", location_id, "update", before=before,
+                       after=dict(entry), text=f"تعديل موقع «{entry['name']}» على خريطة السويس")
+        return jsonify({"location": entry})
+
+    return with_data(mutate, ())
+
+
+@bp.delete("/api/map/locations/<location_id>")
+def remove_location(location_id):
+    payload = json_payload()
+
+    def mutate(data):
+        _check_revision(data, payload)
+        entries = saved_lib.mutable_locations(data)
+        entry = next((item for item in entries if item.get("id") == location_id), None)
+        if entry is None:
+            raise AbortRequest((jsonify({"error": "الموقع غير موجود."}), 404))
+        entries.remove(entry)
+        changes.record(data, "map_location", location_id, "delete", before=dict(entry),
+                       text=f"حذف موقع «{entry['name']}» من خريطة السويس")
+        return jsonify({"ok": True})
+
+    return with_data(mutate, ())
 
 
 @bp.get("/api/map/info")

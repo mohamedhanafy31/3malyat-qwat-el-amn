@@ -37,6 +37,8 @@ ROUTES = [
     (r"^(POST|PATCH|DELETE) /api/rest-suspensions", "تعديل وقف الراحات"),
     (r"^(POST|PATCH|DELETE) /api/inspection-schedule", "تعديل جدول التفتيش"),
     (r"^PATCH /api/command", "تعديل بيانات القيادة"),
+    (r"^PUT /api/departments/", "تعديل الأقسام والمناصب"),
+    (r"^PUT /api/target-commanders/", "تعديل قادة الأهداف"),
     (r"^POST /api/day-status/", "تغيير حالة اليوم"),
     (r"^POST /api/day-files/", "تحديث الملفات اليومية"),
     (r"^(POST|PATCH|DELETE) /api/print-collections", "تعديل مجموعات الطباعة"),

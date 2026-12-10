@@ -167,6 +167,55 @@ const OFFICER_VIEWS = {
 
 const OUTSIDER_HEAD = ["الضابط", "الحالة", "التفاصيل"];
 const ADMIN_HEAD = ["الضابط", "العمل"];
+const DEPT_ADMIN_HEAD = ["القسم", "رئيس القسم", "القائم بالعمل اليوم", "الإجراء"];
+
+function adminDeptRow(dept) {
+  const head = dept.head ? chips([dept.head], "h") : `<span class="muted">شاغر</span>`;
+  const members = dept.members?.length
+    ? `<small class="board-dept-members">أعضاء: ${dept.members.map(m => esc(shortLabel(m))).join("، ")}</small>`
+    : "";
+  let covering = "";
+  if (dept.coverage_source === "split") {
+    covering = (dept.coverings || []).map(item => departmentCovering(item, dept)).join("<br>");
+  } else if (dept.covering) {
+    const tag = dept.coverage_source === "deputy"
+      ? `<small class="board-dept-role">بالنيابة</small>`
+      : `<small class="board-dept-role">رئيس القسم</small>`;
+    covering = departmentCovering((dept.coverings || [])[0], dept, tag);
+  } else if (dept.deputy && dept.deputy_available === false) {
+    const why = dept.deputy_absent_reason ? ` (${esc(dept.deputy_absent_reason)})` : "";
+    covering = `<span class="chip err">بدون تغطية</span><small class="board-dept-role">البديل المختار ${esc(shortLabel(dept.deputy))} غير متواجد${why}</small>`;
+  } else {
+    const why = dept.head_absent_reason ? ` <small class="board-dept-role">(${esc(dept.head_absent_reason)})</small>` : "";
+    covering = `<span class="chip err">بدون تغطية</span>${why}`;
+  }
+  return `<tr class="${dept.missing_coverage ? "vacant has-missing-coverage" : ""}">
+    <td class="name"><strong>${esc(dept.name)}</strong>${members}</td>
+    <td class="wrap">${head}</td>
+    <td class="wrap">${covering}</td>
+    <td class="col-actions"><div class="actions">
+      <button class="mini${dept.missing_coverage ? " ok" : ""}" data-action="openDepartmentDeputyAssign"
+        data-id="${esc(dept.id)}" data-extra="${dataAttr({name: dept.name, mode: dept.mode,
+          coverage_source: dept.coverage_source, periods: dept.periods,
+          officers: dept.coverings?.map(item => item.officer).filter(Boolean) || []})}">
+        تغيير المسؤول</button>
+    </div></td></tr>`;
+}
+
+function departmentCovering(item, dept, roleTag = "") {
+  if (!item?.officer) return `<span class="chip err">بدون تغطية</span>`;
+  const officer = item.officer;
+  const label = item.period_label ? `<small class="board-dept-role">${esc(item.period_label)}</small>` : roleTag;
+  if (!item.available) return `${chips([officer], "m")}${label}<small class="board-dept-role">غير متواجد</small>`;
+  const disabled = item.has_service ? " disabled" : "";
+  const title = item.has_service ? "الضابط معيّن لخدمة، فلا يمكن اعتباره متفرغًا للقسم" : "";
+  const service = item.has_service ? `<small class="board-dept-role">عليه خدمة؛ تظهر الخدمة ومتابعة القسم في عمل بالإدارة</small>` : "";
+  return `<div class="board-dept-covering">${chips([officer], "m")}${label}
+    <label class="board-dept-dedicated" title="${esc(title)}">
+      <input type="checkbox" data-dept-dedicated data-dept-id="${esc(dept.id)}"
+        data-officer-id="${esc(officer.id)}" ${item.dedicated ? "checked" : ""}${disabled}>
+      <span>متفرغ للقسم</span></label>${service}</div>`;
+}
 
 function adminRow(row) {
   if (row.fixedSection) {
@@ -288,7 +337,7 @@ function presentationSections(sections) {
     }
   }
   return sections.filter(section => !["عمل بالإدارة", "الراحات", "التقصيرات", "الخوارج"].includes(section.name))
-    .concat([{name: "عمل بالإدارة", type: "admin", rows: adminRows},
+    .concat([{name: "عمل بالإدارة", type: "admin", rows: adminRows, departments: admin.departments || []},
              {name: "الخوارج", type: "outsiders", rows: outsiderRows}]);
 }
 
@@ -301,7 +350,18 @@ function sectionCard(sec) {
     const [head, render] = OFFICER_VIEWS[sec.name];
     body = count ? cardTable(head, sec.rows.map(render)) : emptyState({compact: true, title: "لا يوجد أحد في هذا القسم"});
   } else if (sec.type === "admin") {
-    body = count ? cardTable(ADMIN_HEAD, sec.rows.map(adminRow)) : emptyState({compact: true, title: "لا يوجد أحد في هذا القسم"});
+    const depts = sec.departments || [];
+    const officerPart = count ? cardTable(ADMIN_HEAD, sec.rows.map(adminRow)) : "";
+    const deptPart = depts.length ? `<div class="board-dept-sub">
+      <div class="board-dept-subhead">
+        <strong>إدارة الأقسام</strong>
+        <span class="mcount">${depts.length}</span>
+      </div>
+      ${cardTable(DEPT_ADMIN_HEAD, depts.map(adminDeptRow))}
+    </div>` : "";
+    body = (officerPart || deptPart)
+      ? `${officerPart}${deptPart}`
+      : emptyState({compact: true, title: "لا يوجد أحد في هذا القسم"});
   } else if (sec.type === "outsiders") {
     body = count ? outsiderGroupsView(sec.rows) : emptyState({compact: true, title: "لا يوجد أحد في هذا القسم"});
   } else if (sec.type === "targets") {
@@ -898,6 +958,9 @@ function _openAssignModal(endpoint, title, extra, showCommanderNote, allowSplit 
   fillMulti($("#tgOfficers"), choices, (extra.officers || []).map(o => o.id));
   // تقسيم التغطية بالوقت للأهداف والمعسكر الفرعي بس (مش ضابط عظيم/أمن الإدارة)
   $("#tgSplitWrap").classList.toggle("hidden", !allowSplit);
+  $("#tgDepartmentMode").classList.add("hidden");
+  $("#tgSplit").closest("label").classList.remove("hidden");
+  $("#tgOfficers").closest("label").classList.remove("hidden");
   const [first, second] = extra.periods || [];
   const pick = (el, chosen) => {
     el.innerHTML = choices.map(p =>
@@ -954,9 +1017,52 @@ function openSlotAssign(section, extra) {
 }
 ACTIONS.openSlotAssign = (section, extra) => openSlotAssign(section, extra);
 
+function openDepartmentDeputyAssign(deptId, extra) {
+  const currentOfficers = extra.coverage_source === "deputy" || extra.mode === "split"
+    ? (extra.officers || []) : [];
+  _openAssignModal(
+    `/api/board/${DAY}/department/${encodeURIComponent(deptId)}/coverage`,
+    `تغطية «${extra.name || ""}»`, {...extra, officers: currentOfficers}, false, true);
+  $("#tgDepartmentMode").classList.remove("hidden");
+  $("#tgSplit").closest("label").classList.add("hidden");
+  const mode = extra.mode === "split" ? "split" :
+    extra.coverage_source === "deputy" ? "deputy" : "default";
+  $("#tgDepartmentMode").querySelector(`[value="${mode}"]`).checked = true;
+  syncDepartmentMode();
+}
+ACTIONS.openDepartmentDeputyAssign = (deptId, extra) => openDepartmentDeputyAssign(deptId, extra);
+
+function syncDepartmentMode() {
+  if ($("#tgDepartmentMode").classList.contains("hidden")) return;
+  const mode = $("#tgDepartmentMode").querySelector("input:checked")?.value || "default";
+  $("#tgSplitWrap").classList.toggle("hidden", mode !== "split");
+  $("#tgSplit").checked = mode === "split";
+  syncSplitFields();
+  $("#tgOfficers").closest("label").classList.toggle("hidden", mode !== "deputy");
+}
+$("#tgDepartmentMode").querySelectorAll("input").forEach(input => input.addEventListener("change", syncDepartmentMode));
+
+document.addEventListener("change", async event => {
+  const input = event.target.closest("[data-dept-dedicated]");
+  if (!input) return;
+  const out = await api(`/api/board/${DAY}/department/${encodeURIComponent(input.dataset.deptId)}/dedicated`,
+    jsonReq("PATCH", {officer_id: input.dataset.officerId, dedicated: input.checked}));
+  if (!out) { input.checked = !input.checked; return; }
+  BOARD = out; render(); showToast("تم تحديث تفرغ ضابط القسم");
+});
+
 $("#targetForm").onsubmit = async e => {
   e.preventDefault();
+  const endpoint = $("#tgEndpoint").value;
   const body = {officer_ids: readMulti($("#tgOfficers"))};
+  const isDepartment = endpoint.includes("/department/");
+  if (isDepartment) {
+    body.mode = $("#tgDepartmentMode").querySelector("input:checked")?.value || "default";
+    if (body.mode === "deputy" && body.officer_ids.length !== 1) {
+      showToast("اختر ضابطًا واحدًا يتولى القسم بدلًا من الرئيس", true); return;
+    }
+    if (body.mode === "default") body.officer_ids = [];
+  }
   if (!$("#tgSplitWrap").classList.contains("hidden")) {
     if ($("#tgSplit").checked) {
       const first = $("#tgFirst").value, second = $("#tgSecond").value;

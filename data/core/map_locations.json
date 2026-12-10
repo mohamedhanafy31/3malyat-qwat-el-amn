@@ -1,0 +1,13 @@
+{
+  "map_locations": [
+    {
+      "id": "suez-security-forces-nasser",
+      "name": "إدارة قوات الأمن",
+      "address": "شارع ناصر، السويس",
+      "category": "إدارة",
+      "lat": 29.9723461247234,
+      "lon": 32.52351360844557,
+      "verification": "user_set"
+    }
+  ]
+}
