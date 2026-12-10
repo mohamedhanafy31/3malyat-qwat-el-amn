@@ -1,0 +1,299 @@
+{
+  "campaign": {
+    "lorries": {
+      "LOR-1": {
+        "vehicle_id": "VEH-012",
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-090",
+          "display": "محمد خيري الفلكي"
+        },
+        "attached": [
+          {
+            "name": "حمله تفتيش عتاقه"
+          }
+        ]
+      },
+      "LOR-2": {
+        "vehicle_id": "VEH-008",
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-071",
+          "display": "مصطفي عبد العزيز مصطفى"
+        }
+      },
+      "LOR-3": {
+        "vehicle_id": "VEH-018",
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-104",
+          "display": "كريم احمد محمد"
+        }
+      },
+      "LOR-4": {
+        "vehicle_id": "VEH-018",
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-104",
+          "display": "كريم احمد محمد"
+        }
+      }
+    },
+    "services": {
+      "AS-0008": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-010",
+            "personnel_ids": [
+              "IND-133"
+            ],
+            "officer_ids": []
+          }
+        ]
+      },
+      "AS-0010": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-010",
+            "personnel_ids": [],
+            "officer_ids": []
+          }
+        ]
+      },
+      "AS-0005": {
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-177",
+          "display": "محمد عطية محمد"
+        },
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-013",
+            "personnel_ids": [
+              "IND-128"
+            ],
+            "officer_ids": [
+              "OFF-036"
+            ]
+          }
+        ]
+      },
+      "AS-0002": {
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-067",
+          "display": "محمود عبد العاطي ابراهيم"
+        },
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-046",
+            "personnel_ids": [
+              "IND-125",
+              "IND-120"
+            ],
+            "officer_ids": [
+              "OFF-027",
+              "OFF-043"
+            ]
+          }
+        ]
+      },
+      "AS-0003": {
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-030",
+          "display": "احمد فاروق عزام"
+        }
+      },
+      "AS-0004": {
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-018",
+          "display": "صلاح احمد صلاح"
+        }
+      },
+      "AS-0006": {
+        "driver": {
+          "kind": "text",
+          "id": "",
+          "name": "محمد احمد نزيه محمد عبدالعزيز"
+        },
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-035",
+            "personnel_ids": [
+              "IND-044"
+            ],
+            "officer_ids": []
+          }
+        ]
+      },
+      "AS-0007": {
+        "driver": {
+          "kind": "text",
+          "name": "باهر محمد سعد"
+        },
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-068",
+            "personnel_ids": [
+              "IND-022"
+            ],
+            "officer_ids": []
+          }
+        ]
+      },
+      "AS-0009": {
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-069",
+          "display": "نور محمد"
+        }
+      }
+    },
+    "daily": {
+      "CD-001": {
+        "vehicle_id": "VEH-031",
+        "driver": {
+          "kind": "text",
+          "name": "محمد عبد الرحمن دسوقي"
+        }
+      },
+      "CD-002": {
+        "vehicle_id": "VEH-030",
+        "driver": {
+          "kind": "text",
+          "name": "محمد عباس عبد المقصود"
+        }
+      },
+      "CD-008": {
+        "vehicle_id": "VEH-036",
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-162",
+          "display": "محمود علي محمد"
+        }
+      },
+      "CD-003": {
+        "vehicle_id": "VEH-033",
+        "driver": {
+          "kind": "text",
+          "id": "",
+          "name": "طارق علي شحاتة سيد"
+        }
+      },
+      "CD-004": {
+        "vehicle_id": "VEH-032",
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-010",
+          "display": "محمود سعيد محمد"
+        }
+      },
+      "CD-005": {
+        "vehicle_id": "VEH-003",
+        "driver": {
+          "kind": "text",
+          "id": "",
+          "name": "يحي غريب عطية"
+        }
+      },
+      "CD-006": {
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-005",
+          "display": "استيفن مجدي وليم"
+        }
+      }
+    },
+    "posts": {
+      "CP-001": {
+        "vehicle_id": "VEH-004",
+        "plate_text": "3279ب13",
+        "type_text": "مايك ايفكو"
+      },
+      "CP-002": {
+        "vehicle_id": "VEH-056",
+        "plate_text": "5292ب12",
+        "type_text": "مدرعه مرسيدس"
+      },
+      "CP-003": {
+        "vehicle_id": "VEH-028",
+        "plate_text": "5111 ب12",
+        "type_text": "بيك اب شفورلية"
+      },
+      "CP-004": {
+        "vehicle_id": "VEH-027",
+        "plate_text": "2442ب17",
+        "type_text": "بيك اب نيسان"
+      },
+      "CP-005": {
+        "vehicle_id": "VEH-001",
+        "plate_text": "8444ب12",
+        "type_text": "مايك ايفكو"
+      },
+      "CP-013": {
+        "vehicle_id": "VEH-002",
+        "plate_text": "4222 ب15",
+        "type_text": "مدرعة بانسير"
+      },
+      "CP-014": {
+        "vehicle_id": "VEH-029",
+        "plate_text": "4996 ب12",
+        "type_text": "بيك اب شفورلية"
+      },
+      "CP-008": {
+        "vehicle_id": "VEH-055",
+        "plate_text": "6116ب12",
+        "type_text": "المدرعه الفهد"
+      },
+      "CP-010": {
+        "vehicle_id": "VEH-057",
+        "plate_text": "1193ب11",
+        "type_text": "مدرعة بانسير",
+        "driver_text": "مجند قوات امن صبح .ليل"
+      },
+      "CP-011": {
+        "vehicle_id": "VEH-058",
+        "plate_text": "8411 ب16",
+        "type_text": "مدرعة بانسيرا"
+      },
+      "CP-012": {
+        "vehicle_id": "VEH-059",
+        "plate_text": "9545ب13",
+        "type_text": "مدرعة كوجر"
+      }
+    },
+    "plates": {
+      "rows": [
+        [
+          "ب13/9416",
+          "ب14/7895",
+          "ب15/5217",
+          "ب13/9186",
+          "ب11/4822",
+          "ب13/8633",
+          "ب13/8563"
+        ],
+        [
+          "ب15/1168",
+          "ب13/8965",
+          "ب12/1152",
+          "ب13/8563",
+          "ب12/4997",
+          "ب18/1397",
+          "ب12/2723"
+        ],
+        [
+          "ب12/5986",
+          "ب13/8965",
+          "ب11/4313",
+          "ب15/7818",
+          "ب11/1564",
+          "ب12/4997",
+          "ب14/9556"
+        ]
+      ]
+    }
+  }
+}

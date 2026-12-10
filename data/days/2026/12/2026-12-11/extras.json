@@ -44,5 +44,72 @@
     "ports": 1,
     "ops_signer_id": "IND-104",
     "excluded_officer_ids": []
+  },
+  "department_deputies": {
+    "DEPT-010": {
+      "mode": "split",
+      "officer_ids": [
+        "OFF-048",
+        "OFF-015"
+      ],
+      "periods": [
+        {
+          "officer_id": "OFF-048",
+          "until": "16:00"
+        },
+        {
+          "officer_id": "OFF-015",
+          "from": "16:00"
+        }
+      ],
+      "dedicated_ids": [
+        "OFF-048"
+      ]
+    },
+    "DEPT-011": {
+      "mode": "split",
+      "officer_ids": [
+        "OFF-048",
+        "OFF-018"
+      ],
+      "periods": [
+        {
+          "officer_id": "OFF-048",
+          "until": "16:00"
+        },
+        {
+          "officer_id": "OFF-018",
+          "from": "16:00"
+        }
+      ],
+      "dedicated_ids": []
+    },
+    "DEPT-012": {
+      "mode": "split",
+      "officer_ids": [
+        "OFF-048",
+        "OFF-012"
+      ],
+      "periods": [
+        {
+          "officer_id": "OFF-048",
+          "until": "16:00"
+        },
+        {
+          "officer_id": "OFF-012",
+          "from": "16:00"
+        }
+      ],
+      "dedicated_ids": []
+    },
+    "DEPT-006": {
+      "mode": "head",
+      "officer_ids": [],
+      "periods": [],
+      "dedicated_ids": [
+        "OFF-025"
+      ],
+      "legacy_deputy": null
+    }
   }
 }

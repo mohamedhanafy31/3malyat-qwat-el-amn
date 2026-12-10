@@ -1,0 +1,42 @@
+{
+  "weekly_rest_seeded": true,
+  "target_defaults": {
+    "source_day": "2026-09-28",
+    "confirmed_at": "2026-09-29T04:39:29",
+    "targets": {
+      "مشرف الأهداف": [
+        "OFF-009"
+      ],
+      "سوميد": [],
+      "أنابيب البترول": [],
+      "عيون موسي": [],
+      "مصر للبترول": [],
+      "كهرباء عتاقة": [],
+      "كهرباء السخنة": [],
+      "هلة المحجر": []
+    },
+    "modified": true
+  },
+  "import": {
+    "at": "sep-refactor2",
+    "batch": "sep-refactor2",
+    "derived": false,
+    "sources": [
+      {
+        "path": "2026/9/29/29.docx",
+        "sha1": "fb2b364b4376b14faca91bcf34bfbbedc80c846d",
+        "type": "board"
+      },
+      {
+        "path": "2026/9/29/اعداد الخدمات يوم 29-9-2026.xlsx",
+        "sha1": "63f26df0aa634926a93d01f3bdcd269ff13eab79",
+        "type": "counts"
+      },
+      {
+        "path": "2026/9/29/29-9-2026.docx",
+        "sha1": "ad467e632f1923ff8a87bbaca78cc30ae4eb1c41",
+        "type": "roster"
+      }
+    ]
+  }
+}
