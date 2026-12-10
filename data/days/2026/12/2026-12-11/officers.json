@@ -1,12 +1,5 @@
 {
   "officer_states": {
-    "OFF-043": {
-      "taqseera": false,
-      "status": "",
-      "note": "",
-      "extra": "متابعة اعمال الماليات",
-      "admin_work": true
-    },
     "OFF-011": {
       "taqseera": false,
       "status": "",
@@ -18,7 +11,7 @@
       "taqseera": false,
       "status": "",
       "note": "",
-      "extra": "متابعة اعمال الشئون الادارية وشئون المجندين ومأمور السجن العسكري",
+      "extra": "شئون المجندين ومأمور السجن العسكري",
       "admin_work": true
     },
     "OFF-010": {
