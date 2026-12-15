@@ -11,6 +11,8 @@
 المعتمدة مش المسوّدات.
 """
 from copy import deepcopy
+from datetime import datetime
+from uuid import uuid4
 from flask import Blueprint, jsonify, request, send_file
 
 from .. import changes
@@ -48,12 +50,13 @@ def get_board(day):
 
     scope = around(day, -1, 0)
     data = load_data(scope)
+    current_revision = revision(data, [day])
     pending = needs_prepare(data, day, include_inspections=True)
     preview = deepcopy(data)
     if pending:
         prepare(preview, day, include_inspections=True)
     payload = build_board(preview, day)
-    payload.update(revision=revision(data, [day]), preparation_pending=pending)
+    payload.update(revision=current_revision, preparation_pending=pending)
     return jsonify(payload)
 
 
@@ -125,6 +128,94 @@ def export_board_docx(day):
     buf = build_docx(board, clinic_search_ids(preview, day), command_priority_map(preview, day))
     return send_file(buf, as_attachment=True, download_name=f"اليومية التفصيلية {day}.docx",
                      mimetype="application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+
+
+def _board_note_text(payload):
+    text = payload.get("text")
+    if not isinstance(text, str):
+        raise AbortRequest((jsonify({"error": "اكتب نص الملاحظة."}), 400))
+    text = text.replace("\r\n", "\n").strip()
+    if not text or "\x00" in text:
+        raise AbortRequest((jsonify({"error": "اكتب نص ملاحظة صالحًا."}), 400))
+    if len(text) > 500:
+        raise AbortRequest((jsonify({"error": "الملاحظة أطول من 500 حرف."}), 400))
+    return text
+
+
+def _check_board_note_write(data, day, payload):
+    stale = stale_revision(data, payload.get("revision"), [day])
+    if stale:
+        raise AbortRequest((jsonify({"code": "stale_revision", "revision": stale,
+                                     "error": "البيانات تغيّرت؛ أعد تحميل اليوم."}), 409))
+    ok, error = day_status.check_open(data, day)
+    if not ok:
+        raise AbortRequest((jsonify({"error": error}), 409))
+
+
+def _board_notes_result(data, day):
+    return jsonify({"notes": (data.get("day_board_notes") or {}).get(day) or []})
+
+
+@bp.post("/api/board/<day>/notes")
+def add_board_note(day):
+    day = canonical_day(day)
+    if not day:
+        return jsonify({"error": "تاريخ غير صحيح."}), 400
+    payload = json_payload()
+
+    def mutate(data):
+        _check_board_note_write(data, day, payload)
+        text = _board_note_text(payload)
+        notes = data.setdefault("day_board_notes", {}).setdefault(day, [])
+        if len(notes) >= 100:
+            raise AbortRequest((jsonify({"error": "وصلت ملاحظات اليوم إلى الحد الأقصى (100)."}), 409))
+        notes.append({"id": uuid4().hex, "text": text,
+                      "by": current_actor()["display_name"],
+                      "at": datetime.now().isoformat(timespec="seconds")})
+        return _board_notes_result(data, day), 201
+
+    return with_data(mutate, [day])
+
+
+@bp.patch("/api/board/<day>/notes/<note_id>")
+def edit_board_note(day, note_id):
+    day = canonical_day(day)
+    if not day:
+        return jsonify({"error": "تاريخ غير صحيح."}), 400
+    payload = json_payload()
+
+    def mutate(data):
+        _check_board_note_write(data, day, payload)
+        notes = (data.get("day_board_notes") or {}).get(day) or []
+        note = next((item for item in notes if item.get("id") == note_id), None)
+        if note is None:
+            raise AbortRequest((jsonify({"error": "الملاحظة غير موجودة."}), 404))
+        note["text"] = _board_note_text(payload)
+        note["edited_at"] = datetime.now().isoformat(timespec="seconds")
+        return _board_notes_result(data, day)
+
+    return with_data(mutate, [day])
+
+
+@bp.delete("/api/board/<day>/notes/<note_id>")
+def delete_board_note(day, note_id):
+    day = canonical_day(day)
+    if not day:
+        return jsonify({"error": "تاريخ غير صحيح."}), 400
+    payload = json_payload()
+
+    def mutate(data):
+        _check_board_note_write(data, day, payload)
+        notes = (data.get("day_board_notes") or {}).get(day) or []
+        note = next((item for item in notes if item.get("id") == note_id), None)
+        if note is None:
+            raise AbortRequest((jsonify({"error": "الملاحظة غير موجودة."}), 404))
+        notes.remove(note)
+        if not notes:
+            data.get("day_board_notes", {}).pop(day, None)
+        return _board_notes_result(data, day)
+
+    return with_data(mutate, [day])
 
 
 @bp.post("/api/assignments/<day>")

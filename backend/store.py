@@ -160,6 +160,8 @@ DAY_SECTIONS = {
     "day_dry_meals": "dry_meals",
     # بدلاء رؤساء الأقسام المحددين يوميًا (مغطى من اليومية التفصيلية).
     "day_department_deputies": "department_deputies",
+    # ملاحظات تشغيلية لواجهة «مراجعة اليوم» فقط، وليست جزءًا من ورقة التصدير.
+    "day_board_notes": "board_notes",
 }
 
 

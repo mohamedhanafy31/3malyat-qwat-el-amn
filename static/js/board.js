@@ -2,6 +2,7 @@
    اسم الخدمة حر بيكتبه المشغّل على الخانة نفسها، والتصنيف (خارجية/داخلية/
    حراسات/طبية) بيتحدد معاه — مفيش كتالوج منفصل يتربط بيه. */
 let BOARD = null, DAY = null;
+let NOTE_EDIT_ID = null;
 let SECTION_HISTORY = null, SECTION_HISTORY_TIMER = null, SECTION_HISTORY_SEQ = 0;
 let SELECTED_ROW_ID = null, MOVING_ROW = false, ENTRY_AFTER_ID = null;
 
@@ -405,8 +406,8 @@ const LEVEL_ORDER = ["critical", "warning", "info"];
 const LEVEL_LABEL = {critical: "تحذير حرج", warning: "تحذير", info: "معلومة"};
 const LEVEL_CLS = {critical: "err", warning: "taq", info: "w"};
 
-function warningsCard(list) {
-  if (!list?.length) return "";
+function warningsCard(list, notes = [], notesEditable = true) {
+  list = list || [];
   const groups = LEVEL_ORDER.map(lv => ({lv, items: list.filter(w => (w.level || "info") === lv)}))
     .filter(g => g.items.length);
   const body = groups.map(g => `
@@ -418,7 +419,25 @@ function warningsCard(list) {
           <span class="chip taq">${esc(w.kind)}</span> ${esc(w.text)}</li>`).join("")}</ul>
     </div>`).join("");
   const folded = warningsFolded();
-  const chips = groups.map(g => `<span class="chip ${LEVEL_CLS[g.lv]}">${LEVEL_LABEL[g.lv]} <b>${g.items.length}</b></span>`).join("");
+  const chips = `<span class="chip w">ملاحظات <b>${notes.length}</b></span>`
+    + groups.map(g => `<span class="chip ${LEVEL_CLS[g.lv]}">${LEVEL_LABEL[g.lv]} <b>${g.items.length}</b></span>`).join("");
+  const noteItems = notes.length ? `<ul class="board-note-list">${notes.map(note => `
+    <li class="board-note-item">
+      <p>${esc(note.text)}</p>
+      <div class="board-note-meta"><span>${esc(note.by || "")}</span>
+        ${notesEditable ? `<span class="board-note-actions">
+          <button type="button" class="mini" data-action="editBoardNote" data-id="${esc(note.id)}">تعديل</button>
+          <button type="button" class="mini danger" data-action="deleteBoardNote" data-id="${esc(note.id)}">حذف</button>
+        </span>` : ""}</div>
+    </li>`).join("")}</ul>` : `<p class="muted board-note-empty">لا توجد ملاحظات لهذا اليوم.</p>`;
+  const noteForm = notesEditable ? `<form id="boardNoteForm" class="board-note-form">
+    <label for="boardNoteText">${NOTE_EDIT_ID ? "تعديل الملاحظة" : "إضافة ملاحظة"}</label>
+    <textarea id="boardNoteText" maxlength="500" rows="2" required
+      placeholder="اكتب ملاحظة للمراجعة الداخلية فقط"></textarea>
+    <div class="actions"><button type="submit" class="mini primary">${NOTE_EDIT_ID ? "حفظ التعديل" : "حفظ الملاحظة"}</button>
+      ${NOTE_EDIT_ID ? `<button type="button" class="mini" data-action="cancelBoardNoteEdit">إلغاء</button>` : ""}
+      <small class="muted">تظهر هنا فقط ولا تُطبع في التصدير.</small></div>
+  </form>` : "";
   return `<div class="alert-card warn-card${folded ? " is-folded" : ""}">
     <button type="button" class="warn-toggle" data-action="toggleWarnings"
       aria-expanded="${!folded}" aria-label="${folded ? "إظهار" : "إخفاء"} مراجعة اليوم">
@@ -427,7 +446,10 @@ function warningsCard(list) {
       <span class="warn-chips">${chips}</span>
       <span class="muted warn-hint">${folded ? "اضغط للعرض" : "للفت النظر لا للمنع"}</span>
       <span class="warn-chevron" aria-hidden="true">${icon("chevron-down")}</span></button>
-    ${folded ? "" : `<div class="warn-body">${body}</div>`}</div>`;
+    ${folded ? "" : `<div class="warn-body">
+      <div class="warn-group board-note-group"><div class="warn-group-head"><span class="chip w">ملاحظات اليوم</span>
+        <span class="muted">${notes.length}</span></div>${noteItems}${noteForm}</div>
+      ${body}</div>`}</div>`;
 }
 
 /* طي «مراجعة اليوم» — الاختيار بيتحفظ في المتصفح ويفضل بين الأيام. */
@@ -438,6 +460,47 @@ ACTIONS.toggleWarnings = () => {
   try { localStorage.setItem("board.warningsFolded", warningsFolded() ? "0" : "1"); } catch {}
   render();
 };
+
+ACTIONS.editBoardNote = id => {
+  const note = (BOARD?.board_notes || []).find(item => item.id === id);
+  if (!note || !BOARD.board_notes_editable) return;
+  NOTE_EDIT_ID = id;
+  if (warningsFolded()) {
+    try { localStorage.setItem("board.warningsFolded", "0"); } catch {}
+  }
+  render();
+  const field = $("#boardNoteText");
+  field.value = note.text;
+  field.focus();
+};
+ACTIONS.cancelBoardNoteEdit = () => { NOTE_EDIT_ID = null; render(); };
+
+ACTIONS.deleteBoardNote = async id => {
+  const note = (BOARD?.board_notes || []).find(item => item.id === id);
+  if (!note || !BOARD.board_notes_editable) return;
+  if (!(await confirmDialog({title: "حذف الملاحظة", body: "هل تريد حذف هذه الملاحظة من اليوم؟",
+    confirmLabel: "حذف الملاحظة"}))) return;
+  const day = DAY;
+  const out = await api(`/api/board/${day}/notes/${encodeURIComponent(id)}`,
+    jsonReq("DELETE", {revision: BOARD.revision}));
+  if (!out || DAY !== day) return;
+  if (NOTE_EDIT_ID === id) NOTE_EDIT_ID = null;
+  await loadDay(day); showToast("تم حذف الملاحظة");
+};
+
+document.addEventListener("submit", async event => {
+  if (event.target.id !== "boardNoteForm") return;
+  event.preventDefault();
+  const field = event.target.querySelector("#boardNoteText");
+  const text = field.value.trim();
+  if (!text) { field.focus(); return; }
+  const day = DAY, editId = NOTE_EDIT_ID;
+  const endpoint = `/api/board/${day}/notes${editId ? `/${encodeURIComponent(editId)}` : ""}`;
+  const out = await api(endpoint, jsonReq(editId ? "PATCH" : "POST", {text, revision: BOARD.revision}));
+  if (!out || DAY !== day) return;
+  NOTE_EDIT_ID = null;
+  await loadDay(day); showToast(editId ? "تم تعديل الملاحظة" : "تم حفظ الملاحظة");
+});
 
 /* التقسيمة زي الوورد بالظبط: عمود يمين للخدمات (أساسية/طارئة/عمل
    بالإدارة + أي قسم مخصّص المشغّل ضافه بإيده — نفس نوع «services»)،
@@ -484,7 +547,7 @@ function render() {
         <h2>اليومية التفصيلية</h2>
         <div class="ledger-sub">${dayName(BOARD.date)} الموافق ${fmt(BOARD.date)}</div>
       </div>
-      ${warningsCard(BOARD.warnings)}
+      ${warningsCard(BOARD.warnings, BOARD.board_notes, BOARD.board_notes_editable)}
       ${restsTomorrowCard(BOARD.rests_tomorrow)}
       <nav class="ledger-index" aria-label="أقسام اليومية">
         <div class="ledger-index-group">${right.map(indexLink).join("")}</div>
@@ -1202,7 +1265,7 @@ $("#btnConfirmAll").onclick = confirmAllUnconfirmed;
 async function loadDay(day) {
   const b = await api(`/api/board/${day}`); if (!b) { UI.regionError("#matchBoard", {message:"تعذر تحميل اليومية التفصيلية.", retry:()=>loadDay(day)}); return; }
   UI.regionReady("#matchBoard");
-  if (DAY && day !== DAY) SELECTED_ROW_ID = null;
+  if (DAY && day !== DAY) { SELECTED_ROW_ID = null; NOTE_EDIT_ID = null; }
   BOARD = b; DAY = day; $("#dutyDate").value = day; setPageDay(day); render();
   renderRestStrip($("#restStrip"), day);
   renderConfirmBadge();
@@ -1300,8 +1363,14 @@ document.addEventListener("keydown", e => {
    (409) — الزراير هنا واجهة، الحارس الحقيقي في السيرفر.
    الفتح الاستثنائي صالح النهاردة بس وبعدين اليوم بيرجع يتقفل تلقائي. */
 async function loadDayStatus() {
-  const s = await api(`/api/day-status/${DAY}`);
-  if (!s) return;
+  const day = DAY;
+  const s = await api(`/api/day-status/${day}`);
+  if (!s || day !== DAY) return;
+  if (BOARD && BOARD.board_notes_editable === s.closed) {
+    BOARD.board_notes_editable = !s.closed;
+    NOTE_EDIT_ID = null;
+    render();
+  }
   const badge = $("#dayLockBadge");
   const dayAction=$("#boardDayAction");
   dayAction.innerHTML="";

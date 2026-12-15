@@ -655,6 +655,22 @@
 .warn-card:not(.is-folded) .warn-chevron{transform:rotate(180deg)}
 .warn-body{padding:0 var(--s4) var(--s3);border-top:1px solid var(--warn-300)}
 .warn-body .warn-group:first-child{margin-top:var(--s3)}
+.board-note-group{padding-bottom:var(--s3);border-bottom:1px solid var(--warn-300)}
+.board-note-list{list-style:none;margin:0 0 var(--s3);padding:0;display:grid;gap:var(--s2)}
+.board-note-item{background:var(--surface);border:1px solid var(--line);border-inline-start:3px solid var(--warn-700);
+  border-radius:var(--radius-sm);padding:var(--s2) var(--s3)}
+.board-note-item p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
+.board-note-meta{display:flex;justify-content:space-between;align-items:center;gap:var(--s2);
+  margin-top:var(--s2);color:var(--ink-500);font-size:var(--t-xs)}
+.board-note-actions{display:flex;gap:var(--s1)}
+.board-note-empty{margin:0 0 var(--s3)}
+.board-note-form{display:grid;gap:var(--s2);max-width:620px}
+.board-note-form label{font-weight:700}
+.board-note-form textarea{width:100%;min-height:70px;resize:vertical;border:1px solid var(--border-control);
+  border-radius:var(--radius-control);padding:var(--s2) var(--s3);background:var(--surface);color:var(--ink-900);
+  font:inherit;line-height:1.5}
+.board-note-form textarea:focus-visible{outline:2px solid var(--warn-700);outline-offset:2px}
+.board-note-form .actions{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap}
 @media(max-width:700px){.warn-hint{display:none}.warn-chevron{margin-inline-start:auto}}
 /* قايمة الاختيار بتنفتح جوّه المودال — من غير ارتفاع كافي بتتقصّ */
 .campaign-combo-modal{min-height:min(420px,90vh)}

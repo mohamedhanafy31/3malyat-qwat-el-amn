@@ -21,6 +21,7 @@
 """
 from datetime import date
 
+from . import day_status
 from .assignments import (
     clean_periods, command_required, command_vacant, forget_seq_if_day_empty, label,
     officer_states, peek_day, period_label, set_periods, valid_periods,
@@ -918,7 +919,9 @@ def build_board(data, day):
             # الرسمية الحرة الأول، وبعدها كل اسم مخصّص ظهر في أي يوم حسب
             # أحدث استعمال — عشان القسم اللي اتعمل امبارح يفضل متاح النهاردة.
             "section_names": section_names(data),
-            "warnings": warnings}
+            "warnings": warnings,
+            "board_notes": list((data.get("day_board_notes") or {}).get(day) or []),
+            "board_notes_editable": not day_status.status_of(data, day)["closed"]}
 
 
 _ABSENT_BUCKETS = frozenset({
