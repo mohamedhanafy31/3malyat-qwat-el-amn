@@ -1,0 +1,256 @@
+{
+  "service_runs": {
+    "AS-0010:am": {
+      "out_at": "2026-12-13T12:46:26+00:00",
+      "out_by": "3malyat_admin",
+      "state": "out",
+      "history": [
+        {
+          "action": "depart",
+          "at": "2026-12-13T12:46:26+00:00",
+          "by": "3malyat_admin"
+        }
+      ]
+    },
+    "AS-0022:am": {
+      "out_at": "2026-12-13T12:46:28+00:00",
+      "out_by": "3malyat_admin",
+      "state": "out",
+      "history": [
+        {
+          "action": "depart",
+          "at": "2026-12-13T12:46:28+00:00",
+          "by": "3malyat_admin"
+        }
+      ]
+    },
+    "AS-0023:am": {
+      "out_at": "2026-12-13T12:46:30+00:00",
+      "out_by": "3malyat_admin",
+      "state": "out",
+      "history": [
+        {
+          "action": "depart",
+          "at": "2026-12-13T12:46:30+00:00",
+          "by": "3malyat_admin"
+        }
+      ]
+    },
+    "AS-0024:am": {
+      "out_at": "2026-12-13T12:46:32+00:00",
+      "out_by": "3malyat_admin",
+      "state": "out",
+      "history": [
+        {
+          "action": "depart",
+          "at": "2026-12-13T12:46:32+00:00",
+          "by": "3malyat_admin"
+        }
+      ]
+    },
+    "SVC-009:am": {
+      "out_at": "2026-12-13T12:46:33+00:00",
+      "out_by": "3malyat_admin",
+      "state": "out",
+      "history": [
+        {
+          "action": "depart",
+          "at": "2026-12-13T12:46:33+00:00",
+          "by": "3malyat_admin"
+        }
+      ]
+    },
+    "AS-0025:am": {
+      "out_at": "2026-12-13T12:46:35+00:00",
+      "out_by": "3malyat_admin",
+      "state": "out",
+      "history": [
+        {
+          "action": "depart",
+          "at": "2026-12-13T12:46:35+00:00",
+          "by": "3malyat_admin"
+        }
+      ]
+    },
+    "SVC-012:am": {
+      "out_at": "2026-12-13T12:46:38+00:00",
+      "out_by": "3malyat_admin",
+      "state": "out",
+      "history": [
+        {
+          "action": "depart",
+          "at": "2026-12-13T12:46:38+00:00",
+          "by": "3malyat_admin"
+        }
+      ]
+    },
+    "SVC-015:am": {
+      "out_at": "2026-12-13T12:46:40+00:00",
+      "out_by": "3malyat_admin",
+      "state": "out",
+      "history": [
+        {
+          "action": "depart",
+          "at": "2026-12-13T12:46:40+00:00",
+          "by": "3malyat_admin"
+        }
+      ]
+    },
+    "AS-0027:am": {
+      "out_at": "2026-12-13T12:46:41+00:00",
+      "out_by": "3malyat_admin",
+      "state": "out",
+      "history": [
+        {
+          "action": "depart",
+          "at": "2026-12-13T12:46:41+00:00",
+          "by": "3malyat_admin"
+        }
+      ]
+    },
+    "AS-0009:am": {
+      "out_at": "2026-12-13T12:46:43+00:00",
+      "out_by": "3malyat_admin",
+      "state": "out",
+      "history": [
+        {
+          "action": "depart",
+          "at": "2026-12-13T12:46:43+00:00",
+          "by": "3malyat_admin"
+        }
+      ]
+    },
+    "AS-0036:am": {
+      "out_at": "2026-12-13T12:46:45+00:00",
+      "out_by": "3malyat_admin",
+      "state": "out",
+      "history": [
+        {
+          "action": "depart",
+          "at": "2026-12-13T12:46:45+00:00",
+          "by": "3malyat_admin"
+        }
+      ]
+    },
+    "AS-0039:am": {
+      "out_at": "2026-12-13T12:46:46+00:00",
+      "out_by": "3malyat_admin",
+      "state": "out",
+      "history": [
+        {
+          "action": "depart",
+          "at": "2026-12-13T12:46:46+00:00",
+          "by": "3malyat_admin"
+        }
+      ]
+    },
+    "AS-0037:am": {
+      "out_at": "2026-12-13T12:46:48+00:00",
+      "out_by": "3malyat_admin",
+      "state": "out",
+      "history": [
+        {
+          "action": "depart",
+          "at": "2026-12-13T12:46:48+00:00",
+          "by": "3malyat_admin"
+        }
+      ]
+    },
+    "AS-0038:am": {
+      "out_at": "2026-12-13T12:46:49+00:00",
+      "out_by": "3malyat_admin",
+      "state": "out",
+      "history": [
+        {
+          "action": "depart",
+          "at": "2026-12-13T12:46:49+00:00",
+          "by": "3malyat_admin"
+        }
+      ]
+    },
+    "AS-0016:am": {
+      "out_at": "2026-12-13T12:46:51+00:00",
+      "out_by": "3malyat_admin",
+      "state": "out",
+      "history": [
+        {
+          "action": "depart",
+          "at": "2026-12-13T12:46:51+00:00",
+          "by": "3malyat_admin"
+        }
+      ]
+    },
+    "SVC-018:am": {
+      "out_at": "2026-12-13T12:46:53+00:00",
+      "out_by": "3malyat_admin",
+      "state": "out",
+      "history": [
+        {
+          "action": "depart",
+          "at": "2026-12-13T12:46:53+00:00",
+          "by": "3malyat_admin"
+        }
+      ]
+    },
+    "AS-0040:am": {
+      "out_at": "2026-12-13T12:46:54+00:00",
+      "out_by": "3malyat_admin",
+      "state": "out",
+      "history": [
+        {
+          "action": "depart",
+          "at": "2026-12-13T12:46:54+00:00",
+          "by": "3malyat_admin"
+        }
+      ]
+    },
+    "AS-0015:am": {
+      "out_at": "2026-12-13T12:46:56+00:00",
+      "out_by": "3malyat_admin",
+      "state": "out",
+      "history": [
+        {
+          "action": "depart",
+          "at": "2026-12-13T12:46:56+00:00",
+          "by": "3malyat_admin"
+        }
+      ]
+    },
+    "AS-0019:am": {
+      "out_at": "2026-12-13T12:46:57+00:00",
+      "out_by": "3malyat_admin",
+      "state": "out",
+      "history": [
+        {
+          "action": "depart",
+          "at": "2026-12-13T12:46:57+00:00",
+          "by": "3malyat_admin"
+        }
+      ]
+    },
+    "AS-0020:am": {
+      "out_at": "2026-12-13T12:46:59+00:00",
+      "out_by": "3malyat_admin",
+      "state": "out",
+      "history": [
+        {
+          "action": "depart",
+          "at": "2026-12-13T12:46:59+00:00",
+          "by": "3malyat_admin"
+        }
+      ]
+    },
+    "AS-0021:am": {
+      "out_at": "2026-12-13T12:47:00+00:00",
+      "out_by": "3malyat_admin",
+      "state": "out",
+      "history": [
+        {
+          "action": "depart",
+          "at": "2026-12-13T12:47:00+00:00",
+          "by": "3malyat_admin"
+        }
+      ]
+    }
+  }
+}

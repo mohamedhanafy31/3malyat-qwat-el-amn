@@ -1,18 +1,4 @@
 {
-  "officer_states": {
-    "OFF-002": {
-      "taqseera": false,
-      "status": "مؤتمر",
-      "note": "المؤتمر السنوي الثالث والاربعين لمديري ادارة قوات الامن من 31/10 حتي 5/11"
-    }
-  },
-  "status": {
-    "closed": false,
-    "reopened_on": "2026-11-03",
-    "reopened_at": "2026-11-03T05:38:17",
-    "reopened_by": "3malyat_admin",
-    "reason": "تظبيط شغل متأخر"
-  },
   "counts": {
     "entries": [
       {
@@ -58,7 +44,7 @@
       {
         "id": "CNT-005",
         "service_id": null,
-        "name": "سيارة تأمين فرع الأمن الوطني",
+        "name": "ميكروباص الأمن الوطني",
         "block": "صباحية",
         "count": 3,
         "party": "",
@@ -110,7 +96,7 @@
         "service_id": null,
         "name": "ام القمر",
         "block": "صباحية",
-        "count": 1,
+        "count": 2,
         "party": "الطرق",
         "order": 9,
         "weapon": "آلي"
@@ -216,16 +202,6 @@
         "weapon": "آلي"
       },
       {
-        "id": "CNT-021",
-        "service_id": null,
-        "name": "قول السلام",
-        "block": "صباحية",
-        "count": 2,
-        "party": "",
-        "order": 20,
-        "weapon": ""
-      },
-      {
         "id": "CNT-022",
         "service_id": null,
         "name": "المركبات",
@@ -293,7 +269,7 @@
         "count": 1,
         "party": "",
         "order": 27,
-        "weapon": "آلي"
+        "weapon": "دونك"
       },
       {
         "id": "CNT-029",
@@ -308,7 +284,7 @@
       {
         "id": "CNT-030",
         "service_id": null,
-        "name": "سيارة تأمين فرع الأمن الوطني",
+        "name": "ميكروباص الأمن الوطني",
         "block": "ليلية",
         "count": 3,
         "party": "",
@@ -323,7 +299,7 @@
         "count": 4,
         "party": "",
         "order": 30,
-        "weapon": "آلي/فيدرال"
+        "weapon": "آلي/  آلي/ فيدرال / فيدرال"
       },
       {
         "id": "CNT-032",
@@ -360,7 +336,7 @@
         "service_id": null,
         "name": "ام القمر",
         "block": "ليلية",
-        "count": 1,
+        "count": 2,
         "party": "الطرق",
         "order": 34,
         "weapon": "آلي"
@@ -546,6 +522,5 @@
         "weapon": ""
       }
     ]
-  },
-  "weekly_rest_seeded": true
+  }
 }

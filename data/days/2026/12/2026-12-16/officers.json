@@ -1,0 +1,83 @@
+{
+  "officer_states": {
+    "OFF-043": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "extra": "متابعة اعمال الشئون المالية+ التعيينات والفرن والعلاقات",
+      "admin_work": true
+    },
+    "OFF-011": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "extra": "متابعة اعمال الانشاءات",
+      "admin_work": true
+    },
+    "OFF-025": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "extra": "عمل بالاداراة من 8 ص + متابعة اعمال المركبات",
+      "admin_work": true,
+      "announced": "phone"
+    },
+    "OFF-028": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "extra": "عمل بالاداراة من 8 ص +متابعة اعمال السلاح والعهدة",
+      "admin_work": true,
+      "announced": "phone"
+    },
+    "OFF-041": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "extra": "عمل بالادارة من 8ص",
+      "admin_work": true,
+      "announced": "phone"
+    },
+    "OFF-038": {
+      "announced": "phone"
+    },
+    "OFF-016": {
+      "announced": "phone"
+    },
+    "OFF-010": {
+      "announced": "phone"
+    },
+    "OFF-045": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "extra": "عمل بالادارة من 8ص",
+      "admin_work": true,
+      "announced": "phone"
+    },
+    "OFF-100": {
+      "announced": "phone"
+    },
+    "OFF-018": {
+      "announced": "phone"
+    },
+    "OFF-037": {
+      "announced": "phone"
+    },
+    "OFF-039": {
+      "announced": "phone"
+    },
+    "OFF-008": {
+      "announced": "phone"
+    },
+    "OFF-047": {
+      "announced": "phone"
+    },
+    "OFF-024": {
+      "announced": "phone"
+    },
+    "OFF-042": {
+      "announced": "phone"
+    }
+  }
+}

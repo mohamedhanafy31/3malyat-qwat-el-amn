@@ -1,14 +1,244 @@
 {
   "campaign": {
     "lorries": {
-      "LOR-3": {
+      "LOR-005": {
         "driver": {
           "kind": "personnel",
-          "id": "IND-067"
+          "id": "IND-090"
+        }
+      },
+      "LOR-006": {
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-078"
+        },
+        "vehicle_id": "VEH-017"
+      },
+      "LOR-007": {
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-084"
+        },
+        "type_text": "لوري",
+        "vehicle_id": "VEH-077"
+      },
+      "LOR-008": {
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-084"
+        },
+        "vehicle_id": "VEH-077"
+      }
+    },
+    "services": {
+      "AS-0024": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-029",
+            "type_text": "",
+            "officer_ids": [
+              "OFF-015"
+            ],
+            "driver": {
+              "kind": "text",
+              "id": "",
+              "name": "محمود كمال"
+            }
+          }
+        ],
+        "driver": {
+          "kind": "text",
+          "id": "",
+          "name": "محمود كمال"
+        }
+      },
+      "AS-0025": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-010",
+            "type_text": "",
+            "officer_ids": [
+              "OFF-013"
+            ],
+            "driver": {
+              "kind": "personnel",
+              "id": "IND-086"
+            }
+          }
+        ],
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-086"
+        }
+      },
+      "AS-0026": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-011",
+            "type_text": "",
+            "officer_ids": [
+              "OFF-036"
+            ],
+            "driver": {
+              "kind": "personnel",
+              "id": "IND-180"
+            }
+          }
+        ],
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-180"
+        }
+      },
+      "AS-0033": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-070",
+            "type_text": "",
+            "driver": {
+              "kind": "conscript",
+              "id": "CON-046"
+            }
+          }
+        ],
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-046"
+        }
+      },
+      "AS-0018": {
+        "vehicles": [
+          {
+            "vehicle_id": "",
+            "officer_ids": [
+              "OFF-010"
+            ],
+            "driver": {
+              "kind": "text",
+              "id": "",
+              "name": "مركبات"
+            }
+          }
+        ],
+        "driver": {
+          "kind": "text",
+          "id": "",
+          "name": "مركبات"
+        }
+      },
+      "AS-0019": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-009",
+            "type_text": "",
+            "officer_ids": [
+              "OFF-037"
+            ],
+            "driver": {
+              "kind": "text",
+              "id": "",
+              "name": "مركبات"
+            }
+          }
+        ],
+        "driver": {
+          "kind": "text",
+          "id": "",
+          "name": "مركبات"
+        }
+      },
+      "AS-0020": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-078",
+            "type_text": "",
+            "officer_ids": [
+              "OFF-042"
+            ],
+            "driver": {
+              "kind": "conscript",
+              "id": "CON-005"
+            }
+          }
+        ],
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-005"
+        }
+      },
+      "AS-0021": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-036",
+            "type_text": "",
+            "driver": {
+              "kind": "conscript",
+              "id": "CON-089"
+            }
+          }
+        ],
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-089"
+        }
+      },
+      "AS-0022": {
+        "vehicles": [
+          {
+            "vehicle_id": "",
+            "driver": {
+              "kind": "personnel",
+              "id": "IND-078"
+            }
+          }
+        ],
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-078"
+        }
+      },
+      "AS-0023": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-013",
+            "type_text": "",
+            "driver": {
+              "kind": "personnel",
+              "id": "IND-085"
+            }
+          }
+        ],
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-085"
         }
       }
     },
-    "services": {},
-    "daily": {}
+    "daily": {
+      "CD-002": {
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-084"
+        }
+      },
+      "CD-004": {
+        "driver": {
+          "kind": "text",
+          "id": "",
+          "name": "عبدالرحمن حسن ابراهيم"
+        }
+      }
+    },
+    "groups": [
+      {
+        "id": "CG-048",
+        "title": "مباراة سماد السويس + توصيل مبارايات 1م",
+        "members": [
+          "AS-0034",
+          "AS-0030",
+          "AS-0029"
+        ]
+      }
+    ]
   }
 }

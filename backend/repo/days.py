@@ -19,6 +19,7 @@ OFFICER_STATES = "day_officers"
 STATUS = "day_status"
 COUNTS = "service_counts"
 CONFIRM = "day_confirm"
+BOARD_NOTES = "day_board_notes"
 # عدّاد أرقام التكليفات لكل يوم (`backend/assignments.py new_id`) — بيتشال
 # لما اليوم يفضى تمامًا، عشان ملف اليوم الفاضي يختفي زي أي يوم تاني
 # (test_split_storage.py::test_emptying_a_day_removes_its_file).
@@ -68,6 +69,30 @@ class DayRepo:
 
     def assignments_of(self, day, person_id):
         return [a for a in self.assignments(day) if a.has(person_id)]
+
+    def board_notes(self, day):
+        return list(self._peek(BOARD_NOTES, day, []) or [])
+
+    def add_board_note(self, day, note):
+        self._map(BOARD_NOTES).setdefault(day, []).append(note)
+
+    def edit_board_note(self, day, note_id, text, edited_at):
+        for note in self._peek(BOARD_NOTES, day, []) or []:
+            if note.get("id") == note_id:
+                note.update(text=text, edited_at=edited_at)
+                return True
+        return False
+
+    def remove_board_note(self, day, note_id):
+        notes = self._peek(BOARD_NOTES, day, []) or []
+        for note in notes:
+            if note.get("id") != note_id:
+                continue
+            notes.remove(note)
+            if not notes:
+                self._map(BOARD_NOTES).pop(day, None)
+            return True
+        return False
 
     def status(self, day):
         return DayStatus.from_dict(self._peek(STATUS, day, {}) or {})

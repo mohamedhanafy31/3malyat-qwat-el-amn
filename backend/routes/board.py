@@ -153,7 +153,7 @@ def _check_board_note_write(data, day, payload):
 
 
 def _board_notes_result(data, day):
-    return jsonify({"notes": (data.get("day_board_notes") or {}).get(day) or []})
+    return jsonify({"notes": Repos(data).days.board_notes(day)})
 
 
 @bp.post("/api/board/<day>/notes")
@@ -166,12 +166,12 @@ def add_board_note(day):
     def mutate(data):
         _check_board_note_write(data, day, payload)
         text = _board_note_text(payload)
-        notes = data.setdefault("day_board_notes", {}).setdefault(day, [])
-        if len(notes) >= 100:
+        days = Repos(data).days
+        if len(days.board_notes(day)) >= 100:
             raise AbortRequest((jsonify({"error": "وصلت ملاحظات اليوم إلى الحد الأقصى (100)."}), 409))
-        notes.append({"id": uuid4().hex, "text": text,
-                      "by": current_actor()["display_name"],
-                      "at": datetime.now().isoformat(timespec="seconds")})
+        days.add_board_note(day, {"id": uuid4().hex, "text": text,
+                                  "by": current_actor()["display_name"],
+                                  "at": datetime.now().isoformat(timespec="seconds")})
         return _board_notes_result(data, day), 201
 
     return with_data(mutate, [day])
@@ -186,12 +186,10 @@ def edit_board_note(day, note_id):
 
     def mutate(data):
         _check_board_note_write(data, day, payload)
-        notes = (data.get("day_board_notes") or {}).get(day) or []
-        note = next((item for item in notes if item.get("id") == note_id), None)
-        if note is None:
+        if not Repos(data).days.edit_board_note(
+                day, note_id, _board_note_text(payload),
+                datetime.now().isoformat(timespec="seconds")):
             raise AbortRequest((jsonify({"error": "الملاحظة غير موجودة."}), 404))
-        note["text"] = _board_note_text(payload)
-        note["edited_at"] = datetime.now().isoformat(timespec="seconds")
         return _board_notes_result(data, day)
 
     return with_data(mutate, [day])
@@ -206,13 +204,8 @@ def delete_board_note(day, note_id):
 
     def mutate(data):
         _check_board_note_write(data, day, payload)
-        notes = (data.get("day_board_notes") or {}).get(day) or []
-        note = next((item for item in notes if item.get("id") == note_id), None)
-        if note is None:
+        if not Repos(data).days.remove_board_note(day, note_id):
             raise AbortRequest((jsonify({"error": "الملاحظة غير موجودة."}), 404))
-        notes.remove(note)
-        if not notes:
-            data.get("day_board_notes", {}).pop(day, None)
         return _board_notes_result(data, day)
 
     return with_data(mutate, [day])

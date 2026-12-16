@@ -1,0 +1,85 @@
+{
+  "officer_states": {
+    "OFF-031": {
+      "taqseera": false,
+      "status": "",
+      "note": "اجازة دوري (من يوم 14/12 والعودة يوم 19/12)"
+    },
+    "OFF-041": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "extra": "عمل بالاداراة من 8 ص",
+      "admin_work": true,
+      "announced": "phone"
+    },
+    "OFF-037": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "extra": "عمل بالاداراة من 8 ص",
+      "admin_work": true,
+      "announced": "phone"
+    },
+    "OFF-018": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "extra": "عمل بالادارة من 8ص + الاستعداد للجنة قوات الأمن",
+      "admin_work": true
+    },
+    "OFF-045": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "announced": "phone"
+    },
+    "OFF-025": {
+      "announced": "phone",
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "admin_work": true,
+      "admin_work_text": "متابعة اعمال المركبات حتي 4م"
+    },
+    "OFF-040": {
+      "announced": "phone",
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "admin_work": true,
+      "admin_work_text": "عمل بالادارة من 8ص + مباراة المصري والاهلي للكرة المسائية \"ارض الملعب\" 1م"
+    },
+    "OFF-009": {
+      "announced": "phone"
+    },
+    "OFF-047": {
+      "announced": "phone"
+    },
+    "OFF-039": {
+      "announced": "phone"
+    },
+    "OFF-012": {
+      "announced": "phone"
+    },
+    "OFF-100": {
+      "announced": "phone"
+    },
+    "OFF-019": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "research_service": "راحة اسبوعية"
+    },
+    "OFF-036": {
+      "taqseera": false,
+      "status": "",
+      "note": "راحة شهرية نسبية (من يوم14/12 عودة يوم 18/12)"
+    },
+    "OFF-046": {
+      "taqseera": false,
+      "status": "",
+      "note": "من 6/12 عودة يوم 22/12"
+    }
+  }
+}

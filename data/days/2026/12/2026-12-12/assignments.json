@@ -44,7 +44,9 @@
       "name": "التدخل السريع",
       "kind": "خارجية",
       "shift": "صباحية",
-      "officer_ids": [],
+      "officer_ids": [
+        "OFF-010"
+      ],
       "personnel_ids": [],
       "conscripts": [],
       "conscript_count": 0,
@@ -63,7 +65,9 @@
       "name": "التدخل السريع",
       "kind": "خارجية",
       "shift": "ليلية",
-      "officer_ids": [],
+      "officer_ids": [
+        "OFF-044"
+      ],
       "personnel_ids": [],
       "conscripts": [],
       "conscript_count": 0,
@@ -79,15 +83,17 @@
     {
       "id": "AS-0005",
       "section": "الخدمات أساسية",
-      "name": "قول مكبر",
+      "name": "حجز متهم بمستشفي الصدر",
       "kind": "خارجية",
       "shift": "ليلية",
-      "officer_ids": [],
+      "officer_ids": [
+        "OFF-011"
+      ],
       "personnel_ids": [],
       "conscripts": [],
       "conscript_count": 0,
       "weapon": "",
-      "time": "10م",
+      "time": "8م",
       "party": "",
       "counts_in_summary": true,
       "mission_transport": false,
@@ -186,7 +192,8 @@
       "kind": "حراسات",
       "shift": "",
       "officer_ids": [
-        "OFF-023"
+        "OFF-023",
+        "OFF-009"
       ],
       "personnel_ids": [],
       "conscripts": [],
@@ -198,7 +205,17 @@
       "mission_transport": false,
       "officer_command_required": false,
       "personnel_command_required": false,
-      "note": ""
+      "note": "",
+      "periods": [
+        {
+          "officer_id": "OFF-023",
+          "until": "20:00"
+        },
+        {
+          "officer_id": "OFF-009",
+          "from": "20:00"
+        }
+      ]
     },
     {
       "id": "AS-0011",
@@ -262,7 +279,540 @@
       "officer_command_required": false,
       "personnel_command_required": false,
       "note": ""
+    },
+    {
+      "id": "AS-0014",
+      "section": "الخدمات الطارئة",
+      "name": "حملة الامن الوطني",
+      "kind": "خارجية",
+      "shift": "صباحية",
+      "officer_ids": [],
+      "personnel_ids": [
+        "IND-038"
+      ],
+      "conscripts": [
+        {
+          "class": "مج",
+          "count": 2
+        }
+      ],
+      "conscript_count": 4,
+      "weapon": "آلي",
+      "time": "12ظ",
+      "party": "الامن الوطني",
+      "counts_in_summary": true,
+      "mission_transport": false,
+      "officer_command_required": false,
+      "personnel_command_required": true,
+      "note": "",
+      "pos": 0
+    },
+    {
+      "id": "AS-0015",
+      "section": "ضابط عظيم وأمن المعسكر الفرعي",
+      "name": "نوبتجي المعسكر الفرعي",
+      "kind": "داخلية",
+      "shift": "صباحية",
+      "officer_ids": [
+        "OFF-038"
+      ],
+      "personnel_ids": [],
+      "conscripts": [],
+      "conscript_count": 0,
+      "weapon": "",
+      "time": "",
+      "party": "",
+      "counts_in_summary": false,
+      "mission_transport": false,
+      "officer_command_required": false,
+      "personnel_command_required": false,
+      "note": ""
+    },
+    {
+      "id": "AS-0016",
+      "section": "ضابط عظيم وأمن المعسكر الفرعي",
+      "name": "نوبتجي المعسكر الفرعي",
+      "kind": "داخلية",
+      "shift": "ليلية",
+      "officer_ids": [
+        "OFF-038"
+      ],
+      "personnel_ids": [],
+      "conscripts": [],
+      "conscript_count": 0,
+      "weapon": "",
+      "time": "",
+      "party": "",
+      "counts_in_summary": false,
+      "mission_transport": false,
+      "officer_command_required": false,
+      "personnel_command_required": false,
+      "note": ""
+    },
+    {
+      "id": "AS-0018",
+      "section": "ضابط الأمن بالإدارة",
+      "name": "ضابط أمن الإدارة",
+      "kind": "داخلية",
+      "shift": "صباحية",
+      "officer_ids": [
+        "OFF-036"
+      ],
+      "personnel_ids": [],
+      "conscripts": [],
+      "conscript_count": 0,
+      "weapon": "",
+      "time": "",
+      "party": "",
+      "counts_in_summary": true,
+      "mission_transport": false,
+      "officer_command_required": false,
+      "personnel_command_required": false,
+      "note": ""
+    },
+    {
+      "id": "AS-0020",
+      "section": "الخدمات الطارئة",
+      "name": "ازالة فيصل",
+      "kind": "خارجية",
+      "shift": "صباحية",
+      "officer_ids": [],
+      "personnel_ids": [
+        "IND-133"
+      ],
+      "conscripts": [
+        {
+          "class": "وحدة",
+          "count": 1
+        }
+      ],
+      "conscript_count": 7,
+      "weapon": "فض",
+      "time": "9ص",
+      "party": "فيصل",
+      "counts_in_summary": true,
+      "mission_transport": false,
+      "officer_command_required": false,
+      "personnel_command_required": true,
+      "note": "",
+      "pos": 1
+    },
+    {
+      "id": "AS-0021",
+      "section": "ارتكازات ملاحظة الحالة 7ص",
+      "name": "ارتكاز الموقف القديم",
+      "kind": "خارجية",
+      "shift": "صباحية",
+      "officer_ids": [],
+      "personnel_ids": [
+        "IND-036"
+      ],
+      "conscripts": [
+        {
+          "class": "وحدة ( 10 مجند)",
+          "count": 1
+        }
+      ],
+      "conscript_count": 10,
+      "weapon": "فض",
+      "time": "7ص",
+      "party": "الموقف القديم",
+      "counts_in_summary": true,
+      "mission_transport": false,
+      "officer_command_required": false,
+      "personnel_command_required": true,
+      "note": ""
+    },
+    {
+      "id": "AS-0022",
+      "section": "ارتكازات ملاحظة الحالة 7ص",
+      "name": "ارتكاز مزلقان المثلث",
+      "kind": "خارجية",
+      "shift": "صباحية",
+      "officer_ids": [
+        "OFF-012"
+      ],
+      "personnel_ids": [],
+      "conscripts": [
+        {
+          "class": "مج (3 مجند)",
+          "count": 1
+        }
+      ],
+      "conscript_count": 3,
+      "weapon": "آلي",
+      "time": "7ص",
+      "party": "مزلقان المثلث",
+      "counts_in_summary": true,
+      "mission_transport": false,
+      "officer_command_required": true,
+      "personnel_command_required": false,
+      "note": ""
+    },
+    {
+      "id": "AS-0023",
+      "section": "ارتكازات ملاحظة الحالة 7ص",
+      "name": "ارتكاز الموقف الاقليمي",
+      "kind": "خارجية",
+      "shift": "صباحية",
+      "officer_ids": [
+        "OFF-025"
+      ],
+      "personnel_ids": [],
+      "conscripts": [
+        {
+          "class": "وحدة ( 10 مجند)",
+          "count": 1
+        }
+      ],
+      "conscript_count": 10,
+      "weapon": "فض",
+      "time": "7ص",
+      "party": "الموقف الاقليمي",
+      "counts_in_summary": true,
+      "mission_transport": false,
+      "officer_command_required": true,
+      "personnel_command_required": false,
+      "note": ""
+    },
+    {
+      "id": "AS-0024",
+      "section": "ارتكازات ملاحظة الحالة 7ص",
+      "name": "ارتكاز مزلقان العوايد",
+      "kind": "خارجية",
+      "shift": "صباحية",
+      "officer_ids": [
+        "OFF-045"
+      ],
+      "personnel_ids": [],
+      "conscripts": [
+        {
+          "class": "وحدة ( 10 مجند)",
+          "count": 1
+        }
+      ],
+      "conscript_count": 10,
+      "weapon": "فض",
+      "time": "7ص",
+      "party": "مزلقان العوايد",
+      "counts_in_summary": true,
+      "mission_transport": false,
+      "officer_command_required": true,
+      "personnel_command_required": false,
+      "note": ""
+    },
+    {
+      "id": "AS-0025",
+      "section": "ضابط عظيم الإدارة",
+      "name": "ضابط عظيم الإدارة",
+      "kind": "داخلية",
+      "shift": "صباحية",
+      "officer_ids": [
+        "OFF-036"
+      ],
+      "personnel_ids": [],
+      "conscripts": [],
+      "conscript_count": 0,
+      "weapon": "",
+      "time": "",
+      "party": "",
+      "counts_in_summary": true,
+      "mission_transport": false,
+      "officer_command_required": false,
+      "personnel_command_required": false,
+      "note": ""
+    },
+    {
+      "id": "AS-0026",
+      "section": "ضابط عظيم الإدارة",
+      "name": "ضابط عظيم الإدارة",
+      "kind": "داخلية",
+      "shift": "ليلية",
+      "officer_ids": [
+        "OFF-015"
+      ],
+      "personnel_ids": [],
+      "conscripts": [],
+      "conscript_count": 0,
+      "weapon": "",
+      "time": "",
+      "party": "",
+      "counts_in_summary": true,
+      "mission_transport": false,
+      "officer_command_required": false,
+      "personnel_command_required": false,
+      "note": ""
+    },
+    {
+      "id": "AS-0027",
+      "section": "ضابط الأمن بالإدارة",
+      "name": "ضابط أمن الإدارة",
+      "kind": "داخلية",
+      "shift": "ليلية",
+      "officer_ids": [
+        "OFF-015"
+      ],
+      "personnel_ids": [],
+      "conscripts": [],
+      "conscript_count": 0,
+      "weapon": "",
+      "time": "",
+      "party": "",
+      "counts_in_summary": true,
+      "mission_transport": false,
+      "officer_command_required": false,
+      "personnel_command_required": false,
+      "note": ""
+    },
+    {
+      "id": "AS-0028",
+      "section": "الخدمات أساسية",
+      "name": "ارتكاز الحي الحكومي",
+      "kind": "خارجية",
+      "shift": "صباحية",
+      "officer_ids": [
+        "OFF-100"
+      ],
+      "personnel_ids": [],
+      "conscripts": [],
+      "conscript_count": 0,
+      "weapon": "",
+      "time": "8ص",
+      "party": "",
+      "counts_in_summary": true,
+      "mission_transport": false,
+      "officer_command_required": true,
+      "personnel_command_required": false,
+      "note": ""
+    },
+    {
+      "id": "AS-0029",
+      "section": "الخدمات الطارئة",
+      "name": "مباراة ملعب النوبة",
+      "kind": "خارجية",
+      "shift": "صباحية",
+      "officer_ids": [],
+      "personnel_ids": [],
+      "conscripts": [],
+      "conscript_count": 3,
+      "weapon": "عصا",
+      "time": "1م",
+      "party": "ملعب النوبة",
+      "counts_in_summary": true,
+      "mission_transport": false,
+      "officer_command_required": false,
+      "personnel_command_required": false,
+      "note": "",
+      "pos": 5
+    },
+    {
+      "id": "AS-0030",
+      "section": "الخدمات الطارئة",
+      "name": "مباراة ملعب ش المثلث",
+      "kind": "خارجية",
+      "shift": "صباحية",
+      "officer_ids": [],
+      "personnel_ids": [],
+      "conscripts": [],
+      "conscript_count": 3,
+      "weapon": "عصا",
+      "time": "1م",
+      "party": "ملعب ش التوفيق",
+      "counts_in_summary": true,
+      "mission_transport": false,
+      "officer_command_required": false,
+      "personnel_command_required": false,
+      "note": "",
+      "pos": 6
+    },
+    {
+      "id": "AS-0031",
+      "section": "الخدمات الطارئة",
+      "name": "مباراة ملعب النوبة",
+      "kind": "خارجية",
+      "shift": "صباحية",
+      "officer_ids": [],
+      "personnel_ids": [],
+      "conscripts": [],
+      "conscript_count": 3,
+      "weapon": "عصا",
+      "time": "9ص",
+      "party": "ملعب النوبة",
+      "counts_in_summary": true,
+      "mission_transport": false,
+      "officer_command_required": false,
+      "personnel_command_required": false,
+      "note": "",
+      "pos": 3
+    },
+    {
+      "id": "AS-0032",
+      "section": "الخدمات الطارئة",
+      "name": "مباراة ملعب ش المثلث",
+      "kind": "خارجية",
+      "shift": "صباحية",
+      "officer_ids": [],
+      "personnel_ids": [],
+      "conscripts": [],
+      "conscript_count": 3,
+      "weapon": "عصا",
+      "time": "9ص",
+      "party": "ملعب ش المثلث",
+      "counts_in_summary": true,
+      "mission_transport": false,
+      "officer_command_required": false,
+      "personnel_command_required": false,
+      "note": "",
+      "pos": 4
+    },
+    {
+      "id": "AS-0033",
+      "section": "الخدمات الطارئة",
+      "name": "مباراة ملعب ش الجباليات",
+      "kind": "خارجية",
+      "shift": "صباحية",
+      "officer_ids": [],
+      "personnel_ids": [],
+      "conscripts": [],
+      "conscript_count": 3,
+      "weapon": "عصا",
+      "time": "9ص",
+      "party": "ملعب ش الجباليات",
+      "counts_in_summary": true,
+      "mission_transport": false,
+      "officer_command_required": false,
+      "personnel_command_required": false,
+      "note": "",
+      "pos": 2
+    },
+    {
+      "id": "AS-0034",
+      "section": "الخدمات الطارئة",
+      "name": "مباراة الملعب الفرعي لاستاد الجيش",
+      "kind": "خارجية",
+      "shift": "صباحية",
+      "officer_ids": [],
+      "personnel_ids": [],
+      "conscripts": [],
+      "conscript_count": 3,
+      "weapon": "عصا",
+      "time": "1م",
+      "party": "الملعب الفرعي لاستاد الجيش",
+      "counts_in_summary": true,
+      "mission_transport": false,
+      "officer_command_required": false,
+      "personnel_command_required": false,
+      "note": "",
+      "pos": 7
+    },
+    {
+      "id": "AS-0035",
+      "section": "الخدمات الطارئة",
+      "name": "ملاحظة الحالة امام مصنع العالمية لصناعة السلاكات",
+      "kind": "خارجية",
+      "shift": "صباحية",
+      "officer_ids": [
+        "OFF-037"
+      ],
+      "personnel_ids": [],
+      "conscripts": [
+        {
+          "class": "وحده",
+          "count": 1
+        }
+      ],
+      "conscript_count": 10,
+      "weapon": "فض",
+      "time": "8ص",
+      "party": "امام مصنع العالمية لصناعة السلاكات \"عتاقة\"",
+      "counts_in_summary": true,
+      "mission_transport": false,
+      "officer_command_required": true,
+      "personnel_command_required": false,
+      "note": "",
+      "pos": 8
+    },
+    {
+      "id": "AS-0036",
+      "section": "الخدمات الطارئة",
+      "name": "ترحيلة نيابة عسكرية",
+      "kind": "خارجية",
+      "shift": "صباحية",
+      "officer_ids": [],
+      "personnel_ids": [
+        "IND-130"
+      ],
+      "conscripts": [
+        {
+          "class": "مج",
+          "count": 1
+        }
+      ],
+      "conscript_count": 2,
+      "weapon": "آلي",
+      "time": "8ص",
+      "party": "الجناين",
+      "counts_in_summary": true,
+      "mission_transport": true,
+      "officer_command_required": false,
+      "personnel_command_required": true,
+      "note": "",
+      "pos": 10
+    },
+    {
+      "id": "AS-0037",
+      "section": "الخدمات الطارئة",
+      "name": "ترحيلة مستشفي",
+      "kind": "خارجية",
+      "shift": "صباحية",
+      "officer_ids": [],
+      "personnel_ids": [
+        "IND-034"
+      ],
+      "conscripts": [
+        {
+          "class": "مج",
+          "count": 1
+        }
+      ],
+      "conscript_count": 2,
+      "weapon": "آلي",
+      "time": "9ص",
+      "party": "الجناين",
+      "counts_in_summary": true,
+      "mission_transport": true,
+      "officer_command_required": false,
+      "personnel_command_required": true,
+      "note": "",
+      "pos": 11
+    },
+    {
+      "id": "AS-0038",
+      "section": "الخدمات الطارئة",
+      "name": "ملاحظة الحالة امام مصنع العالمية لصناعة السلاكات",
+      "kind": "خارجية",
+      "shift": "ليلية",
+      "officer_ids": [
+        "OFF-023"
+      ],
+      "personnel_ids": [],
+      "conscripts": [
+        {
+          "class": "وحده",
+          "count": 1
+        }
+      ],
+      "conscript_count": 10,
+      "weapon": "فض",
+      "time": "8م",
+      "party": "امام مصنع العالمية لصناعة السلاكات \"عتاقة\"",
+      "counts_in_summary": true,
+      "mission_transport": false,
+      "officer_command_required": true,
+      "personnel_command_required": false,
+      "note": "",
+      "pos": 9
     }
   ],
-  "assignment_seq": 13
+  "assignment_seq": 38
 }
