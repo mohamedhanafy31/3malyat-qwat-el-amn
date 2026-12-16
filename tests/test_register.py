@@ -96,6 +96,15 @@ def test_custom_officer_status_is_counted_as_away(client):
     assert cell["family"] == "خارج"
 
 
+def test_custom_status_named_rest_is_not_counted_as_scheduled_rest(client):
+    saved = client.put(f"/api/duty/{DAY}/OFF-001", json={
+        "status": "راحة", "note": "راحة خاصة بقرار الإدارة",
+    })
+    assert saved.status_code == 200, saved.get_json()
+    cell = _cell(_month(client), "OFF-001", DAY)
+    assert (cell["code"], cell["label"], cell["family"]) == ("ر*", "راحة", "خارج")
+
+
 def test_any_working_shift_or_duty_gets_the_same_present_symbol(client):
     """دفتر 43 بيثبت التواجد بس — نوع الخدمة (صباحية/ليلية/حراسة/داخلية)
     تفصيلة موجودة في يومية التشغيل نفسها، مش في رمز الدفتر."""

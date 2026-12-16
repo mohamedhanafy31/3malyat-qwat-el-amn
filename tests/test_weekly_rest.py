@@ -52,6 +52,25 @@ def test_duty_first_open_registers_the_fixed_weekly_rest(client, data_file):
     assert row["leave"]["start"] == NEXT_SATURDAY
 
 
+def test_explicit_outsider_status_supersedes_auto_weekly_rest(client, data_file):
+    saved = client.put(f"/api/duty/{SATURDAY}/OFF-001", json={
+        "status": "مرضي", "note": "ملاحظات الحالة الطبية",
+    })
+    assert saved.status_code == 200, saved.get_json()
+    assert not _weekly(data_file, SATURDAY)
+    row = next(r for r in saved.get_json()["rows"] if r["id"] == "OFF-001")
+    assert (row["group"], row["bucket"], row["status"], row["leave"]) == (
+        "خوارج", "مرضي", "مرضي", None)
+
+    next_board = client.get(f"/api/board/{NEXT_SATURDAY}").get_json()
+    assert not _weekly(data_file, NEXT_SATURDAY)
+    outsiders = next(s for s in next_board["sections"] if s["name"] == "الخوارج")
+    assert next(r for r in outsiders["rows"] if r["id"] == "OFF-001")["reason"] == "مرضي"
+    cell = next(c for r in client.get("/api/register/2026/4").get_json()["rows"]
+                if r["id"] == "OFF-001" for c in r["cells"] if c["day"] == SATURDAY)
+    assert (cell["code"], cell["family"]) == ("م", "خارج")
+
+
 def test_other_weekday_and_closed_day_do_not_seed(client, data_file, frozen_today):
     before = {p: p.stat().st_mtime_ns for p in store.DATA_DIR.rglob("*.json")}
     assert client.get(f"/api/board/{FRIDAY}").status_code == 200

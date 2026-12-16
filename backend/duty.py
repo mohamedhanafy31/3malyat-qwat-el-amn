@@ -20,7 +20,7 @@ from .constants import (LEAVE_BUCKET, ROLE_MEDICAL, ROLE_SEARCH, SECTION_SUBCAMP
 from .dated import command_on, groups_on, medical_state_on
 from .leaves import leave_label, leave_on
 from .people import effective, officers_on
-from .status_periods import active_on as persistent_status_on
+from .status_periods import active_on as persistent_status_on, describe as status_description
 from .signatures import signatories
 from .status_periods import public as status_period_public
 
@@ -332,11 +332,16 @@ def officer_row(data, day, o, catalog=None):
             text = research_text(state.get("research_service", ""),
                                  state.get("research_time", ""))
     manual = manual_text(state.get("note", ""), state.get("extra", ""))
-    if persistent and persistent.get("custom"):
-        # الحالة الحرة الممتدة مصدرها سجل المدى، لا ملاحظة يوم البداية؛
-        # لذلك يظل النص الثابت ظاهرًا في كل يوم من أيامها.
-        text = persistent.get("details") or persistent.get("status", "")
-        manual = persistent.get("details") or manual
+    if effective_state.get("status"):
+        # عمود «التشغيل اليومي» يعرض نص الحالة نفسها، حتى لو للضابط خدمة
+        # محفوظة أو راحة متداخلة. تفاصيل المدى تبقى في شارة الحالة.
+        if persistent and not state.get("status"):
+            text = (persistent.get("details") if persistent.get("custom")
+                    else state.get("note")) or status_description(persistent)
+            if persistent.get("custom"):
+                manual = persistent.get("details") or manual
+        else:
+            text = state.get("note") or effective_state["status"]
     return {
         "id": o["id"], "name": o.get("name", ""), "short_name": o.get("short_name", ""),
         "phone": o.get("phone", ""),
@@ -372,6 +377,7 @@ def officer_row(data, day, o, catalog=None):
                    "end": leave["end"],
                    "return_date": leave["return_date"]} if leave else None),
         "note": (persistent.get("details", "") if persistent and persistent.get("custom")
+                 and not state.get("status")
                  else state.get("note", "")),
         "course": course_detail(term, catalog.get(term["course_id"]) if term else None),
         # كان بالقوة يومها لكنه خرج بعد كده — للتوضيح في اليوميات القديمة

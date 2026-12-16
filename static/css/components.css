@@ -405,6 +405,10 @@ tr.dim td{color:var(--ink-500)}
    بدل ما يوسّع العمود ويبوّظ توزيع الجدول مع تغيير حجم الشاشة */
 .svc-cell{width:22%;min-width:150px;max-width:300px;vertical-align:top}
 .svc-cell .chip{white-space:normal;overflow-wrap:anywhere;max-width:100%;line-height:1.5;margin:1px 0}
+.duty-operation-cell{overflow-wrap:anywhere}
+/* نص التشغيل وشارات متابعة القسم يكمّلوا في سطور داخل نفس الخلية، لا فوق عمود الإجراء. */
+.duty-operation-cell .chip{display:inline;white-space:normal;overflow-wrap:anywhere;
+  box-decoration-break:clone;-webkit-box-decoration-break:clone;line-height:1.6}
 .leave-kind-chip{max-width:220px;white-space:normal;overflow-wrap:anywhere;line-height:1.5}
 .chip-day{display:inline-block;margin-inline-start:var(--s1);font-size:var(--t-xs);
   color:var(--ink-700);background:var(--navy-50);border:1px solid var(--line);

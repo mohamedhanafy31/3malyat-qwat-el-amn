@@ -370,7 +370,8 @@ function serviceCampaignRow(row) {
   let cells;
   if (carriedOnly) {
     const lorryDriver = driverDisplay(carrier.driver) || "اللوري بدون سائق";
-    cells = `<td class="campaign-driver-cell"><span class="campaign-carried-driver" title="${esc(lorryDriver)}">${esc(lorryDriver)}</span></td><td colspan="2"><div class="campaign-service-assignment">${details}</div></td><td class="col-actions">${removeService}${action}</td>`;
+    const lorryType = carrier.vehicle?.type || carrier.type_text || "لوري";
+    cells = `<td class="campaign-driver-cell"><span class="campaign-carried-driver" title="${esc(lorryDriver)}">${esc(lorryDriver)}</span></td><td><div class="campaign-service-assignment">${details}</div></td><td><span class="campaign-carried-type" title="محمّلة على لوري">${esc(lorryType)}</span></td><td class="col-actions">${removeService}${action}</td>`;
   } else {
     cells = `<td class="campaign-driver-cell"><div class="campaign-service-lines">${driverLines}</div></td><td dir="ltr"><div class="campaign-service-lines">${plateLines}</div></td><td><div class="campaign-service-lines campaign-vehicle-type">${typeLines}</div></td><td class="col-actions"><div class="campaign-service-lines">${removeLines}</div>${removeService}${action}</td>`;
   }

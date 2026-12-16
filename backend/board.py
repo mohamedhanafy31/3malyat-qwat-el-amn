@@ -790,7 +790,9 @@ def build_board(data, day):
                               "start": lv.get("start"), "end": lv.get("end"),
                               "return_date": lv.get("return_date"), "note": manual})
             else:
-                lv = r["leave"] or {}
+                # الحالة المسجلة أقوى من الراحة المتداخلة؛ لا نمرر تواريخ
+                # الراحة لصف الحالة حتى لا يطبع التصدير نص الراحة بدلها.
+                lv = (r["leave"] or {}) if not r.get("status") else {}
                 outsiders.append({**who, "reason": r["bucket"], "note": manual,
                                   "leave_type": lv.get("type"), "start": lv.get("start"),
                                   "end": lv.get("end"), "return_date": lv.get("return_date"),

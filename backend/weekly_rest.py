@@ -2,11 +2,13 @@
 from datetime import date, timedelta
 
 from . import changes, day_status
+from .assignments import officer_state
 from .courses import term_on
 from .leaves import build_leave, leave_on
 from .models import ACTIVE, Leave
 from .repo import Repos
 from .rest_suspension import is_suspended_on
+from .status_periods import active_on as status_on
 from .utils import weekday_name
 from .people import effective
 
@@ -78,7 +80,9 @@ def _due(data, day, candidates):
     if is_suspended_on(data, KIND, day):
         return []
     return [o for o in candidates
-            if not (leave_on(data, o.id, day) or term_on(data, o.id, day))]
+            if not (leave_on(data, o.id, day) or term_on(data, o.id, day)
+                    or officer_state(data, day, o.id).get("status")
+                    or status_on(data, o.id, day))]
 
 
 def upcoming_fixed(data, day):

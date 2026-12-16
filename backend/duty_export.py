@@ -141,7 +141,12 @@ def _daily_text_base(row):
         return course_with_note(row["course"], row.get("text"))
     period_text = _status_period_text(row)
     if period_text:
+        note = row.get("note") or ""
+        if note and note not in period_text:
+            return f"{period_text} — {note}"
         return period_text
+    if row.get("status"):
+        return row.get("note") or row["status"]
     if row.get("text"):
         # المقصّر بيتكتب في الورقة «… حتى 4م + ت»؛ النص المستورد ممكن يكون فيه العلامة
         marked = row.get("taqseera") and not re.search(r"\+\s*ت(\s|$)", row["text"])

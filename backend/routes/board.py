@@ -486,7 +486,8 @@ def unconfirmed_days():
     for day in Repos(data).days.assignment_dates():
         state = confirm_lib.state_of(data, day)
         if not state.get("confirmed") or state.get("pending"):
-            days.append({"day": day, **state})
+            days.append({"day": day, **state,
+                         "missing_departments": missing_department_coverage(data, day)})
     return jsonify({"days": days, "count": len(days)})
 
 
@@ -517,18 +518,6 @@ def confirm_unconfirmed_days():
             if state.get("confirmed") and not state.get("pending"):
                 continue
             to_confirm.append(day)
-
-        uncovered = []
-        for day in to_confirm:
-            missing = missing_department_coverage(data, day)
-            if missing:
-                uncovered.append((day, missing))
-        if uncovered:
-            details = "؛ ".join(f"{d}: {'، '.join(names)}" for d, names in uncovered)
-            raise AbortRequest((jsonify({
-                "error": f"لا يمكن التأكيد الجماعي لوجود أقسام بدون تغطية — {details}.",
-                "uncovered": [{"day": d, "departments": names} for d, names in uncovered],
-            }), 409))
 
         summaries = []
         for day in to_confirm:
@@ -563,12 +552,6 @@ def confirm_day(day):
         ok, err = day_status.check_open(data, day)
         if not ok:
             raise AbortRequest((jsonify({"error": err}), 409))
-        missing = missing_department_coverage(data, day)
-        if missing:
-            raise AbortRequest((jsonify({
-                "error": f"لا يمكن تأكيد اليومية لعدم وجود تغطية للأقسام التالية: {'، '.join(missing)}.",
-                "missing_departments": missing,
-            }), 409))
         summary, events = confirm_lib.confirm_day(data, day, by)
         # البذر والتحديث التلقائي مسودة صامتة؛ سجل التغييرات يفضل خاص
         # باليومية التي أكدها المشغّل فقط.

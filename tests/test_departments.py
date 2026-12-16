@@ -337,7 +337,7 @@ def test_dated_command_and_groups_on_departments_page(client, monkeypatch):
     assert client.patch("/api/command", json={"مدير الإدارة": off3, "day": NEXT_DAY, "revision": "stale"}).status_code == 409
 
 
-def test_confirmation_requires_department_coverage_single_and_bulk(client):
+def test_confirmation_allows_uncovered_departments_single_and_bulk(client):
     head_absent = _add_officer(client, name="رئيس غائب", code="51")
     head_present = _add_officer(client, name="رئيس متواجد", code="52")
     deputy_off = _add_officer(client, name="بديل مؤقت", code="53")
@@ -348,9 +348,12 @@ def test_confirmation_requires_department_coverage_single_and_bulk(client):
     assert client.post("/api/assignments/2026-05-09", json={"section": "الخدمات أساسية", "name": "بوابة", "kind": "داخلية"}).status_code == 201
     assert client.post("/api/board/2026-05-09/confirm", json={}).status_code == 201
 
-    # حفظ قسمين من day1؛ head_absent في راحة في day1 فقط ومتواجد في day2
+    # حفظ قسمين من day1؛ كل يوم فيه رئيس قسم مختلف غائب، ولا يوجد بديل.
     assert client.post("/api/leaves", json={
         "person_id": head_absent, "type": "أسبوعية", "start": day1, "end": day1,
+    }).status_code == 201
+    assert client.post("/api/leaves", json={
+        "person_id": head_present, "type": "أسبوعية", "start": day2, "end": day2,
     }).status_code == 201
     snap = _snapshot(client, day1)
     r = _save(client, snap, [
@@ -364,19 +367,27 @@ def test_confirmation_requires_department_coverage_single_and_bulk(client):
     assert client.post(f"/api/assignments/{day1}", json={"section": "الخدمات أساسية", "name": "خدمة 1", "kind": "داخلية"}).status_code == 201
     assert client.post(f"/api/assignments/{day2}", json={"section": "الخدمات أساسية", "name": "خدمة 2", "kind": "داخلية"}).status_code == 201
 
-    # التأكيد الفردي والجماعي يرفضان day1 دون تأكيد جزئي لـ day2
+    # القسم يظل ظاهرًا بدون تغطية، لكن ذلك لا يمنع تأكيد اليومية فرديًا.
+    board_day1 = client.get(f"/api/board/{day1}").get_json()
+    day1_admin = next(s for s in board_day1["sections"] if s["name"] == SECTION_ADMIN_WORK)
+    day1_assign = next(d for d in day1_admin["departments"] if d["id"] == dept_assign_id)
+    assert day1_assign["missing_coverage"] is True
     r_single = client.post(f"/api/board/{day1}/confirm", json={})
-    assert r_single.status_code == 409
-    assert "قسم التعيينات" in r_single.get_json()["error"]
+    assert r_single.status_code == 201
+    assert client.get(f"/api/board/{day1}/confirm").get_json()["confirmed"] is True
 
+    # اليوم الثاني فيه قسم آخر بلا تغطية، والتأكيد الجماعي لا يرفضه.
+    unconfirmed = client.get("/api/board/unconfirmed").get_json()["days"]
+    day2_state = next(row for row in unconfirmed if row["day"] == day2)
+    assert "قسم التدريب" in day2_state["missing_departments"]
     r_bulk = client.post("/api/board/confirm-unconfirmed", json={"days": [day2, day1]})
-    assert r_bulk.status_code == 409
-    assert "قسم التعيينات" in r_bulk.get_json()["error"]
-    assert client.get(f"/api/board/{day2}/confirm").get_json()["confirmed"] is False
+    assert r_bulk.status_code == 200
+    assert r_bulk.get_json()["count"] == 1
+    assert client.get(f"/api/board/{day2}/confirm").get_json()["confirmed"] is True
 
-    # تعيين بديل صريح في day1 يسمح بالتأكيد الفردي والجماعي
+    # تعيين بديل لاحقًا يعيد اليومية لحالة تغييرات معلقة، ويمكن تأكيدها ثانية.
     assert client.put(f"/api/board/{day1}/department/{dept_assign_id}", json={"officer_ids": [deputy_off]}).status_code == 200
-    assert client.post("/api/board/confirm-unconfirmed", json={"days": [day2, day1]}).status_code == 200
+    assert client.post(f"/api/board/{day1}/confirm", json={}).status_code == 201
     assert client.get(f"/api/board/{day1}/confirm").get_json()["confirmed"] is True
     assert client.get(f"/api/board/{day2}/confirm").get_json()["confirmed"] is True
 
@@ -389,11 +400,11 @@ def test_confirmation_requires_department_coverage_single_and_bulk(client):
     assert day2_assign["coverage_source"] == "head"
     assert day2_assign["covering"]["id"] == head_absent
 
-    # إذا أصبح البديل غائبًا لاحقًا في day1 يُرفض التأكيد مجددًا
+    # غياب البديل لاحقًا يعيد القسم إلى «بدون تغطية» دون منع إعادة التأكيد.
     assert client.post("/api/leaves", json={
         "person_id": deputy_off, "type": "أسبوعية", "start": day1, "end": day1,
     }).status_code == 201
-    assert client.post(f"/api/board/{day1}/confirm", json={}).status_code == 409
+    assert client.post(f"/api/board/{day1}/confirm", json={}).status_code == 201
 
 
 def test_medical_search_member_excluded_from_admin_main_rows_but_shown_in_department_subtable(client):

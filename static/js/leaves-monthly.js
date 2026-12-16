@@ -22,9 +22,9 @@ function statusChip(row) {
     return `<span class="chip soon">قادمة</span><div class="sub">من ${fmt(c.start)}</div>`;
   }
   if (row.status === "suspended") {
-    return `<span class="chip err">موقوفة</span><div class="sub">أمر وقف من ${fmt(c.since)}</div>`;
+    return `<span class="chip err">موقوفة</span><div class="sub">أمر وقف من ${fmt(c.since)}</div>${row.last ? `<div class="sub">آخر راحة: ${fmt(row.last.start)}</div>` : ""}`;
   }
-  return `<span class="chip soon">يحتاج تاريخًا جديدًا</span>`;
+  return `<span class="chip soon">يحتاج تاريخًا جديدًا</span>${row.last ? `<div class="sub">آخر راحة: ${fmt(row.last.start)}</div>` : `<div class="sub">لا توجد راحة مسجّلة</div>`}`;
 }
 
 function rosterRow(row) {
@@ -107,17 +107,12 @@ function render() {
   if (!ROSTER) { wrap.innerHTML = skeleton("rows", 8); return }
   $("#suspensionBar").innerHTML = suspensionBanner(suspendedTypes());
   const headers = ["الضابط", "نظام الراحة", "الحالة الحالية", "تاريخ الراحة الجديد", "المدة", "الإجراء"];
-  const groupBlock = (type, title) => {
-    const rows = ROSTER.filter(row => row.rest_system === type);
-    const standard = DURATIONS()[type] || 1;
-    return `<section class="roster-kind-group"><div class="roster-kind-head">
-      <h4>${esc(title)} <span class="mcount">${rows.length}</span></h4>
-      <span class="roster-standard">المدة القياسية <b>${countLabel(standard, "يوم")}</b></span>
-      </div>${tableBlock(
-      headers, rows.map(rosterRow), `عدد الضباط: ${rows.length}`, `لا يوجد ضباط بنظام ${title}`)}</section>`;
-  };
-  wrap.innerHTML = groupBlock("نصف شهرية", "راحات نصف شهرية")
-    + groupBlock("شهرية", "راحات شهرية");
+  wrap.innerHTML = `<section class="roster-kind-group"><div class="roster-kind-head">
+    <h4>الراحات الشهرية والنصف شهرية <span class="mcount">${ROSTER.length}</span></h4>
+    <span class="roster-standard">المدة القياسية: شهرية ${countLabel(DURATIONS()["شهرية"] || 7, "يوم")}
+      · نصف شهرية ${countLabel(DURATIONS()["نصف شهرية"] || 3, "يوم")}</span>
+    </div>${tableBlock(headers, ROSTER.map(rosterRow), `عدد الضباط: ${ROSTER.length}`,
+      "لا يوجد ضباط بنظام راحة شهرية أو نصف شهرية")}</section>`;
   // الصفوف دي بتتولّد من جديد كل render() — لازم ترقية يدوية كل مرة،
   // بعكس حقول التاريخ الثابتة في الـmodals اللي بترقّى مرة واحدة بس
   // في core.js وقت تحميل الصفحة.
@@ -154,8 +149,13 @@ ACTIONS.stopRosterLeave = id => {
 };
 
 function groupedRoster(rows) {
-  const order = {"نصف شهرية": 0, "شهرية": 1};
-  return [...rows].sort((a, b) => (order[a.rest_system] ?? 9) - (order[b.rest_system] ?? 9));
+  const rank = row => row.status === "active" ? 0 : row.status === "upcoming" ? 1 : 2;
+  return [...rows].sort((a, b) =>
+    rank(a) - rank(b)
+    || (rank(a) < 2
+      ? (a.current?.start || "").localeCompare(b.current?.start || "")
+      : (b.last?.start || "").localeCompare(a.last?.start || ""))
+    || a.name.localeCompare(b.name, "ar"));
 }
 
 function weeklyLeaveChip(leave) {

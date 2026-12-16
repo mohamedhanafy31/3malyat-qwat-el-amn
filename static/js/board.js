@@ -1215,9 +1215,16 @@ async function confirmCurrentDay() {
   const extra = c?.confirmed && !c.pending
     ? " لم تُجرَ تغييرات منذ آخر تأكيد، وسيُسجَّل هذا الإجراء بوصفه إعادة تأكيد."
     : "";
+  const uncovered = (BOARD?.sections || [])
+    .flatMap(section => section.departments || [])
+    .filter(dept => dept.missing_coverage)
+    .map(dept => dept.name);
+  const coverageWarning = uncovered.length
+    ? ` تنبيه: الأقسام التالية بدون تغطية: ${uncovered.join("، ")}. يمكن تأكيد اليومية مع بقائها كذلك.`
+    : "";
   if (!(await confirmDialog({
     title: "تأكيد اليومية",
-    body: `هل تريد تأكيد يومية ${dayLabel(DAY)}؟ سيتم تسجيل التغييرات الحالية في سجل التغييرات.${extra}`,
+    body: `هل تريد تأكيد يومية ${dayLabel(DAY)}؟ سيتم تسجيل التغييرات الحالية في سجل التغييرات.${extra}${coverageWarning}`,
     confirmLabel: "تأكيد اليومية",
   }))) return;
   const out = await api(`/api/board/${DAY}/confirm`, jsonReq("POST", {}));
@@ -1232,9 +1239,13 @@ async function confirmAllUnconfirmed() {
   const list = await api("/api/board/unconfirmed");
   if (!list || !list.count) { showToast("كل اليوميات المسجلة مؤكدة بالفعل"); return; }
   const days = list.days.map(x => x.day);
+  const uncoveredDays = list.days.filter(x => x.missing_departments?.length);
+  const coverageWarning = uncoveredDays.length
+    ? ` تنبيه: ${countLabel(uncoveredDays.length, "يومية")} بها أقسام بدون تغطية، وستُؤكَّد كما هي.`
+    : "";
   if (!(await confirmDialog({
     title: "تأكيد اليوميات غير المؤكدة",
-    body: "سيتم تأكيد " + countLabel(days.length, "يومية") + " مسجلة. هذا الإجراء يثبت اللقطات الحالية في سجل التغييرات، ويمكن أن يشمل أيامًا سابقة.",
+    body: "سيتم تأكيد " + countLabel(days.length, "يومية") + " مسجلة. هذا الإجراء يثبت اللقطات الحالية في سجل التغييرات، ويمكن أن يشمل أيامًا سابقة." + coverageWarning,
     confirmLabel: "تأكيد الكل",
   }))) return;
   const out = await api("/api/board/confirm-unconfirmed", jsonReq("POST", {days}));

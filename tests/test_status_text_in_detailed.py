@@ -143,6 +143,8 @@ def test_status_text_survives_the_detailed_daily_matrix(client, data_file, case)
 
     saved_row = next(row for row in saved.get_json()["rows"] if row["id"] == OFFICER)
     assert saved_row["status"] == case["status"], saved.get_json()["rows"]
+    if case["note"]:
+        assert case["note"] in saved_row["text"]
     board = client.get(f"/api/board/{day}").get_json()
     outsider = _outsider(board)
     assert outsider["reason"] == case["status"]
@@ -161,6 +163,12 @@ def test_status_text_survives_the_detailed_daily_matrix(client, data_file, case)
     assert case["status"] in exported_text
     if case["note"]:
         assert case["note"] in exported_text
+
+    duty_export = client.get(f"/api/duty/{day}/export.docx")
+    assert duty_export.status_code == 200
+    duty_text = _all_docx_text(Document(io.BytesIO(duty_export.data)))
+    if case["note"]:
+        assert case["note"] in duty_text
 
     generated = _all_docx_text(Document(io.BytesIO(build_board_bytes(day))))
     assert case["status"] in generated
@@ -184,6 +192,25 @@ def test_status_text_with_newline_plus_and_max_note_length_is_not_truncated(clie
     text = _all_docx_text(Document(io.BytesIO(client.get(
         f"/api/board/{day}/export.docx").data)))
     assert "سطر + جهة" in text and text.count("سطر") >= 40
+
+
+def test_explicit_status_text_wins_over_existing_rest_and_service_in_both_dailies(client, data_file):
+    from backend.duty_export import _daily_text
+
+    day = "2026-07-03"
+    _add_leave(data_file, day)
+    _add_placement(client, day, "basic")
+    saved = client.put(f"/api/duty/{day}/{OFFICER}", json={
+        "status": "حالة خاصة", "note": "نص الحالة كما كُتب",
+    })
+    assert saved.status_code == 200, saved.get_json()
+    row = next(r for r in saved.get_json()["rows"] if r["id"] == OFFICER)
+    assert _daily_text(row) == "نص الحالة كما كُتب"
+    board = client.get(f"/api/board/{day}").get_json()
+    outsider = _outsider(board)
+    assert outsider["start"] is None and outsider["note"] == "نص الحالة كما كُتب"
+    presented = _outsider({"sections": _presentation_sections(board["sections"])})
+    assert presented["detail"] == "نص الحالة كما كُتب"
 
 
 def test_custom_period_cancel_is_available_and_removes_the_text_from_all_views(client):

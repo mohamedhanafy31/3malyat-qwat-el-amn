@@ -314,11 +314,11 @@ MONTHLY_REST_SYSTEMS = ("شهرية", "نصف شهرية")
 
 
 def monthly_roster(data, today):
-    """صف لكل ضابط نظامه شهري/نصف شهري + حالة آخر سجل راحة بنفس نوع نظامه.
+    """صف لكل ضابط نظامه شهري/نصف شهري + أقرب راحة قادمة وآخر راحة منتهية.
 
     مفيش حساب تلقائي هنا زي الأسبوعية — الكشف بيوصل شهريًا بالإيد من
-    المديرية، فالمصدر الوحيد لـ«الراحة الجاية» هو آخر سجل راحة اتسجل
-    فعلاً من نوع نظام الضابط. لو آخر سجل خلص وماحدش سجّل التالي، الضابط
+    المديرية، فالمصدر الوحيد لـ«الراحة الجاية» هو أقرب سجل قادم فعليًا
+    من نوع نظام الضابط. لو آخر سجل خلص وماحدش سجّل التالي، الضابط
     يبقى «due» — ده اللي شاشة تحديث الكشف بتستخدمها تعرض علامة «تم».
     """
     today_iso = today.isoformat()
@@ -335,21 +335,24 @@ def monthly_roster(data, today):
         if system not in MONTHLY_REST_SYSTEMS:
             continue
         candidates = [lv for lv in leaves_of(data, o["id"]) if lv.get("type") == system]
-        current = max(candidates, key=lambda lv: lv["start"], default=None)
+        active = max((lv for lv in candidates if lv["start"] <= today_iso <= lv["end"]),
+                     key=lambda lv: lv["start"], default=None)
+        upcoming = min((lv for lv in candidates if lv["start"] > today_iso),
+                       key=lambda lv: lv["start"], default=None)
+        previous = max((lv for lv in candidates if lv["end"] < today_iso),
+                       key=lambda lv: lv["start"], default=None)
         status, info = "due", None
+        current = active or upcoming
         if current:
-            if current["start"] <= today_iso <= current["end"]:
-                status, info = "active", {"id": current.get("id"),
-                                           "start": current["start"], "end": current["end"]}
-            elif current["start"] > today_iso:
-                status, info = "upcoming", {"id": current.get("id"),
-                                             "start": current["start"], "end": current["end"]}
+            status = "active" if active else "upcoming"
+            info = {"id": current.get("id"), "start": current["start"], "end": current["end"]}
         # نوع راحته موقوف بأمر — مش «متأخر» عن تسجيل الكشف، هو ممنوع يتسجّل أصلًا
         if status == "due" and system in suspended:
             order = suspended[system]
             status, info = "suspended", {"since": order.get("started_on"), "id": order.get("id")}
+        last = ({"start": previous["start"], "end": previous["end"]} if previous else None)
         out.append({"id": o["id"], "name": o.get("name", ""), "role": eff.get("role", ""),
-                    "rest_system": system, "status": status, "current": info})
+                    "rest_system": system, "status": status, "current": info, "last": last})
     return out
 
 

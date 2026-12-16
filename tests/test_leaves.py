@@ -184,6 +184,35 @@ def test_monthly_roster_create_uses_rest_system_and_duration(client):
     row = out["roster"][0]
     assert row["status"] == "upcoming"
     assert row["current"] == {"id": lv["id"], "start": "2030-06-01", "end": "2030-06-07"}
+    assert row["last"] is None
+
+
+def test_monthly_roster_shows_last_rest_when_no_upcoming_rest(client):
+    client.patch("/api/person/OFF-001", json={"rest_system": "شهرية"})
+    recorded = client.post("/api/leaves", json={
+        "person_id": "OFF-001", "type": "شهرية",
+        "start": "2026-04-01", "end": "2026-04-03",
+    })
+    assert recorded.status_code == 201, recorded.get_json()
+    row = client.get("/api/bootstrap/leaves_monthly").get_json()["roster"][0]
+    assert row["status"] == "due" and row["current"] is None
+    assert row["last"] == {"start": "2026-04-01", "end": "2026-04-03"}
+
+
+def test_monthly_roster_selects_nearest_of_multiple_upcoming_rests(client):
+    client.patch("/api/person/OFF-001", json={"rest_system": "شهرية"})
+    later = client.post("/api/leaves", json={
+        "person_id": "OFF-001", "type": "شهرية",
+        "start": "2030-07-01", "end": "2030-07-03",
+    })
+    nearer = client.post("/api/leaves", json={
+        "person_id": "OFF-001", "type": "شهرية",
+        "start": "2030-06-01", "end": "2030-06-03",
+    })
+    assert later.status_code == nearer.status_code == 201
+    row = client.get("/api/bootstrap/leaves_monthly").get_json()["roster"][0]
+    assert row["current"]["id"] == nearer.get_json()["id"]
+    assert row["current"]["start"] == "2030-06-01"
 
 
 def test_monthly_roster_accepts_per_officer_custom_duration(client):

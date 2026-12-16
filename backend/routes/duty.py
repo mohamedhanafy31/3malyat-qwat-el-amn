@@ -33,6 +33,8 @@ from ..day_open import needs_prepare, prepare
 from ..people import officers_on
 from ..store import AbortRequest, load_data, revision, stale_revision, with_data
 from .. import retro
+from ..leaves import record_history
+from ..repo import Repos
 from ..status_periods import PERIOD_STATUSES, PeriodError, describe, is_bounded, is_continuous
 from ..status_periods import active_on as persistent_status_on
 from ..status_periods import cancel as cancel_persistent_status
@@ -312,6 +314,21 @@ def set_state(day, person_id):
                 text=_period_text(officer.get("name", ""), day, period_after,
                                   period_before, closed),
             )
+        if "status" in payload and status:
+            # فتح اليوم قد يكون سجّل راحته الأسبوعية تلقائيًا قبل حفظ الحالة.
+            # الحالة الصريحة (يومية أو ممتدة) تلغي الراحة التلقائية المتداخلة
+            # فقط؛ الراحات اليدوية تظل محفوظة ولا تغيّر تصنيف الحالة.
+            first = period_after["start"] if period_after else day
+            last = (period_after.get("end") or "9999-12-31") if period_after else day
+            leaves = Repos(data).leaves
+            for leave in leaves.of_person(person_id):
+                if leave.origin == "auto_weekly" and first <= leave.start <= last:
+                    leaves.remove(leave.id)
+                    change = changes.record(
+                        data, "leave", leave.id, "delete", before=leave.as_dict(), day=day,
+                        text=f"إزالة راحة {officer.get('name', '')} الأسبوعية التلقائية لتداخلها مع حالة {status}",
+                    )
+                    record_history(data, change)
         result = summarise(data, day)
         result["officer_statuses"] = officer_statuses(data)
         result["daily"] = build_daily_view(data, day)
