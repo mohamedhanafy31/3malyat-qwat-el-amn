@@ -4,7 +4,9 @@
       "taqseera": false,
       "status": "",
       "note": "",
-      "announced": "phone"
+      "announced": "phone",
+      "extra": "مأمور السجن العسكري",
+      "admin_work": true
     },
     "OFF-010": {
       "taqseera": false,
@@ -16,7 +18,9 @@
       "taqseera": false,
       "status": "",
       "note": "",
-      "announced": "phone"
+      "announced": "phone",
+      "admin_work": true,
+      "admin_work_text": "عمل بالادارة من 8ص + مباراة سماد السويس 1م"
     },
     "OFF-044": {
       "taqseera": false,
@@ -47,6 +51,39 @@
     },
     "OFF-028": {
       "announced": "phone"
+    },
+    "OFF-016": {
+      "announced": "phone"
+    },
+    "OFF-043": {
+      "announced": "phone"
+    },
+    "OFF-036": {
+      "announced": "phone"
+    },
+    "OFF-009": {
+      "announced": "message"
+    },
+    "OFF-047": {
+      "announced": "phone"
+    },
+    "OFF-008": {
+      "announced": "phone"
+    },
+    "OFF-039": {
+      "announced": "phone"
+    },
+    "OFF-049": {
+      "announced": "phone"
+    },
+    "OFF-011": {
+      "announced": "message"
+    },
+    "OFF-019": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "research_service": "نقطة تفتيش جنيفة فترة صباحية"
     }
   }
 }

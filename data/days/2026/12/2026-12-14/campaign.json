@@ -1,0 +1,175 @@
+{
+  "campaign": {
+    "lorries": {
+      "LOR-005": {
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-084"
+        }
+      },
+      "LOR-006": {
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-180"
+        },
+        "vehicle_id": "VEH-017"
+      },
+      "LOR-007": {
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-085"
+        }
+      },
+      "LOR-008": {
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-085"
+        }
+      }
+    },
+    "services": {
+      "AS-0015": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-010",
+            "type_text": "",
+            "personnel_ids": [
+              "IND-133"
+            ],
+            "driver": {
+              "kind": "personnel",
+              "id": "IND-078"
+            }
+          }
+        ],
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-078"
+        }
+      },
+      "AS-0032": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-046",
+            "type_text": "",
+            "officer_ids": [
+              "OFF-015",
+              "OFF-018"
+            ],
+            "driver": {
+              "kind": "personnel",
+              "id": "IND-082"
+            }
+          }
+        ],
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-082"
+        }
+      },
+      "AS-0031": {
+        "vehicles": [
+          {
+            "vehicle_id": "",
+            "type_text": "",
+            "personnel_ids": [
+              "IND-137"
+            ]
+          }
+        ],
+        "driver": {}
+      },
+      "AS-0034": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-041",
+            "type_text": "",
+            "personnel_ids": [
+              "IND-130"
+            ],
+            "driver": {
+              "kind": "conscript",
+              "id": "CON-086"
+            }
+          }
+        ],
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-086"
+        }
+      },
+      "AS-0039": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-027",
+            "type_text": "",
+            "personnel_ids": [
+              "IND-177"
+            ],
+            "driver": {
+              "kind": "conscript",
+              "id": "CON-091"
+            }
+          }
+        ],
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-091"
+        }
+      },
+      "AS-0037": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-028",
+            "type_text": "",
+            "personnel_ids": [
+              "IND-034"
+            ],
+            "driver": {
+              "kind": "conscript",
+              "id": "CON-036"
+            }
+          }
+        ],
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-036"
+        }
+      },
+      "AS-0038": {
+        "vehicles": [
+          {
+            "vehicle_id": "VEH-029",
+            "type_text": "",
+            "personnel_ids": [
+              "IND-024"
+            ],
+            "driver": {
+              "kind": "conscript",
+              "id": "CON-089"
+            }
+          }
+        ],
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-089"
+        }
+      }
+    },
+    "daily": {
+      "CD-002": {
+        "driver": {
+          "kind": "text",
+          "id": "",
+          "name": "محمود كمال"
+        }
+      },
+      "CD-003": {
+        "driver": {
+          "kind": "conscript",
+          "id": "CON-084"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "weekly_rest_seeded": true,
+  "target_defaults": {
+    "source_day": "2026-12-12",
+    "confirmed_at": "2026-12-12T20:34:15",
+    "targets": {
+      "مشرف الأهداف": [
+        "OFF-009"
+      ],
+      "سوميد": [
+        "OFF-016"
+      ],
+      "أنابيب البترول": [
+        "OFF-028"
+      ],
+      "عيون موسي": [
+        "OFF-047"
+      ],
+      "مصر للبترول": [
+        "OFF-009"
+      ],
+      "كهرباء عتاقة": [
+        "OFF-039"
+      ],
+      "كهرباء السخنة": [
+        "OFF-042"
+      ],
+      "هلة المحجر": [
+        "OFF-008"
+      ]
+    }
+  },
+  "department_deputies": {
+    "DEPT-007": {
+      "mode": "deputy",
+      "officer_ids": [
+        "OFF-015"
+      ],
+      "periods": [],
+      "dedicated_ids": []
+    },
+    "DEPT-008": {
+      "mode": "deputy",
+      "officer_ids": [
+        "OFF-015"
+      ],
+      "periods": [],
+      "dedicated_ids": []
+    },
+    "DEPT-015": {
+      "mode": "deputy",
+      "officer_ids": [
+        "OFF-015"
+      ],
+      "periods": [],
+      "dedicated_ids": []
+    },
+    "DEPT-013": {
+      "mode": "head",
+      "officer_ids": [],
+      "periods": [],
+      "dedicated_ids": [
+        "OFF-036"
+      ],
+      "legacy_deputy": null
+    },
+    "DEPT-009": {
+      "mode": "head",
+      "officer_ids": [],
+      "periods": [],
+      "dedicated_ids": [
+        "OFF-036"
+      ],
+      "legacy_deputy": null
+    },
+    "DEPT-001": {
+      "mode": "deputy",
+      "officer_ids": [
+        "OFF-015"
+      ],
+      "periods": [],
+      "dedicated_ids": []
+    }
+  }
+}

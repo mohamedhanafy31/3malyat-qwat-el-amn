@@ -1,0 +1,70 @@
+{
+  "officer_states": {
+    "OFF-012": {
+      "announced": "phone"
+    },
+    "OFF-044": {
+      "announced": "phone"
+    },
+    "OFF-008": {
+      "announced": "phone"
+    },
+    "OFF-100": {
+      "announced": "phone"
+    },
+    "OFF-037": {
+      "announced": "phone"
+    },
+    "OFF-009": {
+      "announced": "phone"
+    },
+    "OFF-010": {
+      "announced": "phone"
+    },
+    "OFF-045": {
+      "announced": "phone"
+    },
+    "OFF-025": {
+      "announced": "phone"
+    },
+    "OFF-039": {
+      "announced": "phone"
+    },
+    "OFF-023": {
+      "announced": "phone"
+    },
+    "OFF-038": {
+      "announced": "phone"
+    },
+    "OFF-028": {
+      "announced": "phone"
+    },
+    "OFF-047": {
+      "announced": "phone"
+    },
+    "OFF-042": {
+      "announced": "phone"
+    },
+    "OFF-011": {
+      "announced": "phone"
+    },
+    "OFF-016": {
+      "announced": "phone"
+    },
+    "OFF-015": {
+      "announced": "phone"
+    },
+    "OFF-018": {
+      "announced": "phone"
+    },
+    "OFF-036": {
+      "announced": "message"
+    },
+    "OFF-019": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "research_service": "نقطة تفتيش جنيفة فترة صباحية"
+    }
+  }
+}

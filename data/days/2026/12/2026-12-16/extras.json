@@ -1,0 +1,196 @@
+{
+  "weekly_rest_seeded": true,
+  "roster": {
+    "footer_categories": [
+      {
+        "label": "ضابط امن مركزي",
+        "count": 4
+      },
+      {
+        "label": "ضابط امن مواني",
+        "count": 1
+      }
+    ],
+    "deductions": [
+      {
+        "label": "تدخل سريع",
+        "count": 2
+      }
+    ],
+    "central": 4,
+    "ports": 1,
+    "ops_signer_id": "IND-101",
+    "excluded_officer_ids": []
+  },
+  "department_deputies": {
+    "DEPT-008": {
+      "mode": "head",
+      "officer_ids": [],
+      "periods": [],
+      "dedicated_ids": [
+        "OFF-043"
+      ],
+      "legacy_deputy": null
+    },
+    "DEPT-007": {
+      "mode": "head",
+      "officer_ids": [],
+      "periods": [],
+      "dedicated_ids": [
+        "OFF-043"
+      ],
+      "legacy_deputy": null
+    },
+    "DEPT-005": {
+      "mode": "head",
+      "officer_ids": [],
+      "periods": [],
+      "dedicated_ids": [
+        "OFF-018"
+      ],
+      "legacy_deputy": null
+    },
+    "DEPT-001": {
+      "mode": "head",
+      "officer_ids": [],
+      "periods": [],
+      "dedicated_ids": [
+        "OFF-043"
+      ],
+      "legacy_deputy": null
+    },
+    "DEPT-003": {
+      "mode": "split",
+      "officer_ids": [
+        "OFF-015",
+        "OFF-010"
+      ],
+      "periods": [
+        {
+          "officer_id": "OFF-015",
+          "until": "16:00"
+        },
+        {
+          "officer_id": "OFF-010",
+          "from": "16:00"
+        }
+      ],
+      "dedicated_ids": [
+        "OFF-015"
+      ]
+    },
+    "DEPT-006": {
+      "mode": "head",
+      "officer_ids": [],
+      "periods": [],
+      "dedicated_ids": [
+        "OFF-025"
+      ],
+      "legacy_deputy": null
+    },
+    "DEPT-010": {
+      "mode": "split",
+      "officer_ids": [
+        "OFF-048",
+        "OFF-012"
+      ],
+      "periods": [
+        {
+          "officer_id": "OFF-048",
+          "until": "16:00"
+        },
+        {
+          "officer_id": "OFF-012",
+          "from": "16:00"
+        }
+      ],
+      "dedicated_ids": [
+        "OFF-012",
+        "OFF-048"
+      ]
+    },
+    "DEPT-011": {
+      "mode": "deputy",
+      "officer_ids": [
+        "OFF-018"
+      ],
+      "periods": [],
+      "dedicated_ids": [
+        "OFF-018"
+      ]
+    },
+    "DEPT-012": {
+      "mode": "split",
+      "officer_ids": [
+        "OFF-048",
+        "OFF-012"
+      ],
+      "periods": [
+        {
+          "officer_id": "OFF-048",
+          "until": "16:00"
+        },
+        {
+          "officer_id": "OFF-012",
+          "from": "16:00"
+        }
+      ],
+      "dedicated_ids": [
+        "OFF-012",
+        "OFF-048"
+      ]
+    },
+    "DEPT-015": {
+      "mode": "head",
+      "officer_ids": [],
+      "periods": [],
+      "dedicated_ids": [
+        "OFF-043"
+      ],
+      "legacy_deputy": null
+    },
+    "DEPT-017": {
+      "mode": "head",
+      "officer_ids": [],
+      "periods": [],
+      "dedicated_ids": [
+        "OFF-010"
+      ],
+      "legacy_deputy": null
+    },
+    "DEPT-014": {
+      "mode": "head",
+      "officer_ids": [],
+      "periods": [],
+      "dedicated_ids": [
+        "OFF-015"
+      ],
+      "legacy_deputy": null
+    },
+    "DEPT-004": {
+      "mode": "head",
+      "officer_ids": [],
+      "periods": [],
+      "dedicated_ids": [
+        "OFF-011"
+      ],
+      "legacy_deputy": null
+    },
+    "DEPT-009": {
+      "mode": "deputy",
+      "officer_ids": [
+        "OFF-028"
+      ],
+      "periods": [],
+      "dedicated_ids": []
+    },
+    "DEPT-013": {
+      "mode": "deputy",
+      "officer_ids": [
+        "OFF-028"
+      ],
+      "periods": [],
+      "dedicated_ids": []
+    }
+  }
+}

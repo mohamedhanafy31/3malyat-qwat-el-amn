@@ -2,7 +2,7 @@
   "weekly_rest_seeded": true,
   "target_defaults": {
     "source_day": "2026-12-11",
-    "confirmed_at": "2026-12-10T22:35:44",
+    "confirmed_at": "2026-12-11T03:30:49",
     "targets": {
       "مشرف الأهداف": [
         "OFF-009"
@@ -28,6 +28,81 @@
       "هلة المحجر": [
         "OFF-008"
       ]
+    }
+  },
+  "roster": {
+    "footer_categories": [
+      {
+        "label": "ضابط امن مركزي",
+        "count": 4
+      },
+      {
+        "label": "ضابط امن مواني",
+        "count": 1
+      }
+    ],
+    "deductions": [
+      {
+        "label": "تدخل سريع",
+        "count": 2
+      }
+    ],
+    "central": 4,
+    "ports": 1,
+    "ops_signer_id": "IND-104",
+    "excluded_officer_ids": []
+  },
+  "department_deputies": {
+    "DEPT-006": {
+      "mode": "head",
+      "officer_ids": [],
+      "periods": [],
+      "dedicated_ids": [
+        "OFF-025"
+      ],
+      "legacy_deputy": null
+    },
+    "DEPT-005": {
+      "mode": "head",
+      "officer_ids": [],
+      "periods": [],
+      "dedicated_ids": [
+        "OFF-025"
+      ],
+      "legacy_deputy": null
+    },
+    "DEPT-010": {
+      "mode": "deputy",
+      "officer_ids": [
+        "OFF-015"
+      ],
+      "periods": [],
+      "dedicated_ids": []
+    },
+    "DEPT-011": {
+      "mode": "deputy",
+      "officer_ids": [
+        "OFF-025"
+      ],
+      "periods": [],
+      "dedicated_ids": []
+    },
+    "DEPT-012": {
+      "mode": "deputy",
+      "officer_ids": [
+        "OFF-012"
+      ],
+      "periods": [],
+      "dedicated_ids": []
+    },
+    "DEPT-001": {
+      "mode": "head",
+      "officer_ids": [],
+      "periods": [],
+      "dedicated_ids": [
+        "OFF-043"
+      ],
+      "legacy_deputy": null
     }
   }
 }

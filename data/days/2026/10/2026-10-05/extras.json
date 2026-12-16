@@ -1,0 +1,34 @@
+{
+  "import": {
+    "at": "october-word-rosters-day05",
+    "batch": "october-word-rosters-day05",
+    "derived": false,
+    "sources": [
+      {
+        "path": "2026/10/5/5-10-2026 افراد.docx",
+        "sha1": "ee29e0d564414a4d5ee6f80e1f816dedfe52707c",
+        "type": "afraad"
+      },
+      {
+        "path": "2026/10/5/5.docx",
+        "sha1": "d96ce5f1c215e8bcb1311e9449aacbae5d419328",
+        "type": "board"
+      },
+      {
+        "path": "2026/10/5/اعداد الخدمات يوم 5-10-2026.xlsx",
+        "sha1": "cff921206b9315f39ba2db8bcd82250ed0a815be",
+        "type": "counts"
+      },
+      {
+        "path": "2026/10/5/5..docx",
+        "sha1": "60f858ab275aa6c73040ae64a9bdd8728b263d4d",
+        "type": "duty_list"
+      },
+      {
+        "path": "2026/10/5/5-10-2026.docx",
+        "sha1": "394ca75f29d1f6944ac3e585b23d4d88db9f8c88",
+        "type": "roster"
+      }
+    ]
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "officer_states": {
+    "OFF-018": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "extra": "الاستعداد للجنة قوات الأمن",
+      "admin_work": true,
+      "announced": "phone"
+    },
+    "OFF-016": {
+      "announced": "phone"
+    },
+    "OFF-010": {
+      "announced": "phone"
+    },
+    "OFF-100": {
+      "announced": "phone"
+    },
+    "OFF-045": {
+      "announced": "phone"
+    },
+    "OFF-037": {
+      "announced": "phone"
+    },
+    "OFF-009": {
+      "announced": "phone"
+    },
+    "OFF-038": {
+      "announced": "phone"
+    },
+    "OFF-043": {
+      "announced": "phone"
+    },
+    "OFF-044": {
+      "announced": "phone"
+    },
+    "OFF-024": {
+      "announced": "phone"
+    },
+    "OFF-011": {
+      "announced": "phone"
+    },
+    "OFF-040": {
+      "announced": "phone"
+    },
+    "OFF-041": {
+      "announced": "phone"
+    },
+    "OFF-015": {
+      "announced": "message"
+    },
+    "OFF-012": {
+      "announced": "phone"
+    },
+    "OFF-042": {
+      "announced": "message"
+    },
+    "OFF-008": {
+      "announced": "phone"
+    },
+    "OFF-019": {
+      "taqseera": false,
+      "status": "",
+      "note": "",
+      "research_service": "نقطة تفتيش جنيفة فترة صباحية",
+      "research_time": "8ص"
+    }
+  }
+}

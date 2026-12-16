@@ -786,7 +786,7 @@
       "code": "1419/2009",
       "phone": "01002909350",
       "join_date": "2026-08-04",
-      "post": "رئيس قسم الشئون المالية",
+      "post": "رئيس قسم الشئون المالية + رئيس قسم العلاقات العامة + رئيس قسم التعيينات + رئيس قسم المخبز",
       "section": "القوة",
       "rest_system": "أسبوعية",
       "rest_day": "الأحد",
@@ -806,6 +806,15 @@
           "post": "رئيس قسم الشئون المالية",
           "section": "القوة",
           "search_attached": false
+        },
+        {
+          "from": "2026-12-12",
+          "role": "مقدم",
+          "post": "رئيس قسم الشئون المالية + رئيس قسم العلاقات العامة + رئيس قسم التعيينات + رئيس قسم المخبز",
+          "section": "القوة",
+          "search_attached": false,
+          "rest_system": "أسبوعية",
+          "rest_day": "الأحد"
         }
       ],
       "search_attached": false,
@@ -977,7 +986,8 @@
       ],
       "search_attached": false,
       "weapon_custody": "",
-      "short_name": "السعيد عبده"
+      "short_name": "السعيد عبده",
+      "address": ""
     },
     {
       "name": "حسام فتحي رضوان خلف",
@@ -1704,7 +1714,7 @@
       "post": "رئيس قسم المركبات",
       "section": "القوة",
       "rest_system": "أسبوعية",
-      "rest_day": "الخميس",
+      "rest_day": "الثلاثاء",
       "status": "active",
       "id": "OFF-025",
       "history": [
@@ -1822,11 +1832,29 @@
         {
           "from": "2026-12-10",
           "role": "رائد",
+          "post": "رئيس قسم الأمن والتحريات + رئيس قسم المركبات",
+          "section": "القوة",
+          "search_attached": false,
+          "rest_system": "أسبوعية",
+          "rest_day": "الخميس"
+        },
+        {
+          "from": "2026-12-13",
+          "role": "رائد",
           "post": "رئيس قسم المركبات",
           "section": "القوة",
           "search_attached": false,
           "rest_system": "أسبوعية",
           "rest_day": "الخميس"
+        },
+        {
+          "from": "2026-12-15",
+          "role": "رائد",
+          "post": "رئيس قسم المركبات",
+          "section": "القوة",
+          "search_attached": false,
+          "rest_system": "أسبوعية",
+          "rest_day": "الثلاثاء"
         }
       ],
       "search_attached": false,
@@ -1840,7 +1868,7 @@
       "code": "2060/2013",
       "phone": "01000533018",
       "join_date": "2023-10-01",
-      "post": "رئيس قسم العلاقات العامة + رئيس قسم التعيينات + رئيس قسم المخبز",
+      "post": "احتياطي طوارئ",
       "section": "القوة",
       "rest_system": "شهرية",
       "rest_day": "",
@@ -2110,11 +2138,21 @@
           "search_attached": false,
           "rest_system": "شهرية",
           "rest_day": ""
+        },
+        {
+          "from": "2026-12-12",
+          "role": "رائد",
+          "post": "احتياطي طوارئ",
+          "section": "القوة",
+          "search_attached": false,
+          "rest_system": "شهرية",
+          "rest_day": ""
         }
       ],
       "search_attached": false,
       "weapon_custody": "",
-      "short_name": "حمدي النجار"
+      "short_name": "حمدي النجار",
+      "address": ""
     },
     {
       "name": "محمد فتحي بكري مناع",
@@ -2661,6 +2699,15 @@
         {
           "from": "2026-12-10",
           "role": "نقيب",
+          "post": "",
+          "section": "القوة",
+          "search_attached": false,
+          "rest_system": "أسبوعية",
+          "rest_day": "السبت"
+        },
+        {
+          "from": "2026-12-13",
+          "role": "نقيب",
           "post": "رئيس قسم الأمن والتحريات",
           "section": "القوة",
           "search_attached": false,
@@ -2835,7 +2882,7 @@
       "code": "2023/1657",
       "phone": "01129632739",
       "join_date": "2026-08-04",
-      "post": "ضابط بقسم التدريب + قائد السرية الثانية",
+      "post": "قائد السرية الثانية",
       "section": "القوة",
       "rest_system": "شهرية",
       "rest_day": "",
@@ -2882,7 +2929,7 @@
         {
           "from": "2026-12-10",
           "role": "ملازم أول",
-          "post": "ضابط بقسم التدريب + قائد السرية الثانية",
+          "post": "قائد السرية الثانية",
           "section": "القوة",
           "search_attached": false,
           "rest_system": "شهرية",
@@ -2900,7 +2947,7 @@
       "code": "2023/1689",
       "phone": "01061244782",
       "join_date": "2026-08-04",
-      "post": "",
+      "post": "ضابط بقسم التدريب",
       "section": "القوة",
       "rest_system": "أسبوعية",
       "rest_day": "الأربعاء",
@@ -2940,7 +2987,7 @@
         {
           "from": "2026-12-10",
           "role": "ملازم أول",
-          "post": "",
+          "post": "ضابط بقسم التدريب",
           "section": "القوة",
           "search_attached": false,
           "rest_system": "أسبوعية",
@@ -13411,8 +13458,8 @@
       "officer_id": "OFF-041",
       "status": "مرضي",
       "start": "2026-11-23",
-      "end": "",
-      "stopped_on": ""
+      "end": "2026-12-13",
+      "stopped_on": "2026-12-14"
     },
     {
       "id": "OSP-0015",
@@ -13477,8 +13524,8 @@
       "officer_id": "OFF-024",
       "status": "مرضي",
       "start": "2026-12-04",
-      "end": "",
-      "stopped_on": ""
+      "end": "2026-12-13",
+      "stopped_on": "2026-12-14"
     },
     {
       "id": "OSP-0026",
@@ -13487,6 +13534,26 @@
       "start": "2026-12-06",
       "end": "",
       "stopped_on": ""
+    },
+    {
+      "id": "OSP-0027",
+      "officer_id": "OFF-031",
+      "status": "اجازة دوري",
+      "start": "2026-12-14",
+      "end": "2026-12-18",
+      "stopped_on": "",
+      "custom": true,
+      "details": "اجازة دوري (من يوم 14/12 والعودة يوم 19/12)"
+    },
+    {
+      "id": "OSP-0028",
+      "officer_id": "OFF-036",
+      "status": "راحة شهرية نسبية",
+      "start": "2026-12-14",
+      "end": "2026-12-17",
+      "stopped_on": "",
+      "custom": true,
+      "details": "راحة شهرية نسبية (من يوم14/12 عودة يوم 18/12)"
     },
     {
       "id": "OSP-0024",
@@ -13560,6 +13627,16 @@
       "officer_id": "OFF-099",
       "from": "2026-12-06",
       "state": "عمل"
+    },
+    {
+      "officer_id": "OFF-033",
+      "from": "2026-12-13",
+      "state": "عمل"
+    },
+    {
+      "officer_id": "OFF-099",
+      "from": "2026-12-13",
+      "state": "راحة"
     }
   ],
   "custom_officer_statuses": [
@@ -13569,6 +13646,8 @@
     "راحة تعويضية",
     "اصطفاف",
     "راحة اصطفاف",
-    "جلسة طبية"
+    "جلسة طبية",
+    "اجازة دوري",
+    "راحة شهرية نسبية"
   ]
 }

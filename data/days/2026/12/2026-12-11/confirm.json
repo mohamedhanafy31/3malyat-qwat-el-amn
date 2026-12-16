@@ -1,6 +1,6 @@
 {
   "confirm": {
-    "at": "2026-12-10T22:35:44",
+    "at": "2026-12-11T03:30:49",
     "by": "Mohamed Hanafy",
     "rows": [
       {
@@ -277,7 +277,9 @@
         "kind": "خارجية",
         "shift": "صباحية",
         "officer_ids": [],
-        "personnel_ids": [],
+        "personnel_ids": [
+          "IND-108"
+        ],
         "conscripts": [
           {
             "class": "مج",
@@ -392,10 +394,10 @@
         "conscripts": [
           {
             "class": "وحدة",
-            "count": 0
+            "count": 1
           }
         ],
-        "conscript_count": 20,
+        "conscript_count": 15,
         "weapon": "فض",
         "time": "10ص",
         "party": "ميدان اسماعيل يس",
@@ -418,10 +420,10 @@
         "conscripts": [
           {
             "class": "وحدة",
-            "count": 0
+            "count": 1
           }
         ],
-        "conscript_count": 20,
+        "conscript_count": 15,
         "weapon": "فض",
         "time": "10ص",
         "party": "الخضر",
@@ -444,7 +446,7 @@
         "conscripts": [
           {
             "class": "مج",
-            "count": 0
+            "count": 1
           }
         ],
         "conscript_count": 3,
@@ -464,11 +466,13 @@
         "kind": "خارجية",
         "shift": "صباحية",
         "officer_ids": [],
-        "personnel_ids": [],
+        "personnel_ids": [
+          "IND-177"
+        ],
         "conscripts": [
           {
             "class": "مج",
-            "count": 0
+            "count": 1
           }
         ],
         "conscript_count": 3,
@@ -488,14 +492,16 @@
         "kind": "خارجية",
         "shift": "صباحية",
         "officer_ids": [],
-        "personnel_ids": [],
+        "personnel_ids": [
+          "IND-133"
+        ],
         "conscripts": [
           {
-            "class": "وحدة",
-            "count": 0
+            "class": "مج",
+            "count": 1
           }
         ],
-        "conscript_count": 7,
+        "conscript_count": 3,
         "weapon": "آلي/فيدرال/خرطوش",
         "time": "4م",
         "party": "الحماية المدنية",
@@ -507,21 +513,23 @@
       },
       {
         "id": "AS-0023",
-        "section": "ارتكازات ملاحظة الحالة 7ص",
+        "section": "ارتكازات ملاحظة الحالة 8ص",
         "name": "ارتكاز الموقف القديم",
         "kind": "خارجية",
         "shift": "صباحية",
         "officer_ids": [],
-        "personnel_ids": [],
+        "personnel_ids": [
+          "IND-034"
+        ],
         "conscripts": [
           {
-            "class": "وحدة ( 13 مجند)",
+            "class": "وحدة ( 10مجند)",
             "count": 1
           }
         ],
         "conscript_count": 13,
         "weapon": "فض",
-        "time": "7ص",
+        "time": "8ص",
         "party": "الموقف القديم",
         "counts_in_summary": true,
         "mission_transport": false,
@@ -531,7 +539,7 @@
       },
       {
         "id": "AS-0024",
-        "section": "ارتكازات ملاحظة الحالة 7ص",
+        "section": "ارتكازات ملاحظة الحالة 8ص",
         "name": "ارتكاز مزلقان المثلث",
         "kind": "خارجية",
         "shift": "صباحية",
@@ -547,7 +555,7 @@
         ],
         "conscript_count": 3,
         "weapon": "آلي",
-        "time": "7ص",
+        "time": "8ص",
         "party": "مزلقان المثلث",
         "counts_in_summary": true,
         "mission_transport": false,
@@ -557,7 +565,7 @@
       },
       {
         "id": "AS-0025",
-        "section": "ارتكازات ملاحظة الحالة 7ص",
+        "section": "ارتكازات ملاحظة الحالة 8ص",
         "name": "ارتكاز الموقف الاقليمي",
         "kind": "خارجية",
         "shift": "صباحية",
@@ -567,13 +575,13 @@
         "personnel_ids": [],
         "conscripts": [
           {
-            "class": "وحدة (13 مجند)",
+            "class": "وحدة (10مجند)",
             "count": 1
           }
         ],
         "conscript_count": 13,
         "weapon": "فض",
-        "time": "7ص",
+        "time": "8ص",
         "party": "الموقف الاقليمي",
         "counts_in_summary": true,
         "mission_transport": false,
@@ -583,7 +591,7 @@
       },
       {
         "id": "AS-0026",
-        "section": "ارتكازات ملاحظة الحالة 7ص",
+        "section": "ارتكازات ملاحظة الحالة 8ص",
         "name": "ارتكاز مزلقان العوايد",
         "kind": "خارجية",
         "shift": "صباحية",
@@ -593,13 +601,13 @@
         "personnel_ids": [],
         "conscripts": [
           {
-            "class": "وحدة (13 مجند)",
+            "class": "وحدة (10مجند)",
             "count": 1
           }
         ],
         "conscript_count": 13,
         "weapon": "فض",
-        "time": "7ص",
+        "time": "8ص",
         "party": "مزلقان العوايد",
         "counts_in_summary": true,
         "mission_transport": false,
@@ -635,7 +643,7 @@
         "kind": "داخلية",
         "shift": "صباحية",
         "officer_ids": [
-          "OFF-018"
+          "OFF-012"
         ],
         "personnel_ids": [],
         "conscripts": [],
@@ -696,14 +704,16 @@
         "kind": "خارجية",
         "shift": "صباحية",
         "officer_ids": [],
-        "personnel_ids": [],
+        "personnel_ids": [
+          "IND-052"
+        ],
         "conscripts": [
           {
             "class": "مج",
             "count": 1
           }
         ],
-        "conscript_count": 0,
+        "conscript_count": 3,
         "weapon": "آلي",
         "time": "8ص",
         "party": "سجن فيصل",
@@ -720,7 +730,9 @@
         "name": "مباراة ملعب سماد السويس",
         "kind": "خارجية",
         "shift": "صباحية",
-        "officer_ids": [],
+        "officer_ids": [
+          "OFF-018"
+        ],
         "personnel_ids": [],
         "conscripts": [
           {
@@ -734,10 +746,36 @@
         "party": "ملعب سماد السويس",
         "counts_in_summary": true,
         "mission_transport": false,
-        "officer_command_required": false,
-        "personnel_command_required": true,
+        "officer_command_required": true,
+        "personnel_command_required": false,
         "note": "",
         "pos": 3
+      },
+      {
+        "id": "AS-0036",
+        "section": "الخدمات الطارئة",
+        "name": "تشكيل مستعد",
+        "kind": "خارجية",
+        "shift": "صباحية",
+        "officer_ids": [],
+        "personnel_ids": [
+          "IND-121"
+        ],
+        "conscripts": [
+          {
+            "class": "وحدة",
+            "count": 2
+          }
+        ],
+        "conscript_count": 0,
+        "weapon": "فض",
+        "time": "8ص",
+        "party": "قوات الأمن",
+        "counts_in_summary": true,
+        "mission_transport": false,
+        "officer_command_required": false,
+        "personnel_command_required": true,
+        "note": ""
       }
     ],
     "department_coverage": {
@@ -761,24 +799,6 @@
           "OFF-048"
         ]
       },
-      "DEPT-011": {
-        "mode": "split",
-        "officer_ids": [
-          "OFF-048",
-          "OFF-018"
-        ],
-        "periods": [
-          {
-            "officer_id": "OFF-048",
-            "until": "16:00"
-          },
-          {
-            "officer_id": "OFF-018",
-            "from": "16:00"
-          }
-        ],
-        "dedicated_ids": []
-      },
       "DEPT-012": {
         "mode": "split",
         "officer_ids": [
@@ -795,9 +815,20 @@
             "from": "16:00"
           }
         ],
-        "dedicated_ids": []
+        "dedicated_ids": [
+          "OFF-048"
+        ]
       },
       "DEPT-006": {
+        "mode": "head",
+        "officer_ids": [],
+        "periods": [],
+        "dedicated_ids": [
+          "OFF-025"
+        ],
+        "legacy_deputy": null
+      },
+      "DEPT-005": {
         "mode": "head",
         "officer_ids": [],
         "periods": [],

@@ -1,0 +1,148 @@
+{
+  "campaign": {
+    "lorries": {
+      "LOR-005": {
+        "driver": {},
+        "vehicle_id": "",
+        "type_text": "لوري"
+      },
+      "LOR-006": {
+        "driver": {},
+        "vehicle_id": "",
+        "type_text": "لوري",
+        "attached": [
+          {
+            "assignment_id": "AS-0011"
+          }
+        ]
+      },
+      "LOR-007": {
+        "driver": {},
+        "vehicle_id": "",
+        "type_text": "لوري",
+        "attached": [
+          {
+            "assignment_id": "AS-0012"
+          }
+        ]
+      },
+      "LOR-008": {
+        "driver": {
+          "kind": "personnel",
+          "id": "IND-076"
+        },
+        "vehicle_id": "",
+        "type_text": "لوري"
+      }
+    },
+    "services": {
+      "AS-0029": {
+        "vehicles": [
+          {
+            "vehicle_id": "",
+            "type_text": "بيك اب"
+          }
+        ],
+        "driver": {}
+      },
+      "AS-0017": {
+        "vehicles": [
+          {
+            "vehicle_id": "",
+            "type_text": "لوري",
+            "personnel_ids": [
+              "IND-126",
+              "IND-099"
+            ],
+            "officer_ids": [
+              "OFF-015"
+            ]
+          }
+        ],
+        "driver": {}
+      },
+      "AS-0031": {
+        "vehicles": [
+          {
+            "vehicle_id": "",
+            "type_text": "بيك اب"
+          }
+        ],
+        "driver": {}
+      },
+      "AS-0032": {
+        "vehicles": [
+          {
+            "vehicle_id": "",
+            "type_text": "بيك اب"
+          }
+        ],
+        "driver": {}
+      },
+      "AS-0019": {
+        "vehicles": [
+          {
+            "vehicle_id": "",
+            "type_text": "لوري"
+          }
+        ],
+        "driver": {}
+      },
+      "AS-0030": {
+        "vehicles": [
+          {
+            "vehicle_id": "",
+            "type_text": "بيك اب"
+          }
+        ],
+        "driver": {}
+      },
+      "AS-0013": {
+        "vehicles": [
+          {
+            "vehicle_id": "",
+            "type_text": "بيك اب",
+            "officer_ids": [
+              "OFF-045"
+            ]
+          }
+        ],
+        "driver": {}
+      },
+      "AS-0020": {
+        "vehicles": [
+          {
+            "vehicle_id": "",
+            "type_text": "ميك",
+            "officer_ids": [
+              "OFF-040"
+            ]
+          }
+        ],
+        "driver": {}
+      },
+      "AS-0021": {
+        "vehicles": [
+          {
+            "vehicle_id": "",
+            "type_text": "لوري"
+          }
+        ],
+        "driver": {}
+      }
+    },
+    "daily": {},
+    "groups": [
+      {
+        "id": "CG-051",
+        "title": "توصيل مجندين المباريات",
+        "members": [
+          "AS-0022",
+          "AS-0023",
+          "AS-0024"
+        ],
+        "type_text": "اوتوبيس"
+      }
+    ]
+  }
+}

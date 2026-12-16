@@ -1,0 +1,121 @@
+{
+  "weekly_rest_seeded": true,
+  "target_defaults": {
+    "source_day": "2026-12-13",
+    "confirmed_at": "2026-12-13T11:37:33",
+    "targets": {
+      "مشرف الأهداف": [
+        "OFF-009"
+      ],
+      "سوميد": [
+        "OFF-016"
+      ],
+      "أنابيب البترول": [
+        "OFF-028"
+      ],
+      "عيون موسي": [
+        "OFF-047"
+      ],
+      "مصر للبترول": [
+        "OFF-023"
+      ],
+      "كهرباء عتاقة": [
+        "OFF-039"
+      ],
+      "كهرباء السخنة": [
+        "OFF-042"
+      ],
+      "هلة المحجر": [
+        "OFF-008"
+      ]
+    },
+    "modified": true
+  },
+  "dry_meals": {
+    "fixed_rows": [
+      {
+        "name": "تمشيط حنيفة",
+        "officers": 0,
+        "personnel": 0,
+        "conscripts": 1,
+        "notes": ""
+      },
+      {
+        "name": "تمشيط أم القمر",
+        "officers": 0,
+        "personnel": 0,
+        "conscripts": 3,
+        "notes": ""
+      },
+      {
+        "name": "محور 30 يوليو",
+        "officers": 0,
+        "personnel": 2,
+        "conscripts": 2,
+        "notes": ""
+      },
+      {
+        "name": "قول 36 لاسلكي",
+        "officers": 0,
+        "personnel": 0,
+        "conscripts": 3,
+        "notes": ""
+      },
+      {
+        "name": "مكتب امن وطن بالسخنة",
+        "officers": 0,
+        "personnel": 1,
+        "conscripts": 0,
+        "notes": ""
+      }
+    ],
+    "emergency_enabled": false,
+    "emergency_rows": [],
+    "ops_signer_id": "IND-101"
+  },
+  "department_deputies": {
+    "DEPT-011": {
+      "mode": "deputy",
+      "officer_ids": [
+        "OFF-018"
+      ],
+      "periods": [],
+      "dedicated_ids": []
+    },
+    "DEPT-017": {
+      "mode": "deputy",
+      "officer_ids": [
+        "OFF-015"
+      ],
+      "periods": [],
+      "dedicated_ids": []
+    },
+    "DEPT-012": {
+      "mode": "head",
+      "officer_ids": [],
+      "periods": [],
+      "dedicated_ids": [
+        "OFF-048"
+      ],
+      "legacy_deputy": null
+    },
+    "DEPT-010": {
+      "mode": "head",
+      "officer_ids": [],
+      "periods": [],
+      "dedicated_ids": [
+        "OFF-048"
+      ],
+      "legacy_deputy": null
+    },
+    "DEPT-006": {
+      "mode": "head",
+      "officer_ids": [],
+      "periods": [],
+      "dedicated_ids": [
+        "OFF-025"
+      ],
+      "legacy_deputy": null
+    }
+  }
+}
